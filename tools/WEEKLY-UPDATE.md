@@ -10,6 +10,9 @@ this check only ever opens a pull request, and never merges or deploys.
    official releases (police, sheriff, FBI, DoD/War, ODNI, NASA, Congress), wire services and established outlets
    (AP, Reuters, CBS, NBC, NPR, major and regional newspapers, local TV), and Wikipedia for background. Do not treat
    social media, forums, podcasts or blogs as confirmation. Do not work around paywalls or site blocks.
+   A podcast episode, interview or post may be cited only as the record of what someone said (for example a
+   new claim by Tom DeLonge or a guest on Jesse Michels' show): attribute the claim to the speaker, label it
+   unverified, and never present it as fact.
 3. For each real development, edit the affected entries in `index.html` following the conventions already in the file:
    - add each new source to `SRC` (title, publisher, date, URL, type);
    - add citations to `CITE` with phrases that are exact substrings of the entry text;
