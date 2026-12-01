@@ -29,7 +29,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1620;--vpbg:#0A121A;--glow:rgba(127,176,230,.30);--glow-act:rgba(233,164,67,.38);--glow-sec:rgba(180,155,227,.36);--lift:rgba(0,0,0,.45);--grid:rgba(220,229,239,.05);--ink:#DDE6EF;--ink2:#9AABBE;--card:#15212E;--line:#50647A;--amber:#E9A443;--amber-bg:#2A2010;--closed:#6D7B8A;--panel:#132030;--hair:rgba(220,229,239,.14);--focus:#7FB0E6;--land:#16222F;--mil:#8BA883;--civ:#4CC3B5;--co:#A3B1C4;--book:#7FB5E0;--film:#EE8BBE;--sec:#B49BE3;--sec-bg:#231B35}}
 :root[data-theme="dark"]{--bg:#0D1620;--vpbg:#0A121A;--glow:rgba(127,176,230,.30);--glow-act:rgba(233,164,67,.38);--glow-sec:rgba(180,155,227,.36);--lift:rgba(0,0,0,.45);--grid:rgba(220,229,239,.05);--ink:#DDE6EF;--ink2:#9AABBE;--card:#15212E;--line:#50647A;--amber:#E9A443;--amber-bg:#2A2010;--closed:#6D7B8A;--panel:#132030;--hair:rgba(220,229,239,.14);--focus:#7FB0E6;--land:#16222F;--mil:#8BA883;--civ:#4CC3B5;--co:#A3B1C4;--book:#7FB5E0;--film:#EE8BBE;--sec:#B49BE3;--sec-bg:#231B35}
 *,*::before,*::after{box-sizing:inherit}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+html{height:100%;overflow:hidden;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:Barlow,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5;display:flex;flex-direction:column;overflow:hidden}
 header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--hair);background:var(--bg);position:relative;z-index:6}
 h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:21px;letter-spacing:.01em;margin:0 auto 0 0;line-height:1.15;display:flex;align-items:center;flex-wrap:wrap;column-gap:14px;row-gap:2px}
@@ -690,11 +690,12 @@ h1 .vt{display:none}
 header .brand .lgm{height:21px}
 header .tools{display:contents}
 header .tools>.seg{order:0}
-header .tools .seg button{min-height:32px;padding:4px 9px;font-size:13.5px;white-space:nowrap}
-.srch{order:1;flex:1 1 170px;min-width:0}
-#q{font-size:16px;min-height:34px;padding:4px 12px 4px 32px}
+header .tools .seg button{min-height:32px;padding:4px 7px;font-size:13.5px;white-space:nowrap}
+.srch{order:1;flex:1 1 max(80px,calc(100% - 264px));min-width:0}
+#q{font-size:16px;min-height:34px;padding:4px 6px 4px 31px}
+#q:placeholder-shown::-webkit-search-cancel-button{display:none}
 #qr{position:fixed;left:10px;right:10px;width:auto;top:var(--qrt,110px);max-height:calc(100dvh - var(--qrt,110px) - 12px)}
-#ledgerBtn,#connBtn,#fit,#themeBtn{order:2;min-height:34px;padding:4px 10px;font-size:13.5px}
+#ledgerBtn,#connBtn,#fit,#themeBtn{order:2;min-height:34px;padding:4px 8px;font-size:13.5px}
 #zo,#zi{display:none}
 header>.tb{order:3;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none}
 header>.tb::-webkit-scrollbar{display:none}
@@ -708,7 +709,6 @@ header>.tb .seg button{min-height:30px}
 body.keyopen #vp .legend{display:flex}
 #vp .fkey button{padding:6px 8px}
 body.mode-tree header>.tb{order:2;width:auto;flex:none}
-body.mode-tree .srch{flex-basis:110px}
 #panel{position:fixed;z-index:7;height:var(--ph,60%);max-height:100%}
 #panel.full{border-radius:0}
 #panel.sdrag{transition:none}
@@ -6777,6 +6777,11 @@ if(location.hash&&!routeTo(parseHash(location.hash)))setHash("");
 try{history.scrollRestoration="manual"}catch(e){}
 function toTop(){window.scrollTo(0,0);var w=document.getElementById("welcome");if(w)w.scrollTop=0;}
 toTop();window.addEventListener("pageshow",toTop);
+/* iPhone Safari can put back an old scroll position after the page has loaded, even with scrollRestoration set to
+   manual, so the jump to the top is repeated once loading settles, unless the reader has already started scrolling */
+(function(){var touched=false,mark=function(){touched=true};["touchstart","wheel","keydown","mousedown"].forEach(function(t){window.addEventListener(t,mark,{passive:true,capture:true})});
+  var again=function(){if(!touched)toTop()};window.addEventListener("load",function(){again();setTimeout(again,120);setTimeout(again,500)});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(again);})();
 window.addEventListener("resize",function(){gSize();if(mode==="map")apply();else if(!panel.classList.contains("open"))fit();});
 /* the viewport can change size without the window resizing (on phones the header is taller in Map view), so the globe
    canvas is re-measured whenever it does, or it would be stretched into an oval */
