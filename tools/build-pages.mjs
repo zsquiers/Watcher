@@ -218,6 +218,7 @@ ${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" hr
 <link rel="icon" href="${up}brand/watcher-icon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="${up}brand/watcher-icon-180.png">
 <link rel="stylesheet" href="${up}pages.css">
+<script data-goatcounter="https://uapwatcher.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 ${ld ? `<script type="application/ld+json">${ld}</script>` : ""}${script ? `\n<script>${script}</script>` : ""}
 </head>
 <body>

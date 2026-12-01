@@ -53,7 +53,7 @@ Report honestly what was and wasn't tested.
 ## Security and privacy
 
 - The site is static: no accounts, no server, no secrets. Never commit keys, tokens or passwords.
-- Visitors' notes and pins stay in their own browser (`localStorage`). Don't collect personal data or add analytics or tracking without an explicit decision, and add a privacy note first.
+- Visitors' notes and pins stay in their own browser (`localStorage`). Don't collect personal data. The only analytics is GoatCounter (cookie-free page counts, approved by the owner in December 2026, described in the About page's privacy section); add no other analytics or tracking without an explicit decision and a privacy note.
 - Accounts, payments or user submissions would need a server and a full security review before any work starts.
 
 ## Issues, fixes and audits
