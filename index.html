@@ -5510,7 +5510,8 @@ function blink(fn){var R=document.documentElement;if(RM){fn();return;}
 /* the Org chart button always opens on AARO and its branch, even when you're already on the Org chart */
 function switchTo(m){if(m==="map"&&!mapWait(function(){switchTo(m)}))return;if(m===mode){if(m==="tree")homeTree();return;}blink(function(){setMode(m);if(m==="map")globeIn();if(m==="tree")homeTree();})}
 /* entering the map: swoop in from deep space to where you left off */
-function globeIn(){if(RM||BODY!=="earth")return;var D=1500,W8=120,ease=function(t){return 1-Math.pow(1-t,3)};
+/* the fly-in plays once per visit, the first time the map appears; coming back to the map later shows it as it was left */
+var GLOBEIN=false;function globeIn(){if(RM||BODY!=="earth"||GLOBEIN)return;GLOBEIN=true;var D=1500,W8=120,ease=function(t){return 1-Math.pow(1-t,3)};
   if(SAT&&satMap&&satReady){var c=satMap.getCenter(),z=satMap.getZoom();satMap.jumpTo({center:[c.lng+35,c.lat],zoom:Math.min(z,2)-1.6});
     setTimeout(function(){satMap.easeTo({center:c,zoom:z,duration:D,easing:ease})},W8);return;}
   if(SAT||satWanted())return;cancelAnimationFrame(gAnim);var k1=k,l1=gLon,k0=Math.min(k1,1)*0.35;k=k0;gLon=gWrap(l1+35);gQueue();
