@@ -6827,7 +6827,11 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
     '</div></div>');
   var W=document.getElementById("welcome"),last=null;
   function shut(then){try{sessionStorage.setItem("watcher-welcomed","1")}catch(e){}
-    if(RM){W.hidden=true;if(then)then();return;}W.classList.add("out");setTimeout(function(){W.hidden=true;W.classList.remove("out");if(then)then();},220);
+    if(RM){W.hidden=true;if(then)then();return;}
+    /* the chosen view or page opens first, underneath the welcome screen, and the welcome fades once it is in place, so
+       the map that loads behind the welcome never shows in between */
+    var fade=function(){W.classList.add("out");setTimeout(function(){W.hidden=true;W.classList.remove("out");},220)};
+    if(then){then();setTimeout(fade,280);}else fade();
     if(last&&!then)try{last.focus()}catch(e){}}
   function wfresh(){var L=state.last,c=document.getElementById("wcontw"),q=document.getElementById("wqbest");
     c.innerHTML=L?'<button class="wcont" id="wcont"><small>Continue where you left off</small><b>'+esc(L.t)+'</b><span>Last opened '+myAgo(L.at)+'</span></button>':'';
