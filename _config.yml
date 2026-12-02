@@ -1,0 +1,8 @@
+# GitHub Pages builds the site with Jekyll. These files are the project's own notes and tools: they stay in the
+# repository but are not published on uapwatcher.net. Licence and credit files are still published.
+exclude:
+  - README.md
+  - ISSUES.md
+  - PROJECT_STANDARDS.md
+  - docs/
+  - tools/
