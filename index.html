@@ -6521,17 +6521,23 @@ function cgCollide(ns){var C=52,grid={},i,j,n,m,dx,dy,d,o,k;for(i=0;i<ns.length;
 /* On-screen radius: true to scale when zoomed out, so dots never overlap; grows gently when zoomed in. */
 function cgR(n,k){return n.r*(k<1?k:Math.min(1.6,Math.sqrt(k)))}
 var CGDRAGN=null;
-function cgRun(){if(CGRUN)return;var steps=0;(function go(){var per=RM?900:6;for(var s=0;s<per&&CG.alpha>0.03;s++){cgTick();steps++;}
-  /* keep the graph centered and in view while it settles (it used to sit around the top-left corner until the end),
-     unless the viewer has already moved or zoomed it */
-  if(!CGV.set)cgFit(true);else cgDraw();if(CG.alpha>0.03&&steps<900&&!RM)CGRUN=requestAnimationFrame(go);else{CGRUN=0;if(!CGV.set)cgFit(true);}})();}
+/* the layout unfolds gently: a few steps per frame at first (the tight starting jumble would otherwise burst apart in a
+   fraction of a second), more as it calms; the end result is the same. The view glides toward a fit of the dots rather
+   than snapping to it every frame, which looked like shaking, unless the viewer has already moved or zoomed it */
+function cgRun(){if(CGRUN)return;var steps=0,first=!CGV.set;(function go(){var per=RM?900:steps<60?1:steps<120?2:steps<240?4:6,live=CG.alpha>0.03&&steps<900;
+    for(var s=0;s<per&&CG.alpha>0.03&&steps<900;s++){cgTick();steps++;}
+    var still=true;if(!CGV.set){var T=cgFitTarget(true);if(first||RM){CGV={k:T.k,x:T.x,y:T.y,set:false};first=false;}
+      else{var e=0.12,k2=Math.exp(Math.log(CGV.k)+(Math.log(T.k)-Math.log(CGV.k))*e);CGV={k:k2,x:CGV.x+(T.x-CGV.x)*e,y:CGV.y+(T.y-CGV.y)*e,set:false};
+        still=Math.abs(Math.log(T.k/CGV.k))<0.002&&Math.abs(T.x-CGV.x)<0.5&&Math.abs(T.y-CGV.y)<0.5;}}
+    cgDraw();if((live||!still)&&!RM)CGRUN=requestAnimationFrame(go);else CGRUN=0;})();}
 /* home=true is the opening view: it frames the busy middle of the web (the 35% of dots nearest its center) so the main hubs
    are readable at once; the Fit button (home=false) shows every dot */
-function cgFit(home){var c=document.getElementById("cgc");if(!c||!CG)return;var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,vs=cgVis();
+function cgFitTarget(home){var c=document.getElementById("cgc");if(!c||!CG)return null;var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,vs=cgVis();
   if(home&&vs.length>40){var mx=0,my=0;vs.forEach(function(n){mx+=n.x;my+=n.y});mx/=vs.length;my/=vs.length;
     vs=vs.slice().sort(function(a,b){return (a.x-mx)*(a.x-mx)+(a.y-my)*(a.y-my)-((b.x-mx)*(b.x-mx)+(b.y-my)*(b.y-my))}).slice(0,Math.ceil(vs.length*0.35));}
   vs.forEach(function(n){x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x);y1=Math.max(y1,n.y)});
-  var w=c.clientWidth,h=c.clientHeight,k=Math.min(w/(x1-x0+80),h/(y1-y0+80),2.2);CGV={k:k,x:w/2-(x0+x1)/2*k,y:h/2-(y0+y1)/2*k,set:CGV.set};cgDraw();}
+  var w=c.clientWidth,h=c.clientHeight,k=Math.min(w/(x1-x0+80),h/(y1-y0+80),2.2);return {k:k,x:w/2-(x0+x1)/2*k,y:h/2-(y0+y1)/2*k};}
+function cgFit(home){var T=cgFitTarget(home);if(!T)return;CGV={k:T.k,x:T.x,y:T.y,set:CGV.set};cgDraw();}
 function cgVis(){return CG.nodes.filter(function(n){return !CGOFF[n.type]})}
 function cgCol(t){return getComputedStyle(document.documentElement).getPropertyValue(CGT[t][1]).trim()||"#888"}
 function cgDraw(){var c=document.getElementById("cgc");if(!c||!CG)return;var dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
