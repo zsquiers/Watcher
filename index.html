@@ -4225,6 +4225,10 @@ var SAT=false,STREET=(function(){try{return localStorage.getItem("watcher-mapsty
    else. Update both whenever SATV changes */
 SATSRI={js:"sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp",css:"sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"};
 var ESRI="https://server.arcgisonline.com/ArcGIS/rest/services/";
+/* Esri API key for the satellite imagery and its labels (ArcGIS Location Platform, Basemaps privileges only). It is meant
+   to be public: Esri accepts it only from pages on uapwatcher.net and raw.githack.com. It expires in December 2027;
+   renew it in the ArcGIS developer dashboard and replace it here. Left empty, the map falls back to Esri's keyless tiles */
+var ESRI_KEY="AAPTamHmFaZylfKQye-X4UIbXrA..aMO0To06Hw8ff2Hwji6Z7H114dtNJm5wmbNR54ghtfRYpV3mQA7uBnf-NDibCFBN0azj3cR0-_p4CiC6Va04TsQcYW28dt2BjurMbLUrIckq7KWgDRSPEMmyGRlLfaoYggdkS_jpDgKkSLOs94PgH6EBo_ROxKPdlO6rVv1EeTtCHrhkLX2QRK-L4_5klptmEbcYV1cj3p3T-C_a3YtA6nO20iY2SA8bhziG-ZgigbzioYV_cvTw-6XIpw..AT1_ICAUFiNB";
 function satLib(){if(window.maplibregl)return Promise.resolve();if(satLoad)return satLoad;
   satLoad=new Promise(function(res,rej){var l=document.createElement("link");l.rel="stylesheet";l.href=SATLIB+"maplibre-gl.css";l.integrity=SATSRI.css;l.crossOrigin="anonymous";document.head.appendChild(l);
     var s=document.createElement("script");s.src=SATLIB+"maplibre-gl.js";s.integrity=SATSRI.js;s.crossOrigin="anonymous";s.onload=res;s.onerror=function(){satLoad=null;s.remove();rej();};document.head.appendChild(s);})
@@ -4457,7 +4461,9 @@ function satInit(){if(cloudsWanted())cloudSources();
     style:satStyleWith({version:8,projection:{type:"globe"},
       sky:satSky(),
       light:satLight(),
-      sources:{img:esri("World_Imagery","Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"),
+      sources:ESRI_KEY?{img:{type:"raster",tiles:["https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token="+ESRI_KEY],tileSize:256,maxzoom:19,attribution:"Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"},
+          ref:{type:"raster",tiles:["https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/{z}/{y}/{x}?token="+ESRI_KEY],tileSize:512,maxzoom:22,attribution:"Labels &copy; Esri, TomTom, Garmin, FAO, NOAA, USGS, OpenStreetMap contributors"}}
+        :{img:esri("World_Imagery","Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"),
         ref:esri("Reference/World_Boundaries_and_Places","Places &copy; Esri")},
       layers:[{id:"img",type:"raster",source:"img",paint:{"raster-saturation":["interpolate",["linear"],["zoom"],2,0.3,6,0.12,9,0],"raster-contrast":["interpolate",["linear"],["zoom"],2,0.14,6,0.06,9,0],"raster-brightness-min":["interpolate",["linear"],["zoom"],2,0.03,6,0]}},{id:"ref",type:"raster",source:"ref"}]})});
   satWatchLayers();satMatch();
