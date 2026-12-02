@@ -173,6 +173,9 @@ button{transition:background-color .12s ease-out,color .12s ease-out,border-colo
 /* view changes: the viewport dips out quickly, the view swaps, and it fades back in */
 #vp{transition:background-color .25s ease-in-out,opacity .16s ease-out}
 html.vfade #vp{opacity:0;pointer-events:none;transition:background-color .25s ease-in-out,opacity .1s ease-in}
+/* during that blink the views swap instantly: their own cross-fade would still be running when #vp fades back in,
+   leaving a ghost of the old view (the map) over the new one */
+html.vfade #world,html.vfade #mapw,html.vfade #tlw,html.vfade #sat{transition:none!important}
 body.mode-map{--bg:#05070D;--vpbg:#05070D;--grid:transparent;--ink:#EFE6D2;--ink2:#B3A88F;--card:#121826;--line:#8C7A56;--hair:rgba(239,230,210,.16);--panel:#0C111C;--focus:#F2C46D;--land:#D8C6A0;--mil:#6F9CC4;--civ:#5ED3C3;--co:#8EA3BE;--amber:#FF7A45;--amber-bg:rgba(255,122,69,.15);--sec:#B98CFF;--sec-bg:#221A33}
 .mode-map h1,.mode-map .ph h2{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;letter-spacing:0}
 .mode-map h1{font-size:25px}
