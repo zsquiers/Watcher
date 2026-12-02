@@ -6346,7 +6346,9 @@ function swGrid(){return '<h3>Skywatcher\u2019s nine classes</h3><div class="swg
   '</div><p class="swn">Icons drawn for Watcher. Every class is Skywatcher\u2019s own preliminary claim; select one to see it beside the record.</p>'}
 function claimsHtml(id){var cs=claimsFor(id);if(!cs.length)return "";return '<h3>Claims on the record</h3><div class="clx">'+cs.map(function(c){
   return '<button data-claim="'+c.id+'" style="--sc:var(--st-'+c.st+')"><span class="stb">'+CLST[c.st][0]+'</span><span>'+clIcon(c.id)+esc(c.t)+'</span></button>'}).join("")+'</div>'}
-function wireClaimLinks(root){root.querySelectorAll("[data-claim]").forEach(function(b){b.onclick=function(){openLedger(b.dataset.claim)}})}
+/* a claim opened from an entry panel takes the whole screen: the panel closes first, so it doesn't cover the claim (the
+   claim card links back to the entry) */
+function wireClaimLinks(root){root.querySelectorAll("[data-claim]").forEach(function(b){b.onclick=function(){if(panel.contains(b)&&panel.classList.contains("open"))closePanel(true);openLedger(b.dataset.claim)}})}
 var LGF="all",LGS=(function(){try{return localStorage.getItem("watcher-lgsort")||"new"}catch(e){return "new"}})();
 /* the ledger's sort orders; a claim's event year is when the thing it describes happened (ev), or the year of the claim */
 var LGSORTS={"new":["Claim date, newest first",function(a,b){return b.yr-a.yr}],"old":["Claim date, oldest first",function(a,b){return a.yr-b.yr}],
@@ -6673,7 +6675,7 @@ function openLedger(focus){var L=document.getElementById("ledger");
   var fc=focus&&CLAIMS.find(function(c){return c.id===focus});setHash(fc?"#/claim/"+fc.id:"#/claims",fc?fc.t:"Claims ledger");
   L.querySelectorAll("sup.cn a").forEach(function(a){a.onclick=function(e){e.preventDefault();var li=document.getElementById(a.dataset.ref);if(!li)return;var d=li.closest("details");if(d)d.open=true;
     li.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});li.classList.add("flash");setTimeout(function(){li.classList.remove("flash")},900);}});
-  if(focus){var el=document.getElementById(focus);if(el){el.scrollIntoView({block:"start"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1400);el.setAttribute("tabindex","-1");el.focus({preventScroll:true});}}
+  if(focus){var el=document.getElementById(focus);if(el){el.scrollIntoView({block:matchMedia("(max-width:640px)").matches?"start":"center"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1400);el.setAttribute("tabindex","-1");el.focus({preventScroll:true});}}
   else{L.scrollTop=0;document.getElementById("lgx").focus();}
   lgFocus(L);}
 /* Spotlight scrolling: as you scroll the ledger, each claim card snaps to the middle of the screen, and the card in the
