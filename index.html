@@ -4576,9 +4576,21 @@ function sunSprite(){if(SUNSPR)return SUNSPR;var S=240,h=S/2,cv=document.createE
   SUNSPR=cv;return cv}
 /* close to the ground, a thin blue band of sky along the horizon and a soft haze over the distant ground, like the view
    from orbit; the horizon line comes from MapLibre, which snaps any point in the sky to the edge of the Earth */
+/* seen from far out, the atmosphere as a soft blue glow just outside the Earth's edge and a thin bright rim just inside
+   it. The edge is found by projecting points around the globe, so the glow hugs it at any zoom; it fades out as you zoom
+   in or tilt the view */
+function satHalo(c,z){var hz=Math.min(1,Math.max(0,(4.8-z)/2))*Math.max(0,1-satMap.getPitch()/35);if(hz<=0.01)return;
+  var ctr=satMap.getCenter(),cp=satMap.project(ctr),la=ctr.lat*DEG,lo=ctr.lng*DEG,R=0,a,d,la2,lo2,q,r;
+  for(a=60;a<=90;a+=2){d=a*DEG;la2=Math.asin(Math.sin(la)*Math.cos(d));lo2=lo+Math.atan2(Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));
+    q=satMap.project([lo2/DEG,la2/DEG]);if(isFinite(q.x)&&isFinite(q.y)){r=Math.hypot(q.x-cp.x,q.y-cp.y);if(r>R)R=r;}}
+  if(R<8||!isFinite(R))return;var o=R*1.18,g=c.createRadialGradient(cp.x,cp.y,R*0.985,cp.x,cp.y,o);
+  g.addColorStop(0,"rgba(165,205,255,"+(0.6*hz).toFixed(3)+")");g.addColorStop(0.22,"rgba(100,160,245,"+(0.3*hz).toFixed(3)+")");g.addColorStop(0.6,"rgba(60,110,220,"+(0.08*hz).toFixed(3)+")");g.addColorStop(1,"rgba(40,90,200,0)");
+  c.beginPath();c.arc(cp.x,cp.y,o,0,Math.PI*2);c.arc(cp.x,cp.y,R*0.985,0,Math.PI*2,true);c.fillStyle=g;c.fill();
+  var gi=c.createRadialGradient(cp.x,cp.y,R*0.84,cp.x,cp.y,R);gi.addColorStop(0,"rgba(120,170,245,0)");gi.addColorStop(0.75,"rgba(130,180,250,"+(0.12*hz).toFixed(3)+")");gi.addColorStop(1,"rgba(170,210,255,"+(0.42*hz).toFixed(3)+")");
+  c.beginPath();c.arc(cp.x,cp.y,R,0,Math.PI*2);c.fillStyle=gi;c.fill();}
 function satHaze(day){var hc=document.getElementById("haze");if(!hc||!satMap)return;var z=satMap.getZoom(),f=Math.min(1,Math.max(0,(z-5)/1.5))*Math.min(1,Math.max(0,(satMap.getPitch()-30)/20));
   if(hc.width!==Math.round(gW*gDpr)||hc.height!==Math.round(gH*gDpr)){hc.width=Math.round(gW*gDpr);hc.height=Math.round(gH*gDpr);}
-  var c=hc.getContext("2d");c.setTransform(gDpr,0,0,gDpr,0,0);c.clearRect(0,0,gW,gH);if(f<=0.01)return;
+  var c=hc.getContext("2d");c.setTransform(gDpr,0,0,gDpr,0,0);c.clearRect(0,0,gW,gH);satHalo(c,z);if(f<=0.01)return;
   var pts=[],n=24,i;for(i=0;i<=n;i++){var x=gW*i/n,p=satMap.project(satMap.unproject([x,0]));if(!isFinite(p.y))return;pts.push([x,p.y]);}
   var top=Math.min.apply(null,pts.map(function(q){return q[1]})),bot=Math.max.apply(null,pts.map(function(q){return q[1]}));if(top<=2||top>=gH-4)return;
   var b=0.35+0.65*Math.max(0.15,day),A=f*b;
@@ -6798,9 +6810,9 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
   W.querySelectorAll("[data-door]").forEach(function(b){b.onclick=function(){var m=b.dataset.door;shut(function(){switchTo(m)})}});
   W.querySelectorAll("[data-feat]").forEach(function(b){b.onclick=function(){var f=feat[+b.dataset.feat];shut(function(){
     goTo(f[0],f[1]);if(f[1]==="aaro"&&!showLin)document.getElementById("lin").click();})}});
-  /* closing the welcome screen on arrival, without picking a view, opens the claims ledger; reopened from the logo later,
+  /* closing the welcome screen on arrival, without picking a view, opens the map; reopened from the logo later,
      it closes back to whatever was on screen */
-  var boot=false;function dismiss(){if(boot){boot=false;shut(function(){openLedger()})}else shut()}
+  var boot=false;function dismiss(){if(boot){boot=false;shut(function(){switchTo("map")})}else shut()}
   document.getElementById("wx").onclick=dismiss;
   document.getElementById("wled").onclick=function(){shut(function(){openLedger()})};document.getElementById("wabout").onclick=function(){shut(openAbout)};document.getElementById("wquiz").onclick=function(){shut(function(){openQuiz()})};document.getElementById("wmine").onclick=function(){shut(openMine)};document.getElementById("wconn").onclick=function(){shut(function(){openConnections()})};
   W.addEventListener("click",function(e){if(e.target===W)dismiss()});
