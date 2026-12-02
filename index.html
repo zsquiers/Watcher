@@ -6830,9 +6830,9 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
   W.querySelectorAll("[data-door]").forEach(function(b){b.onclick=function(){var m=b.dataset.door;shut(function(){switchTo(m)})}});
   W.querySelectorAll("[data-feat]").forEach(function(b){b.onclick=function(){var f=feat[+b.dataset.feat];shut(function(){
     goTo(f[0],f[1]);if(f[1]==="aaro"&&!showLin)document.getElementById("lin").click();})}});
-  /* closing the welcome screen on arrival, without picking a view, opens the map; reopened from the logo later,
+  /* on arrival the map loads behind the welcome screen, so closing it without picking a view reveals the map; reopened from the logo later,
      it closes back to whatever was on screen */
-  var boot=false;function dismiss(){if(boot){boot=false;shut(function(){switchTo("map")})}else shut()}
+  var boot=false;function dismiss(){boot=false;shut()}
   document.getElementById("wx").onclick=dismiss;
   document.getElementById("wled").onclick=function(){shut(function(){openLedger()})};document.getElementById("wabout").onclick=function(){shut(openAbout)};document.getElementById("wquiz").onclick=function(){shut(function(){openQuiz()})};document.getElementById("wmine").onclick=function(){shut(openMine)};document.getElementById("wconn").onclick=function(){shut(function(){openConnections()})};
   W.addEventListener("click",function(e){if(e.target===W)dismiss()});
@@ -6842,7 +6842,7 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
   var br=document.querySelector("header .brand");br.classList.add("wopen");br.setAttribute("role","button");br.setAttribute("tabindex","0");br.setAttribute("aria-label","Watcher: open the welcome screen");
   br.onclick=function(){boot=false;show()};br.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();boot=false;show()}};
   var seen=null;try{seen=sessionStorage.getItem("watcher-welcomed")||sessionStorage.getItem("uap-mode")}catch(e){}
-  if(!seen&&!routeOK(parseHash(location.hash))){boot=true;show();}})();
+  if(!seen&&!routeOK(parseHash(location.hash))){boot=true;show();switchTo("map");}})();
 if(location.hash&&!routeTo(parseHash(location.hash)))setHash("");
 /* the home page always opens at the top: the browser doesn't put back an old scroll position, including when you return
    with Back (where the page can come back from the browser's cache) */
