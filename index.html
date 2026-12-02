@@ -445,6 +445,11 @@ header>.tb{min-height:36px}
 @media (max-width:640px){.wc{padding:22px 18px 16px}.wc .brand .lgm{height:36px;width:242px}.wlede{font-size:16.5px}.went,.wfeat{grid-template-columns:1fr}.went button{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px;padding:12px 14px}.went svg{width:28px;height:28px;margin:0}.went span{flex-basis:100%}.went em{margin-top:0;padding-top:0;margin-left:auto}}
 /* keep the welcome logo clear of the close button: the logo shrinks to fit the room left beside it */
 .wc #wtl{padding-right:44px}.wc #wtl .brand{display:block}.wc #wtl .lgm{max-width:100%;height:auto}
+/* on arrival the welcome screen is solid: the map loading behind it would otherwise tint the see-through backdrop as it
+   appears (whiter, then yellower). Reopened later from the logo, it is see-through over whatever is on screen */
+#welcome.solid{background:#C9CED2;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #welcome.solid{background:#0C1520}}
+:root[data-theme="dark"] #welcome.solid{background:#0C1520}
 @media (prefers-reduced-motion:reduce){#welcome,.went button{transition:none}}
 /* dossier: the details panel as a research file, with numbered citations tied to individual claims */
 :root{--pw:clamp(420px,44vw,620px)}
@@ -6827,10 +6832,10 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
     '</div></div>');
   var W=document.getElementById("welcome"),last=null;
   function shut(then){try{sessionStorage.setItem("watcher-welcomed","1")}catch(e){}
-    if(RM){W.hidden=true;if(then)then();return;}
+    if(RM){W.hidden=true;W.classList.remove("solid");if(then)then();return;}
     /* the chosen view or page opens first, underneath the welcome screen, and the welcome fades once it is in place, so
        the map that loads behind the welcome never shows in between */
-    var fade=function(){W.classList.add("out");setTimeout(function(){W.hidden=true;W.classList.remove("out");},220)};
+    var fade=function(){W.classList.add("out");setTimeout(function(){W.hidden=true;W.classList.remove("out");W.classList.remove("solid");},220)};
     if(then){then();setTimeout(fade,280);}else fade();
     if(last&&!then)try{last.focus()}catch(e){}}
   function wfresh(){var L=state.last,c=document.getElementById("wcontw"),q=document.getElementById("wqbest");
@@ -6838,7 +6843,10 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
     if(L)document.getElementById("wcont").onclick=function(){shut(function(){routeTo(parseHash(L.h))})};
     q.textContent=state.quiz.played?" Your best so far: "+state.quiz.best+" / 10.":"";}
   wfresh();
-  function show(){wfresh();last=document.activeElement;W.hidden=false;W.classList.remove("out");W.scrollTop=0;springIn(W,".went button,.wled,.wh,.wfeat li");var b=W.querySelector(".went button");if(b)b.focus();}
+  /* the welcome screen keeps the site's normal colours whatever view is behind it: the map view switches the page to a
+     darker, warmer palette, which the welcome screen would otherwise pick up as the map loads behind it on arrival */
+  function pinColours(){var rs=getComputedStyle(document.documentElement);["--amber","--amber-bg","--bg","--card","--civ","--co","--focus","--grid","--hair","--ink","--ink2","--land","--line","--mil","--panel","--sec","--sec-bg","--vpbg"].forEach(function(v){var x=rs.getPropertyValue(v);if(x)W.style.setProperty(v,x.trim())})}
+  function show(){wfresh();pinColours();last=document.activeElement;W.hidden=false;W.classList.remove("out");W.scrollTop=0;springIn(W,".went button,.wled,.wh,.wfeat li");var b=W.querySelector(".went button");if(b)b.focus();}
   W.querySelectorAll("[data-door]").forEach(function(b){b.onclick=function(){var m=b.dataset.door;shut(function(){switchTo(m)})}});
   W.querySelectorAll("[data-feat]").forEach(function(b){b.onclick=function(){var f=feat[+b.dataset.feat];shut(function(){
     goTo(f[0],f[1]);if(f[1]==="aaro"&&!showLin)document.getElementById("lin").click();})}});
@@ -6854,7 +6862,7 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
   var br=document.querySelector("header .brand");br.classList.add("wopen");br.setAttribute("role","button");br.setAttribute("tabindex","0");br.setAttribute("aria-label","Watcher: open the welcome screen");
   br.onclick=function(){boot=false;show()};br.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();boot=false;show()}};
   var seen=null;try{seen=sessionStorage.getItem("watcher-welcomed")||sessionStorage.getItem("uap-mode")}catch(e){}
-  if(!seen&&!routeOK(parseHash(location.hash))){boot=true;show();switchTo("map");}})();
+  if(!seen&&!routeOK(parseHash(location.hash))){boot=true;W.classList.add("solid");show();switchTo("map");}})();
 if(location.hash&&!routeTo(parseHash(location.hash)))setHash("");
 /* the home page always opens at the top: the browser doesn't put back an old scroll position, including when you return
    with Back (where the page can come back from the browser's cache) */
