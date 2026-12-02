@@ -5511,7 +5511,11 @@ function blink(fn){var R=document.documentElement;if(RM){fn();return;}
   setTimeout(function(){var f=blinkNext;blinkNext=null;f();
     requestAnimationFrame(function(){R.classList.remove("vfade");setTimeout(function(){blinking=false;if(blinkNext){var n=blinkNext;blinkNext=null;blink(n);}},160);});},100);}
 /* the Org chart button always opens on AARO and its branch, even when you're already on the Org chart */
-function switchTo(m){if(m==="map"&&!mapWait(function(){switchTo(m)}))return;if(m===mode){if(m==="tree")homeTree();return;}blink(function(){setMode(m);if(m==="map")globeIn();if(m==="tree")homeTree();})}
+/* the first time a visit opens the Org chart, it starts on AARO: U.S. offices, active offices only, centred on AARO with
+   its panel open; after that the Org chart button behaves as usual. Opening the chart any other way also counts */
+var ORGFIRST=false;
+function switchTo(m){if(m==="tree"&&!ORGFIRST&&mode!=="tree"){ORGFIRST=true;if(CSEL!=="gov")setCountry("gov");goTo("tree","aaro");return;}
+  if(m==="map"&&!mapWait(function(){switchTo(m)}))return;if(m===mode){if(m==="tree")homeTree();return;}blink(function(){setMode(m);if(m==="map")globeIn();if(m==="tree")homeTree();})}
 /* entering the map: swoop in from deep space to where you left off */
 /* the fly-in plays once per visit, the first time the map appears; coming back to the map later shows it as it was left */
 var GLOBEIN=false;function globeIn(){if(RM||BODY!=="earth"||GLOBEIN)return;GLOBEIN=true;var D=1500,W8=120,ease=function(t){return 1-Math.pow(1-t,3)};
@@ -5522,7 +5526,7 @@ var GLOBEIN=false;function globeIn(){if(RM||BODY!=="earth"||GLOBEIN)return;GLOBE
 /* true when the map's shapes are ready; otherwise starts loading them, runs fn when they arrive, and returns false */
 function mapWait(fn){if(GEO_OK)return true;var b=document.getElementById("mm");b.classList.add("loading");hint.textContent="Loading the map…";
   loadGeo().then(function(){b.classList.remove("loading");fn()},function(){b.classList.remove("loading");hint.textContent="Couldn't load the map. Check your connection and try again."});return false;}
-function setMode(m){if(m===mode)return;if(m==="map"&&!mapWait(function(){setMode(m)}))return;cancelAnimationFrame(gAnim);views[mode]={tx:tx,ty:ty,k:k,lon:gLon,lat:gLat,ox:gox,oy:goy};closePanel(true);placing=false;vp.classList.remove("placing");
+function setMode(m){if(m===mode)return;if(m==="tree")ORGFIRST=true;if(m==="map"&&!mapWait(function(){setMode(m)}))return;cancelAnimationFrame(gAnim);views[mode]={tx:tx,ty:ty,k:k,lon:gLon,lat:gLat,ox:gox,oy:goy};closePanel(true);placing=false;vp.classList.remove("placing");
   mode=m;["tree","map","timeline"].forEach(function(x){document.body.classList.toggle("mode-"+x,m===x)});
   document.getElementById("mt").setAttribute("aria-pressed",m==="tree");document.getElementById("mm").setAttribute("aria-pressed",m==="map");document.getElementById("ml").setAttribute("aria-pressed",m==="timeline");
   hint.textContent=HINTS[m];document.getElementById("vt").textContent=SUBS[m];if(m==="map"&&!SAT&&BODY==="earth"&&satWanted())setTimeout(function(){setSat(true)},0);document.getElementById("addpin").textContent="Add a pin";render();
