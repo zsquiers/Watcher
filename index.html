@@ -6614,7 +6614,7 @@ function openLedger(focus){var L=document.getElementById("ledger");
   var fc=focus&&CLAIMS.find(function(c){return c.id===focus});setHash(fc?"#/claim/"+fc.id:"#/claims",fc?fc.t:"Claims ledger");
   L.querySelectorAll("sup.cn a").forEach(function(a){a.onclick=function(e){e.preventDefault();var li=document.getElementById(a.dataset.ref);if(!li)return;var d=li.closest("details");if(d)d.open=true;
     li.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});li.classList.add("flash");setTimeout(function(){li.classList.remove("flash")},900);}});
-  if(focus){var el=document.getElementById(focus);if(el){el.scrollIntoView({block:RM?"start":"center"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1400);el.setAttribute("tabindex","-1");el.focus({preventScroll:true});}}
+  if(focus){var el=document.getElementById(focus);if(el){el.scrollIntoView({block:"start"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1400);el.setAttribute("tabindex","-1");el.focus({preventScroll:true});}}
   else{L.scrollTop=0;document.getElementById("lgx").focus();}
   lgFocus(L);}
 /* Spotlight scrolling: as you scroll the ledger, each claim card snaps to the middle of the screen, and the card in the
