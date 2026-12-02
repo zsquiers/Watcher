@@ -173,6 +173,9 @@ button{transition:background-color .12s ease-out,color .12s ease-out,border-colo
 /* view changes: the viewport dips out quickly, the view swaps, and it fades back in */
 #vp{transition:background-color .25s ease-in-out,opacity .16s ease-out}
 html.vfade #vp{opacity:0;pointer-events:none;transition:background-color .25s ease-in-out,opacity .1s ease-in}
+/* during that blink the views swap instantly: their own cross-fade would still be running when #vp fades back in,
+   leaving a ghost of the old view (the map) over the new one */
+html.vfade #world,html.vfade #mapw,html.vfade #tlw,html.vfade #sat{transition:none!important}
 body.mode-map{--bg:#05070D;--vpbg:#05070D;--grid:transparent;--ink:#EFE6D2;--ink2:#B3A88F;--card:#121826;--line:#8C7A56;--hair:rgba(239,230,210,.16);--panel:#0C111C;--focus:#F2C46D;--land:#D8C6A0;--mil:#6F9CC4;--civ:#5ED3C3;--co:#8EA3BE;--amber:#FF7A45;--amber-bg:rgba(255,122,69,.15);--sec:#B98CFF;--sec-bg:#221A33}
 .mode-map h1,.mode-map .ph h2{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;letter-spacing:0}
 .mode-map h1{font-size:25px}
@@ -442,6 +445,11 @@ header>.tb{min-height:36px}
 @media (max-width:640px){.wc{padding:22px 18px 16px}.wc .brand .lgm{height:36px;width:242px}.wlede{font-size:16.5px}.went,.wfeat{grid-template-columns:1fr}.went button{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px;padding:12px 14px}.went svg{width:28px;height:28px;margin:0}.went span{flex-basis:100%}.went em{margin-top:0;padding-top:0;margin-left:auto}}
 /* keep the welcome logo clear of the close button: the logo shrinks to fit the room left beside it */
 .wc #wtl{padding-right:44px}.wc #wtl .brand{display:block}.wc #wtl .lgm{max-width:100%;height:auto}
+/* on arrival the welcome screen is solid: the map loading behind it would otherwise tint the see-through backdrop as it
+   appears (whiter, then yellower). Reopened later from the logo, it is see-through over whatever is on screen */
+#welcome.solid{background:#C9CED2;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #welcome.solid{background:#0C1520}}
+:root[data-theme="dark"] #welcome.solid{background:#0C1520}
 @media (prefers-reduced-motion:reduce){#welcome,.went button{transition:none}}
 /* dossier: the details panel as a research file, with numbered citations tied to individual claims */
 :root{--pw:clamp(420px,44vw,620px)}
@@ -694,11 +702,16 @@ header .brand .lgm{height:21px}
 header .tools{display:contents}
 header .tools>.seg{order:0}
 header .tools .seg button{min-height:32px;padding:4px 7px;font-size:13.5px;white-space:nowrap}
-.srch{order:1;flex:1 1 max(80px,calc(100% - 264px));min-width:0}
+.srch{order:2;flex:1 1 max(80px,calc(100% - 264px));min-width:0}
 #q{font-size:16px;min-height:34px;padding:4px 6px 4px 31px}
 #q:placeholder-shown::-webkit-search-cancel-button{display:none}
 #qr{position:fixed;left:10px;right:10px;width:auto;top:var(--qrt,110px);max-height:calc(100dvh - var(--qrt,110px) - 12px)}
 #ledgerBtn,#connBtn,#fit,#themeBtn{order:2;min-height:34px;padding:4px 8px;font-size:13.5px}
+header #ledgerBtn{order:1}
+/* the logo widens enough that Claims can never squeeze onto the first row beside the view switcher, so it leads the
+   second row; on the narrowest phones the switcher drops to the second row anyway, and Claims sits beside the logo */
+header h1{flex:1 0 auto;min-width:calc(100% - 236px)}
+@media (max-width:359px){header #ledgerBtn{order:0}}
 #zo,#zi{display:none}
 header>.tb{order:3;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none}
 header>.tb::-webkit-scrollbar{display:none}
@@ -741,13 +754,15 @@ try{var tlf0=JSON.parse(localStorage.getItem("watcher-tlkeys")||"{}");Object.key
 function tlShown(e){return TLF[e.kind]!==false}
 function tlKeySync(){keySync(".tlkey",TLKEYS,TLF)}
 /* org chart key: each box type can be switched off. A switched-off box disappears unless boxes still shown hang
-   beneath it; then it stays, faded, so the chart keeps its shape. Remembered on this device */
+   beneath it; then it stays, faded, so the chart keeps its shape. Choices last for the visit only: every new visit
+   opens on the default view (active UAP offices in every country, fitted), and choices saved by older versions are cleared */
 var ORGKEYS=[["active","sw a","Active UAP office"],["closed","sw c","Closed program"],["secret","sw s","Secret project"],["parent","sw","Parent body"]],ORGF={active:true,closed:false,secret:false,parent:false};
-try{var orf0=JSON.parse(localStorage.getItem("watcher-orgkeys2")||"{}");Object.keys(orf0).forEach(function(k){if(k in ORGF)ORGF[k]=!!orf0[k]})}catch(e){}
+try{localStorage.removeItem("watcher-orgkeys2");localStorage.removeItem("watcher-countries2")}catch(e){}
+try{var orf0=JSON.parse(sessionStorage.getItem("watcher-orgkeys2")||"{}");Object.keys(orf0).forEach(function(k){if(k in ORGF)ORGF[k]=!!orf0[k]})}catch(e){}
 function orgType(n){return n.k==="active"||n.k==="closed"||n.k==="secret"?n.k:"parent"}
 function orgKeySync(){keySync(".orgkey",ORGKEYS,ORGF);var all=treeCountry(),c={};all.forEach(function(n){var t=orgType(n);c[t]=(c[t]||0)+1});
   document.querySelectorAll(".orgkey [data-k]").forEach(function(b){var e=b.querySelector(".kn");if(e)e.textContent=c[b.dataset.k]||0})}
-function orgFilter(){try{localStorage.setItem("watcher-orgkeys2",JSON.stringify(ORGF))}catch(e){}orgKeySync();if(mode==="tree"){renderTree();apply();}}
+function orgFilter(){try{sessionStorage.setItem("watcher-orgkeys2",JSON.stringify(ORGF))}catch(e){}orgKeySync();if(mode==="tree"){renderTree();apply();}}
 function tlFilter(){try{localStorage.setItem("watcher-tlkeys",JSON.stringify(TLF))}catch(e){}tlKeySync();layoutTL();if(mode==="timeline"){renderTimeline();apply();}}
 var BASE=[
 {id:"gov",p:null,t:"United States government",s:"Federal branches",k:"root",cn:"United States",d:["The two branches that matter most for UAP work: the executive branch runs the offices, and Congress creates and funds them."]},
@@ -1267,6 +1282,14 @@ var SRC={
 "gao-mj12":["Comments on Majestic 12 material", "U.S. General Accounting Office", "July 28, 1995", "https://www.gao.gov/products/154832", "doc"],
 "bw-bluehalo":["Arlington Capital Partners announces the formation of BlueHalo through the combination of AEgis Technologies, Applied Technology Associates, and Brilligent Solutions", "Business Wire", "October 29, 2020", "https://www.businesswire.com/news/home/20201029005284/en/Arlington-Capital-Partners-Announces-the-Formation-of-BlueHalo-through-the-Combination-of-AEgis-Technologies-Applied-Technology-Associates-and-Brilligent-Solutions", "news"],
 "av-bluehalo":["AeroVironment completes acquisition of BlueHalo", "Business Wire", "May 1, 2025", "https://www.businesswire.com/news/home/20250501818610/en", "news"],
+"salla-fleets":["Top aerospace designer blows whistle on secret US Navy space battle fleets", "Exopolitics.org (Michael Salla)", "January 26, 2016", "https://exopolitics.org/top-aerospace-designer-blows-whistle-on-secret-us-navy-space-battle-fleets/", "web"],
+"salla-nazi":["US Navy spies learned secrets of Nazi anti-gravity spacecraft", "Exopolitics.org (Michael Salla)", "January 19, 2016", "https://exopolitics.org/us-navy-spies-learned-secrets-of-nazi-anti-gravity-spacecraft/", "web"],
+"musgrave-wiki":["Story Musgrave","Wikipedia","","https://en.wikipedia.org/wiki/Story_Musgrave","ref"],
+"siriusmystery-wiki":["The Sirius Mystery", "Wikipedia", "", "https://en.wikipedia.org/wiki/The_Sirius_Mystery", "ref"],
+"hachette-heaven":["A New Science of Heaven (hardcover)", "Hachette UK (Coronet)", "March 24, 2022", "https://www.hachette.co.uk/titles/robert-temple/a-new-science-of-heaven/9781473623743/", "web"],
+"hachette-heaven-pb":["A New Science of Heaven (paperback)", "Hachette UK (Yellow Kite)", "March 23, 2023", "https://www.hachette.co.uk/titles/robert-temple/a-new-science-of-heaven/9781473623750/", "web"],
+"stripes-ramstein":["Ramstein Air Base confirms unauthorized drone activity earlier this month", "Stars and Stripes", "December 16, 2024", "https://stripes.com/branches/air_force/2024-12-16/drone-activity-ramstein-16181733.html", "news"],
+"twz-ramstein":["U.S. Air Force confirms drone sightings over Ramstein Air Base in Germany", "The War Zone", "December 13, 2024", "https://www.twz.com/air/u-s-air-force-confirms-drone-sightings-over-ramstein-air-base-in-germany", "news"],
 "wk-official-ufo-night":["Official UFO Night","Wikipedia","","https://en.wikipedia.org/wiki/Official_UFO_Night","ref"],
 "wk-cosford-incident":["Cosford incident","Wikipedia","","https://en.wikipedia.org/wiki/Cosford_Incident","ref"],
 "wk-manises-ufo-incident":["Manises UFO incident","Wikipedia","","https://en.wikipedia.org/wiki/Manises_UFO_incident","ref"],
@@ -2349,6 +2372,20 @@ var CITE={
 "pp-shevardnadze":[[0,"Star Peace","upi-starpeace cd639-starpeace"],[0,"ban on space strike weapons","cd639-starpeace"]],
 "afosi":[[0,"patterned after the FBI","afosi-wiki"],[0,"1 August 1948","afosi-wiki"],[0,"senior FBI official","afosi-wiki"],[0,"Quantico, Virginia","afosi-wiki"],[1,"From December 1948","p1947-gfb"],[1,"Lincoln LaPaz","p1947-gfb"],[1,"staff car","p1947-gfb"],[2,"disinformation campaign","bennewitz-wiki doty-wiki"],[2,"strange lights and radio signals","bennewitz-wiki"],[2,"William Moore","doty-wiki"],[2,"admitted misleading UFO believers","doty-wiki"],[2,"a forgery","gao-mj12"],[2,"completely bogus","mj12-wiki"]],
 "tl-dulcefight":[[0,"firefight with aliens","schneider-wiki"],[0,"series of lectures in 1995","schneider-wiki"],[0,"engineer and geologist","schneider-wiki"],[0,"no evidence for it","schneider-wiki"],[0,"claimed credentials","schneider-wiki"]],
+"tl-b-tompkins15":[[0,"edited by Bob Wood","salla-nazi"],[0,"Navy courier in World War II","salla-fleets salla-nazi"],[0,"Nazi flying-saucer programs","salla-nazi"],[0,"kilometer-long spacecraft carriers","salla-nazi"],[0,"think tank","salla-fleets"],[0,"employed as secretaries","salla-nazi"]],
+"cl-navyfleets":[[0,"Douglas Aircraft think tank","salla-fleets"],[0,"eight space carrier battle groups","salla-fleets"],[0,"Solar Warden","salla-fleets"],[1,"wartime passes and mission orders","salla-fleets"],[1,"the drawings in his book","salla-nazi"],[1,"vouched for his years at Douglas","salla-fleets"],[1,"different dates for his Navy service","salla-fleets salla-nazi"]],
+"pp-musgrave":[[0, "six spaceflights", "musgrave-wiki"], [0, "all five Space Shuttle orbiters", "musgrave-wiki"], [0, "first spacewalk from a Space Shuttle", "musgrave-wiki"], [0, "first Hubble Space Telescope repair mission", "musgrave-wiki"], [1, "1994 Omni interview", "musgrave-wiki"], [1, "seven-foot eel", "musgrave-wiki"], [1, "rubber seal from the main engines", "musgrave-wiki"], [1, "did not have an answer", "musgrave-wiki"], [1, "never reported it officially", "musgrave-wiki"]],
+"tl-gemini7":[[0, "\"bogey\"", "ufospace-wiki"], [0, "debris from their own booster", "ufospace-wiki"], [0, "not a UFO", "ufospace-wiki"]],
+"tl-apollo11light":[[0, "light out the window", "ufospace-wiki"], [0, "hoax by the writer Otto Binder", "ufospace-wiki"], [0, "taken out of context", "ufospace-wiki"]],
+"tl-skylab3":[[0, "bright reddish object", "ufospace-wiki"], [0, "satellite in a very similar orbit", "ufospace-wiki"], [0, "photographic artifacts", "ufospace-wiki"], [0, "likely debris", "ufospace-wiki"]],
+"tl-sts48":[[0, "point of light", "ufospace-wiki"], [0, "particle of ice", "ufospace-wiki"]],
+"tl-musgravesnake":[[0, "seven-foot eel", "musgrave-wiki"], [0, "rubber seal", "musgrave-wiki"], [0, "ice chips", "musgrave-wiki"]],
+"tl-sts80":[[0, "Story Musgrave's last flight", "musgrave-wiki"], [0, "ice particles", "ufospace-wiki"], [0, "\"F1 Event.\"", "ufospace-wiki"], [0, "man-made debris", "ufospace-wiki"], [0, "three photos", "ufospace-wiki"], [0, "\"unresolved.\"", "ufospace-wiki"]],
+"tl-chiao":[[0, "upside-down check mark", "ufospace-wiki"], [0, "fishing boats", "ufospace-wiki"]],
+"tl-b-siriusmystery":[[0, "St. Martin's Press", "siriusmystery-wiki"], [0, "intelligent beings from the Sirius star system", "siriusmystery-wiki"], [0, "Sirius B", "siriusmystery-wiki"], [0, "Marcel Griaule and Germaine Dieterlen", "siriusmystery-wiki"], [0, "second edition in 1998", "siriusmystery-wiki"]],
+"tl-b-newscienceheaven":[[0, "published by Coronet", "hachette-heaven"], [0, "over 99% of the universe", "hachette-heaven"], [0, "in some sense alive", "hachette-heaven"], [0, "machine intelligence", "hachette-heaven"], [0, "Kordylewski Clouds", "hachette-heaven"], [0, "alternative belief systems and the afterlife", "hachette-heaven-pb"]],
+"cl-dogonsirius":[[0, "intelligent beings from Sirius", "siriusmystery-wiki"], [0, "Marcel Griaule and Germaine Dieterlen", "siriusmystery-wiki"], [1, "no evidence that they considered Sirius a double star", "siriusmystery-wiki"], [1, "called his dismissal political", "siriusmystery-wiki"], [1, "European contact", "siriusmystery-wiki"], [1, "the contact was Griaule himself", "siriusmystery-wiki"]],
+"tl-ramsteindrones":[[0, "Der Spiegel", "twz-ramstein stripes-ramstein"], [0, "December 3 and 4, 2024", "twz-ramstein stripes-ramstein"], [0, "several sightings of small unmanned aerial systems", "twz-ramstein"], [0, "sizes and configurations", "stripes-ramstein"], [0, "no impacts to base residents, facilities or assets", "stripes-ramstein"], [0, "BASF in Ludwigshafen", "stripes-ramstein"], [0, "Rheinmetall", "twz-ramstein stripes-ramstein"], [0, "criminal police took over the investigation", "stripes-ramstein"], [0, "was not made public", "stripes-ramstein twz-ramstein"]],
 "w-calvine":[[0,"In August 1990, two hikers p","wk-calvine-ufo-photograph"],[0,"The Ministry of Defence kept","wk-calvine-ufo-photograph"]],
 "w-campeche":[[0,"On March 5, 2004, a Mexican ","wk-mexican-2004"],[0,"The Defense Ministry release","wk-mexican-2004"]],
 "w-lakenheath":[[0,"A U.S.","wk-lakenheath-bentwaters-incident"],[0,"In August 1956, radar at Lak","wk-lakenheath-bentwaters-incident"],[0,"In November 2024","ap-ukdrones"]],
@@ -3406,7 +3443,7 @@ var CLAIMS=[
  c:"Charlette Mann said her grandfather, Reverend William Huffman, told the family that in the spring of 1941 he was called out at night to pray over the crew of a crashed aircraft and found a disc and non-human bodies, which the military took away after swearing witnesses to secrecy. She described it as a deathbed confession.",
  r:"The account comes only from family members, decades later, and a photo Mann described resembles a known hoax image. Records disagree on when Huffman began his pastorate, local media call the story the town's urban legend, and AARO's 2024 historical review found no evidence of any crash-retrieval program.",
  L:[["map","w-capegirardeau","Cape Girardeau crash claim"]]},
-{id:"cl-iraqjelly",t:"A jellyfish-shaped UAP over a U.S. base in Iraq dived into a lake and flew out again",by:"pp-corbell",byt:"",yr:2024,ev:2018,venue:"His release of the video on X in January 2024",st:"unverified",
+{id:"cl-navyfleets",t:"The Navy secretly built space battle fleets from designs drawn at Douglas Aircraft",by:"",byt:"William Mills Tompkins",yr:2015,ev:1951,venue:"His 2015 memoir, Selected by Extraterrestrials, and interviews",st:"unverified",  c:"William Mills Tompkins said that from 1951 he designed space battle cruisers and carriers for the Navy in a Douglas Aircraft think tank, and that the Navy later built eight space carrier battle groups in the 1980s and 1990s under a highly classified program called Solar Warden.",  r:"The support his promoters cite is material Tompkins supplied himself: wartime passes and mission orders said to show he was a Navy courier, the drawings in his book, and the word of its editor, Bob Wood, who vouched for his years at Douglas. None of it documents the space fleets, and the published accounts give different dates for his Navy service.",  L:[["timeline","tl-b-tompkins15","Selected by Extraterrestrials"]]}, {id:"cl-dogonsirius",t:"The Dogon of Mali learned about the star Sirius B from beings from the Sirius system",by:"",byt:"Robert Temple",yr:1976,venue:"The Sirius Mystery (1976; second edition 1998)",st:"false",  c:"Robert Temple argued that the Dogon preserve a tradition of contact with intelligent beings from Sirius, citing their reported knowledge of its faint companion star Sirius B, as recorded by the ethnographers Marcel Griaule and Germaine Dieterlen.",  r:"The anthropologist Walter van Beek, restudying the Dogon, found no evidence that they considered Sirius a double star or that astronomy mattered much in their beliefs, though Griaule's daughter called his dismissal political. Critics including Carl Sagan, Ian Ridpath and James Oberg argued the knowledge more likely came from European contact, and more recent research suggests the contact was Griaule himself.",  L:[["timeline","tl-b-siriusmystery","The Sirius Mystery"]]}, {id:"cl-iraqjelly",t:"A jellyfish-shaped UAP over a U.S. base in Iraq dived into a lake and flew out again",by:"pp-corbell",byt:"",yr:2024,ev:2018,venue:"His release of the video on X in January 2024",st:"unverified",
  c:"Corbell said U.S. forces filmed the object with a thermal camera over a joint operations base in Iraq in 2018. He said it went into a nearby lake for about 17 minutes, came back out and left at high speed.",
  r:"The released clip does not show the object entering or leaving the water, and the Pentagon did not comment on the footage. A former Marine who served at the base said it never seemed to threaten anyone and that he never saw it drop into the water. Skeptics have suggested a cluster of balloons.",
  L:[["map","w-iraqjelly","Iraq \"jellyfish\" UAP video"]]},
@@ -4058,8 +4095,8 @@ var nSec=MAP.pins.filter(function(p){return p.c==="sec"}).length;var nMil=MAP.pi
 document.body.insertAdjacentHTML("beforeend",
 '<header><h1><span class="brand" role="img" aria-label="Watcher"><i class="lgm" aria-hidden="true"></i></span><span class="vt" id="vt">Who runs UAP work in the U.S. and other governments</span></h1>'+
 '<div class="srch" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search people, places, programs" aria-label="Search people, places, and programs" autocomplete="off" spellcheck="false" role="combobox" aria-controls="qr" aria-expanded="false" aria-autocomplete="list"><div id="qr" role="listbox" aria-label="Search results" hidden></div></div>'+
-'<div class="tools"><div class="seg" role="group" aria-label="View"><button id="mt" aria-pressed="true">Org chart</button><button id="mm" aria-pressed="false">Map</button><button id="ml" aria-pressed="false">Timeline</button></div>'+
-'<button id="ledgerBtn" title="Claims ledger: what has been claimed, and what the official record says">Claims</button><button id="connBtn" title="Connections: how people, programs, places, books and claims link together">Connections</button><button class="sq" id="zo" aria-label="Zoom out">&minus;</button><button class="sq" id="zi" aria-label="Zoom in">+</button><button id="fit">Fit</button><button class="sq" id="themeBtn" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="ti-sun"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path class="ti-moon" d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="currentColor"/></svg></button></div>'+
+'<div class="tools"><button id="ledgerBtn" title="Claims ledger: what has been claimed, and what the official record says">Claims</button><div class="seg" role="group" aria-label="View"><button id="mt" aria-pressed="true">Org chart</button><button id="mm" aria-pressed="false">Map</button><button id="ml" aria-pressed="false">Timeline</button></div>'+
+'<button id="connBtn" title="Connections: how people, programs, places, books and claims link together">Connections</button><button class="sq" id="zo" aria-label="Zoom out">&minus;</button><button class="sq" id="zi" aria-label="Zoom in">+</button><button id="fit">Fit</button><button class="sq" id="themeBtn" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="ti-sun"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path class="ti-moon" d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="currentColor"/></svg></button></div>'+
 '<div class="tb"><button class="treeonly" id="lin" aria-pressed="false">Show lineage</button><button class="treeonly terr" id="cAll" aria-pressed="false" title="Show every country side by side">All countries</button><div id="cbar" class="treeonly" role="toolbar" aria-label="Jump to a country"></div>'+
 '<span class="maponly tb" style="width:auto"><span class="seg" role="group" aria-label="Map style"><button id="stMap" aria-pressed="true">Map</button><button id="stSat" aria-pressed="false">Satellite</button></span><button id="terr" class="terr" aria-pressed="false" title="Raise mountains and buildings and tilt the view. Heights are exaggerated so relief shows: about 4 times when zoomed out, easing to 1.4 times up close. Use True scale for real proportions.">3D terrain</button><button id="truesc" class="terr" aria-pressed="false" title="Show mountains at their real height, with no vertical exaggeration">True scale</button><button id="cloud" class="terr" aria-pressed="true" title="Show the latest clouds from NASA satellites">Clouds</button><button id="night" class="terr" aria-pressed="true" title="Show the real day and night sides of Earth (in Satellite view), the Moon and Mars">Day/Night</button><button id="grp" class="terr" aria-pressed="true" title="Gather pins that overlap into numbered bubbles that split apart as you zoom in">Group pins</button><button id="heat" class="terr" aria-pressed="false" title="Shade where UAP and anomaly sites cluster">Heat map</button><button id="paths" class="terr" aria-pressed="true" title="Show the routes of sightings and chases that moved">Flight paths</button><button id="earthrise" title="Swing around the Moon until Earth rises over its edge">Earthrise</button><button id="goMoon" title="Fly to the Moon">Moon</button><button id="goMars" title="Fly to Mars">Mars</button><button id="addpin">Add a pin</button></span></div></header>'+
 '<div id="vp" role="main"><div id="cname" class="treeonly" aria-live="polite" hidden></div><canvas id="mini" class="treeonly" aria-hidden="true"></canvas><div id="world"><svg id="edges"></svg></div>'+
@@ -4196,6 +4233,10 @@ var SAT=false,STREET=(function(){try{return localStorage.getItem("watcher-mapsty
    else. Update both whenever SATV changes */
 SATSRI={js:"sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp",css:"sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"};
 var ESRI="https://server.arcgisonline.com/ArcGIS/rest/services/";
+/* Esri API key for the satellite imagery and its labels (ArcGIS Location Platform, Basemaps privileges only). It is meant
+   to be public: Esri accepts it only from pages on uapwatcher.net and raw.githack.com. It expires in December 2027;
+   renew it in the ArcGIS developer dashboard and replace it here. Left empty, the map falls back to Esri's keyless tiles */
+var ESRI_KEY="AAPTamHmFaZylfKQye-X4UIbXrA..aMO0To06Hw8ff2Hwji6Z7H114dtNJm5wmbNR54ghtfRYpV3mQA7uBnf-NDibCFBN0azj3cR0-_p4CiC6Va04TsQcYW28dt2BjurMbLUrIckq7KWgDRSPEMmyGRlLfaoYggdkS_jpDgKkSLOs94PgH6EBo_ROxKPdlO6rVv1EeTtCHrhkLX2QRK-L4_5klptmEbcYV1cj3p3T-C_a3YtA6nO20iY2SA8bhziG-ZgigbzioYV_cvTw-6XIpw..AT1_ICAUFiNB";
 function satLib(){if(window.maplibregl)return Promise.resolve();if(satLoad)return satLoad;
   satLoad=new Promise(function(res,rej){var l=document.createElement("link");l.rel="stylesheet";l.href=SATLIB+"maplibre-gl.css";l.integrity=SATSRI.css;l.crossOrigin="anonymous";document.head.appendChild(l);
     var s=document.createElement("script");s.src=SATLIB+"maplibre-gl.js";s.integrity=SATSRI.js;s.crossOrigin="anonymous";s.onload=res;s.onerror=function(){satLoad=null;s.remove();rej();};document.head.appendChild(s);})
@@ -4428,7 +4469,9 @@ function satInit(){if(cloudsWanted())cloudSources();
     style:satStyleWith({version:8,projection:{type:"globe"},
       sky:satSky(),
       light:satLight(),
-      sources:{img:esri("World_Imagery","Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"),
+      sources:ESRI_KEY?{img:{type:"raster",tiles:["https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token="+ESRI_KEY],tileSize:256,maxzoom:19,attribution:"Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"},
+          ref:{type:"raster",tiles:["https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/{z}/{y}/{x}?token="+ESRI_KEY],tileSize:512,maxzoom:22,attribution:"Labels &copy; Esri, TomTom, Garmin, FAO, NOAA, USGS, OpenStreetMap contributors"}}
+        :{img:esri("World_Imagery","Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"),
         ref:esri("Reference/World_Boundaries_and_Places","Places &copy; Esri")},
       layers:[{id:"img",type:"raster",source:"img",paint:{"raster-saturation":["interpolate",["linear"],["zoom"],2,0.3,6,0.12,9,0],"raster-contrast":["interpolate",["linear"],["zoom"],2,0.14,6,0.06,9,0],"raster-brightness-min":["interpolate",["linear"],["zoom"],2,0.03,6,0]}},{id:"ref",type:"raster",source:"ref"}]})});
   satWatchLayers();satMatch();
@@ -4556,9 +4599,21 @@ function sunSprite(){if(SUNSPR)return SUNSPR;var S=240,h=S/2,cv=document.createE
   SUNSPR=cv;return cv}
 /* close to the ground, a thin blue band of sky along the horizon and a soft haze over the distant ground, like the view
    from orbit; the horizon line comes from MapLibre, which snaps any point in the sky to the edge of the Earth */
+/* seen from far out, the atmosphere as a soft blue glow just outside the Earth's edge and a thin bright rim just inside
+   it. The edge is found by projecting points around the globe, so the glow hugs it at any zoom; it fades out as you zoom
+   in or tilt the view */
+function satHalo(c,z){var hz=Math.min(1,Math.max(0,(4.8-z)/2))*Math.max(0,1-satMap.getPitch()/35);if(hz<=0.01)return;
+  var ctr=satMap.getCenter(),cp=satMap.project(ctr),la=ctr.lat*DEG,lo=ctr.lng*DEG,R=0,a,d,la2,lo2,q,r;
+  for(a=60;a<=90;a+=2){d=a*DEG;la2=Math.asin(Math.sin(la)*Math.cos(d));lo2=lo+Math.atan2(Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));
+    q=satMap.project([lo2/DEG,la2/DEG]);if(isFinite(q.x)&&isFinite(q.y)){r=Math.hypot(q.x-cp.x,q.y-cp.y);if(r>R)R=r;}}
+  if(R<8||!isFinite(R))return;var o=R*1.18,g=c.createRadialGradient(cp.x,cp.y,R*0.985,cp.x,cp.y,o);
+  g.addColorStop(0,"rgba(165,205,255,"+(0.6*hz).toFixed(3)+")");g.addColorStop(0.22,"rgba(100,160,245,"+(0.3*hz).toFixed(3)+")");g.addColorStop(0.6,"rgba(60,110,220,"+(0.08*hz).toFixed(3)+")");g.addColorStop(1,"rgba(40,90,200,0)");
+  c.beginPath();c.arc(cp.x,cp.y,o,0,Math.PI*2);c.arc(cp.x,cp.y,R*0.985,0,Math.PI*2,true);c.fillStyle=g;c.fill();
+  var gi=c.createRadialGradient(cp.x,cp.y,R*0.84,cp.x,cp.y,R);gi.addColorStop(0,"rgba(120,170,245,0)");gi.addColorStop(0.75,"rgba(130,180,250,"+(0.12*hz).toFixed(3)+")");gi.addColorStop(1,"rgba(170,210,255,"+(0.42*hz).toFixed(3)+")");
+  c.beginPath();c.arc(cp.x,cp.y,R,0,Math.PI*2);c.fillStyle=gi;c.fill();}
 function satHaze(day){var hc=document.getElementById("haze");if(!hc||!satMap)return;var z=satMap.getZoom(),f=Math.min(1,Math.max(0,(z-5)/1.5))*Math.min(1,Math.max(0,(satMap.getPitch()-30)/20));
   if(hc.width!==Math.round(gW*gDpr)||hc.height!==Math.round(gH*gDpr)){hc.width=Math.round(gW*gDpr);hc.height=Math.round(gH*gDpr);}
-  var c=hc.getContext("2d");c.setTransform(gDpr,0,0,gDpr,0,0);c.clearRect(0,0,gW,gH);if(f<=0.01)return;
+  var c=hc.getContext("2d");c.setTransform(gDpr,0,0,gDpr,0,0);c.clearRect(0,0,gW,gH);satHalo(c,z);if(f<=0.01)return;
   var pts=[],n=24,i;for(i=0;i<=n;i++){var x=gW*i/n,p=satMap.project(satMap.unproject([x,0]));if(!isFinite(p.y))return;pts.push([x,p.y]);}
   var top=Math.min.apply(null,pts.map(function(q){return q[1]})),bot=Math.max.apply(null,pts.map(function(q){return q[1]}));if(top<=2||top>=gH-4)return;
   var b=0.35+0.65*Math.max(0.15,day),A=f*b;
@@ -4936,6 +4991,14 @@ var TLM=[["tl-f-nightskies",1980,"Night Skies",null,"m-kelly","An unmade Steven 
 ["tl-starpeace",1985,"The Soviet \"Star Peace\" proposal","sdio",null,"In August 1985 Soviet Foreign Minister Eduard Shevardnadze asked the United Nations to take up \"international co-operation in the peaceful exploration of outer space under conditions of its non-militarization.\" The Soviet plan called on states to refrain from developing, testing and deploying space strike weapons, to build major international orbital scientific stations together, and to establish a world space organization once space had been kept free of weapons. Presenting it to the General Assembly on September 24, Shevardnadze contrasted the \"sinister plans of Star Wars\" with a concept of \"Star Peace.\" The State Department said it saw no link between the proposal and U.S. research on strategic defenses, and at the Soviet Union's request no vote was taken on its draft resolution. It was the Soviet counterpart to Reagan's Strategic Defense Initiative, and the next year at Reykjavik Mikhail Gorbachev insisted that SDI research be confined to laboratories.","gov"],
 ["tl-polyus",1987,"Polyus, the Soviet space-weapons prototype","sdio","w-baikonur","On May 15, 1987, the first launch of the giant Energia rocket from Baikonur carried Polyus, also called Skif-DM, a roughly 80-ton prototype Soviet orbital weapons platform; the full system was meant to destroy SDI satellites with a megawatt carbon-dioxide laser. After separating from the rocket, Polyus spun a full 360 degrees instead of 180, so its engine slowed it instead of pushing it into orbit, and it burned up over the south Pacific Ocean. Built in about a year in answer to SDI, it had its planned tests in orbit cancelled; one of its chief designers said Mikhail Gorbachev, who visited Baikonur days before the launch, expressly forbade testing its capabilities in orbit.","sec"],
 ["tl-dulcefight",1979,"Schneider's alleged Dulce firefight",null,"m-dulce","Philip Schneider later said that in 1979, while working as an engineer and geologist on an underground base beneath Archuleta Mesa near Dulce, New Mexico, he was caught in a firefight with aliens. He told the story in a series of lectures in 1995. There is no evidence for it, and no record supports his claimed credentials.","uap"],
+["tl-gemini7",1965,"Gemini 7's \"bogey\"",null,null,"Gemini 7 astronauts Frank Borman and Jim Lovell reported a \"bogey\" during their flight, and ufologists later read the transcript as a UFO report. James Oberg's analysis of their trajectory tied it to debris from their own booster, and Borman later said it was not a UFO.","uap"],
+["tl-apollo11light",1969,"Apollo 11's light out the window",null,null,"During Apollo 11, Buzz Aldrin observed a light out the window that appeared to travel alongside the crew. Later stories that Neil Armstrong saw glowing alien craft trace back to a hoax by the writer Otto Binder, and Aldrin said his words about the light were taken out of context in a 2005 interview.","uap"],
+["tl-skylab3",1973,"Skylab 3's reddish object",null,null,"The crew of Skylab 3 saw a \"bright reddish object\" much brighter than Jupiter, which brightened and dimmed about every ten seconds. Astronaut Owen Garriott said it was obviously a satellite in a very similar orbit. James Oberg first put the odd details in the photos down to photographic artifacts, then said the object was likely debris.","uap"],
+["tl-sts48",1991,"The STS-48 video",null,null,"During the STS-48 mission, a camera on Space Shuttle Discovery recorded a point of light that seemed to turn sharply after a bright flash. Ron Parise and James Oberg both concluded it was a particle of ice whose path changed when a small vernier thruster fired.","uap"],
+["tl-musgravesnake",1994,"Story Musgrave's \"snake\"",null,null,"Astronaut Story Musgrave told Omni magazine that on two shuttle flights he had seen and photographed what he called \"the snake,\" like a seven-foot eel swimming outside the shuttle. He suggested it might be a rubber seal from the main engines, and said other things astronauts see are ice chips and material dumped from the engines.","uap"],
+["tl-sts80",1996,"STS-80 and the \"F1 Event\"",null,null,"Footage from the STS-80 mission, Story Musgrave's last flight, showed a roughly circular formation of lights, which James Oberg explained as ice particles, and an apparently fast-moving object that became known as the \"F1 Event.\" Astronaut Tom Jones said the images were ice particles or man-made debris close to the orbiter. In 2026 the Pentagon released three photos of an object from the mission in its UFO files, labeled \"unresolved.\"","uap"],
+["tl-chiao",2005,"Leroy Chiao's lights",null,null,"On a 2005 spacewalk from the International Space Station, astronaut Leroy Chiao saw a line of lights \"almost like an upside-down check mark.\" He later concluded they were fishing boats hundreds of miles below.","uap"],
+["tl-ramsteindrones", 2024, "Drones over Ramstein Air Base", null, "w-ramstein", "German newspaper Der Spiegel reported that drones had been seen over Ramstein Air Base on the evenings of December 3 and 4, 2024. A base spokeswoman confirmed several sightings of small unmanned aerial systems in the area and over the base, and the 86th Airlift Wing said they ranged in sizes and configurations and had no impacts to base residents, facilities or assets. Drones had also been seen over the chemical company BASF in Ludwigshafen and sites of the arms maker Rheinmetall. The Rhineland-Palatinate criminal police took over the investigation; who flew them was not made public.", "gov"],
 ["tl-nine",1952,"Puharich and the Nine",null,"m-roundtable","At his Round Table Foundation in Maine, Andrija Puharich held sessions with an Indian medium who said he channeled the Nine, a council of higher beings. The same year Puharich briefed the Pentagon on ESP as a possible psychological warfare tool."],
 ["tl-oberth54",1954,"Oberth backs flying saucers",null,null,"Hermann Oberth, a founder of rocket science, wrote in The American Weekly in October 1954 that flying saucers were real and probably came from another star system, piloted by beings far ahead of humanity. A year later he joined Wernher von Braun's Army rocket team in Huntsville."],
 ["tl-cahn",1952,"Aztec story exposed",null,"m-aztec","Reporter J.P. Cahn's article in True magazine showed that the sources behind the Aztec crash story, Silas Newton and Leo GeBauer, were con men selling fake oil-detecting devices. The pair were later convicted of fraud.","civ"],
@@ -5105,7 +5168,7 @@ var HINTS={tree:"Drag to pan, pinch or scroll to zoom. Tap any box for details a
 /* org chart countries: the U.S. alone by default, or every country side by side; remembered on this device */
 /* which country the org chart shows: one at a time (the U.S. by default), or "all" side by side; remembered */
 /* the org chart opens on every country's active UAP offices, fitted to the screen; a choice the viewer makes is remembered */
-var CSEL=(function(){try{var v=localStorage.getItem("watcher-countries2");return !v?"all":v!=="us"?v:"gov"}catch(e){return "all"}})(),CSPAN={};
+var CSEL=(function(){try{var v=sessionStorage.getItem("watcher-countries2");return !v?"all":v!=="us"?v:"gov"}catch(e){return "all"}})(),CSPAN={};
 function rootOfIn(id){var all=treeAll(),m={},n,g=0;all.forEach(function(x){m[x.id]=x});n=m[id];while(n&&n.p&&m[n.p]&&g++<40)n=m[n.p];return n?n.id:null}
 function treeCountry(){var all=treeAll();if(CSEL==="all")return all;var m={};all.forEach(function(x){m[x.id]=x});
   if(!m[CSEL])CSEL="gov";
@@ -5116,7 +5179,7 @@ function treeShown(){var list=treeCountry(),keep={},kids0={};list.forEach(functi
   list.forEach(function(n){k(n.id)});return list.filter(function(n){return keep[n.id]})}
 /* switch the org chart to one country (its id) or "all"; then() runs after the chart is redrawn, otherwise the view
    settles on the U.S. home view, the whole of a smaller country, or everything */
-function setCountry(c,then){CSEL=c;try{localStorage.setItem("watcher-countries2",c==="gov"?"us":c)}catch(e){}cbarSync();orgKeySync();
+function setCountry(c,then){CSEL=c;try{sessionStorage.setItem("watcher-countries2",c==="gov"?"us":c)}catch(e){}cbarSync();orgKeySync();
   if(mode!=="tree")return;renderTree();if(then){then();return;}if(c==="gov")homeTree();else if(c==="all")fit();else{fit();flashBox(c);}}
 function flashBox(id){var el=world.querySelector('.node[data-id="'+id+'"]');if(el&&!RM){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1800);}}
 function cbarSync(){var b=document.getElementById("cbar");if(!b)return;var roots=treeAll().filter(function(n){return !n.p&&n.cn});
@@ -5453,9 +5516,14 @@ function blink(fn){var R=document.documentElement;if(RM){fn();return;}
   setTimeout(function(){var f=blinkNext;blinkNext=null;f();
     requestAnimationFrame(function(){R.classList.remove("vfade");setTimeout(function(){blinking=false;if(blinkNext){var n=blinkNext;blinkNext=null;blink(n);}},160);});},100);}
 /* the Org chart button always opens on AARO and its branch, even when you're already on the Org chart */
-function switchTo(m){if(m==="map"&&!mapWait(function(){switchTo(m)}))return;if(m===mode){if(m==="tree")homeTree();return;}blink(function(){setMode(m);if(m==="map")globeIn();if(m==="tree")homeTree();})}
+/* the first time a visit opens the Org chart, it starts on AARO: U.S. offices, active offices only, centred on AARO with
+   its panel open; after that the Org chart button behaves as usual. Opening the chart any other way also counts */
+var ORGFIRST=false;
+function switchTo(m){if(m==="tree"&&!ORGFIRST&&mode!=="tree"){ORGFIRST=true;if(CSEL!=="gov")setCountry("gov");goTo("tree","aaro");return;}
+  if(m==="map"&&!mapWait(function(){switchTo(m)}))return;if(m===mode){if(m==="tree")homeTree();return;}blink(function(){setMode(m);if(m==="map")globeIn();if(m==="tree")homeTree();})}
 /* entering the map: swoop in from deep space to where you left off */
-function globeIn(){if(RM||BODY!=="earth")return;var D=1500,W8=120,ease=function(t){return 1-Math.pow(1-t,3)};
+/* the fly-in plays once per visit, the first time the map appears; coming back to the map later shows it as it was left */
+var GLOBEIN=false;function globeIn(){if(RM||BODY!=="earth"||GLOBEIN)return;GLOBEIN=true;var D=1500,W8=120,ease=function(t){return 1-Math.pow(1-t,3)};
   if(SAT&&satMap&&satReady){var c=satMap.getCenter(),z=satMap.getZoom();satMap.jumpTo({center:[c.lng+35,c.lat],zoom:Math.min(z,2)-1.6});
     setTimeout(function(){satMap.easeTo({center:c,zoom:z,duration:D,easing:ease})},W8);return;}
   if(SAT||satWanted())return;cancelAnimationFrame(gAnim);var k1=k,l1=gLon,k0=Math.min(k1,1)*0.35;k=k0;gLon=gWrap(l1+35);gQueue();
@@ -5463,7 +5531,7 @@ function globeIn(){if(RM||BODY!=="earth")return;var D=1500,W8=120,ease=function(
 /* true when the map's shapes are ready; otherwise starts loading them, runs fn when they arrive, and returns false */
 function mapWait(fn){if(GEO_OK)return true;var b=document.getElementById("mm");b.classList.add("loading");hint.textContent="Loading the map…";
   loadGeo().then(function(){b.classList.remove("loading");fn()},function(){b.classList.remove("loading");hint.textContent="Couldn't load the map. Check your connection and try again."});return false;}
-function setMode(m){if(m===mode)return;if(m==="map"&&!mapWait(function(){setMode(m)}))return;cancelAnimationFrame(gAnim);views[mode]={tx:tx,ty:ty,k:k,lon:gLon,lat:gLat,ox:gox,oy:goy};closePanel(true);placing=false;vp.classList.remove("placing");
+function setMode(m){if(m===mode)return;if(m==="tree")ORGFIRST=true;if(m==="map"&&!mapWait(function(){setMode(m)}))return;cancelAnimationFrame(gAnim);views[mode]={tx:tx,ty:ty,k:k,lon:gLon,lat:gLat,ox:gox,oy:goy};closePanel(true);placing=false;vp.classList.remove("placing");
   mode=m;["tree","map","timeline"].forEach(function(x){document.body.classList.toggle("mode-"+x,m===x)});
   document.getElementById("mt").setAttribute("aria-pressed",m==="tree");document.getElementById("mm").setAttribute("aria-pressed",m==="map");document.getElementById("ml").setAttribute("aria-pressed",m==="timeline");
   hint.textContent=HINTS[m];document.getElementById("vt").textContent=SUBS[m];if(m==="map"&&!SAT&&BODY==="earth"&&satWanted())setTimeout(function(){setSat(true)},0);document.getElementById("addpin").textContent="Add a pin";render();
@@ -5914,6 +5982,9 @@ var TLBK=[["ethership",1950,"The Ether-ship Mystery and Its Solution",["pp-layne
 ["firestorm",2003,"Firestorm",["pp-druffel"],"Ann Druffel's authorized biography of the atmospheric physicist James E. McDonald and his fight for scientific study of UFOs, published by Wild Flower Press."],
 ["palehorse",1991,"Behold a Pale Horse",["pp-mwcooper"],"Milton William Cooper's book combining Majestic 12 and alien-treaty claims with theories about the Illuminati and a New World Order. It became widely read on the conspiracy fringe and in the militia movement, whose manifesto The Guardian called it."],
 ["eastgate",1997,"Left at East Gate",["pp-lwarren"],"Larry Warren and Peter Robbins's account of the 1980 Rendlesham Forest incident, describing a landed craft and entities. Jenny Randles called it a strange book, and the officers whose names it invokes say Warren was not with them."],
+["tompkins15",2015,"Selected by Extraterrestrials",["William Mills Tompkins"],"The memoir of aerospace draftsman William Mills Tompkins, edited by Bob Wood, a former Douglas Aircraft engineer. Tompkins says that as a young Navy courier in World War II he helped carry intelligence on Nazi flying-saucer programs to aerospace firms, that from 1951 he drew kilometer-long spacecraft carriers for the Navy in a Douglas Aircraft think tank, and that two Nordic extraterrestrials employed as secretaries telepathically guided his designs. Its claims are unverified."],
+["siriusmystery", 1976, "The Sirius Mystery", ["Robert Temple"], "Robert Temple's book, first published by St. Martin's Press, presents the hypothesis that the Dogon people of Mali preserve a tradition of contact with intelligent beings from the Sirius star system, and asks how they came to know of the faint companion star Sirius B. It rests on the work of the ethnographers Marcel Griaule and Germaine Dieterlen. A second edition in 1998 was subtitled New Scientific Evidence of Alien Contact 5,000 Years Ago."],
+["newscienceheaven", 2022, "A New Science of Heaven", ["Robert Temple"], "Robert Temple's book, published by Coronet, says plasma, the fourth state of matter, makes up over 99% of the universe and shows features suggesting it may be in some sense alive, perhaps with an intelligence similar to machine intelligence. It points to the Kordylewski Clouds between the Earth and the Moon, which it describes as gigantic clouds of plasma. Its publisher shelves it under alternative belief systems and the afterlife; its claims are unverified."],
 ["livesky",1958,"They Live in the Sky",["pp-constable"],"Trevor James Constable's first book, published under the name Trevor James by New Age Publishing in Los Angeles, arguing that some UFOs are invisible living creatures that special photography can reveal."],
 ["cosmicpulse",1976,"The Cosmic Pulse of Life",["pp-constable"],"Trevor James Constable's fuller case that many UFOs are living creatures of the atmosphere, published by Merlin Press in Santa Ana, California, and reissued by Pocket Books in 1978 as Sky Creatures: Living UFOs. It retold older accounts as evidence, including the 1925 Don Wood Jr. story."],
 ["ufocontroversy",1975,"The UFO Controversy in America",["pp-djacobs"],"Historian David Jacobs's study of how Americans, the press, the Air Force and scientists argued over flying saucers from the airship scares of 1896 to the 1970s, based on his doctoral dissertation and published by Indiana University Press with a foreword by J. Allen Hynek."],
@@ -6087,6 +6158,7 @@ PEOPLE=PEOPLE.concat([
 {id:"pp-bnelson",t:"Bill Nelson",a:"",s:"NASA administrator, 2021 to 2025",d:["A Florida senator who flew on the Space Shuttle Columbia in January 1986, the second sitting member of Congress to fly in space, and who led NASA from 2021 to 2025. He said he had talked with the Navy pilots and did not know what they had seen, adding, \"We hope it's not an adversary here on Earth that has that kind of technology,\" and that Earth need not be the only home of civilized life. In 2023 he released NASA's UAP study, which found no evidence that UAP have an extraterrestrial origin, and named a director of UAP research."],L:[["tree", "nasastudy", "NASA's UAP independent study team"], ["tree", "nasadir", "Director of UAP research"]]},
 {id:"pp-stringfield",t:"Leonard Stringfield",a:"",s:"UFO researcher",d:["An Ohio UFO researcher who in the 1970s and 1980s collected and published secondhand accounts of crashed craft and recovered bodies in a series of reports on crash retrievals. His 1991 report gave wide circulation to the Cape Girardeau story."],L:[["map", "w-capegirardeau", "Cape Girardeau crash claim"]]},
 {id:"pp-shevardnadze",t:"Eduard Shevardnadze",a:"",s:"Soviet foreign minister under Gorbachev",d:["Mikhail Gorbachev's foreign minister, who in 1985 put the Soviet \"Star Peace\" proposal for international cooperation in space, and a ban on space strike weapons, before the United Nations as the Soviet alternative to Reagan's Strategic Defense Initiative."],L:[["timeline","tl-starpeace","Presented Star Peace, 1985"]]},
+{id:"pp-musgrave",t:"Story Musgrave",a:"Franklin Story Musgrave",s:"NASA astronaut, born 1935",d:["A physician and retired NASA astronaut who flew six spaceflights from 1983 to 1996 and is the only astronaut to have flown aboard all five Space Shuttle orbiters. On STS-6 in 1983 he made the first spacewalk from a Space Shuttle, and he was payload commander of STS-61 in 1993, the first Hubble Space Telescope repair mission.","In a 1994 Omni interview he said that on two flights he had seen and photographed what he called \"the snake,\" like a seven-foot eel swimming outside the shuttle, and suggested it might be a rubber seal from the main engines. In 1995 he said he still did not have an answer for it. He never reported it officially to NASA."],L:[["timeline","tl-musgravesnake","The \"snake\" interview, 1994"],["timeline","tl-sts80","STS-80, his last flight"]]},
 {id:"pp-knapp",t:"George Knapp",a:"",s:"Las Vegas TV journalist",d:["An investigative reporter who broke Bob Lazar's story in 1989 and has covered UFOs and Skinwalker Ranch for decades. He co-wrote Hunt for the Skinwalker and Skinwalkers at the Pentagon."],L:[["timeline","tl-lazar","Interviewed Bob Lazar in 1989"],["timeline","tl-b-hunt","Co-wrote Hunt for the Skinwalker"],["timeline","tl-b-skinpent","Co-wrote Skinwalkers at the Pentagon"],["map","m-skinwalker","Skinwalker Ranch"]]},
 {id:"pp-kelleher",t:"Colm Kelleher",a:"",s:"Biochemist",d:["Led research at Skinwalker Ranch for Robert Bigelow's organizations, including under the AAWSAP contract.","As deputy administrator of the National Institute for Discovery Science, he led its Skinwalker Ranch investigation for several years."],L:[["timeline","tl-b-hunt","Co-wrote Hunt for the Skinwalker"],["timeline","tl-b-skinpent","Co-wrote Skinwalkers at the Pentagon"],["map","m-skinwalker","Skinwalker Ranch"],["tree","aawsap","AAWSAP"],["timeline","tl-nids","NIDS deputy administrator"]]},
 {id:"pp-lacatski",t:"James Lacatski",a:"Jim Lacatski",s:"DIA scientist",d:["The Defense Intelligence Agency official who managed AAWSAP."],L:[["tree","aawsap","Managed AAWSAP"],["timeline","tl-b-skinpent","Co-wrote Skinwalkers at the Pentagon"]]},
@@ -6287,7 +6359,9 @@ function swGrid(){return '<h3>Skywatcher\u2019s nine classes</h3><div class="swg
   '</div><p class="swn">Icons drawn for Watcher. Every class is Skywatcher\u2019s own preliminary claim; select one to see it beside the record.</p>'}
 function claimsHtml(id){var cs=claimsFor(id);if(!cs.length)return "";return '<h3>Claims on the record</h3><div class="clx">'+cs.map(function(c){
   return '<button data-claim="'+c.id+'" style="--sc:var(--st-'+c.st+')"><span class="stb">'+CLST[c.st][0]+'</span><span>'+clIcon(c.id)+esc(c.t)+'</span></button>'}).join("")+'</div>'}
-function wireClaimLinks(root){root.querySelectorAll("[data-claim]").forEach(function(b){b.onclick=function(){openLedger(b.dataset.claim)}})}
+/* a claim opened from an entry panel takes the whole screen: the panel closes first, so it doesn't cover the claim (the
+   claim card links back to the entry) */
+function wireClaimLinks(root){root.querySelectorAll("[data-claim]").forEach(function(b){b.onclick=function(){if(panel.contains(b)&&panel.classList.contains("open"))closePanel(true);openLedger(b.dataset.claim)}})}
 var LGF="all",LGS=(function(){try{return localStorage.getItem("watcher-lgsort")||"new"}catch(e){return "new"}})();
 /* the ledger's sort orders; a claim's event year is when the thing it describes happened (ev), or the year of the claim */
 var LGSORTS={"new":["Claim date, newest first",function(a,b){return b.yr-a.yr}],"old":["Claim date, oldest first",function(a,b){return a.yr-b.yr}],
@@ -6447,17 +6521,23 @@ function cgCollide(ns){var C=52,grid={},i,j,n,m,dx,dy,d,o,k;for(i=0;i<ns.length;
 /* On-screen radius: true to scale when zoomed out, so dots never overlap; grows gently when zoomed in. */
 function cgR(n,k){return n.r*(k<1?k:Math.min(1.6,Math.sqrt(k)))}
 var CGDRAGN=null;
-function cgRun(){if(CGRUN)return;var steps=0;(function go(){var per=RM?900:6;for(var s=0;s<per&&CG.alpha>0.03;s++){cgTick();steps++;}
-  /* keep the graph centered and in view while it settles (it used to sit around the top-left corner until the end),
-     unless the viewer has already moved or zoomed it */
-  if(!CGV.set)cgFit(true);else cgDraw();if(CG.alpha>0.03&&steps<900&&!RM)CGRUN=requestAnimationFrame(go);else{CGRUN=0;if(!CGV.set)cgFit(true);}})();}
+/* the layout unfolds gently: a few steps per frame at first (the tight starting jumble would otherwise burst apart in a
+   fraction of a second), more as it calms; the end result is the same. The view glides toward a fit of the dots rather
+   than snapping to it every frame, which looked like shaking, unless the viewer has already moved or zoomed it */
+function cgRun(){if(CGRUN)return;var steps=0,first=!CGV.set;(function go(){var per=RM?900:steps<60?1:steps<120?2:steps<240?4:6,live=CG.alpha>0.03&&steps<900;
+    for(var s=0;s<per&&CG.alpha>0.03&&steps<900;s++){cgTick();steps++;}
+    var still=true;if(!CGV.set){var T=cgFitTarget(true);if(first||RM){CGV={k:T.k,x:T.x,y:T.y,set:false};first=false;}
+      else{var e=0.12,k2=Math.exp(Math.log(CGV.k)+(Math.log(T.k)-Math.log(CGV.k))*e);CGV={k:k2,x:CGV.x+(T.x-CGV.x)*e,y:CGV.y+(T.y-CGV.y)*e,set:false};
+        still=Math.abs(Math.log(T.k/CGV.k))<0.002&&Math.abs(T.x-CGV.x)<0.5&&Math.abs(T.y-CGV.y)<0.5;}}
+    cgDraw();if((live||!still)&&!RM)CGRUN=requestAnimationFrame(go);else CGRUN=0;})();}
 /* home=true is the opening view: it frames the busy middle of the web (the 35% of dots nearest its center) so the main hubs
    are readable at once; the Fit button (home=false) shows every dot */
-function cgFit(home){var c=document.getElementById("cgc");if(!c||!CG)return;var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,vs=cgVis();
+function cgFitTarget(home){var c=document.getElementById("cgc");if(!c||!CG)return null;var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,vs=cgVis();
   if(home&&vs.length>40){var mx=0,my=0;vs.forEach(function(n){mx+=n.x;my+=n.y});mx/=vs.length;my/=vs.length;
     vs=vs.slice().sort(function(a,b){return (a.x-mx)*(a.x-mx)+(a.y-my)*(a.y-my)-((b.x-mx)*(b.x-mx)+(b.y-my)*(b.y-my))}).slice(0,Math.ceil(vs.length*0.35));}
   vs.forEach(function(n){x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x);y1=Math.max(y1,n.y)});
-  var w=c.clientWidth,h=c.clientHeight,k=Math.min(w/(x1-x0+80),h/(y1-y0+80),2.2);CGV={k:k,x:w/2-(x0+x1)/2*k,y:h/2-(y0+y1)/2*k,set:CGV.set};cgDraw();}
+  var w=c.clientWidth,h=c.clientHeight,k=Math.min(w/(x1-x0+80),h/(y1-y0+80),2.2);return {k:k,x:w/2-(x0+x1)/2*k,y:h/2-(y0+y1)/2*k};}
+function cgFit(home){var T=cgFitTarget(home);if(!T)return;CGV={k:T.k,x:T.x,y:T.y,set:CGV.set};cgDraw();}
 function cgVis(){return CG.nodes.filter(function(n){return !CGOFF[n.type]})}
 function cgCol(t){return getComputedStyle(document.documentElement).getPropertyValue(CGT[t][1]).trim()||"#888"}
 function cgDraw(){var c=document.getElementById("cgc");if(!c||!CG)return;var dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
@@ -6614,7 +6694,7 @@ function openLedger(focus){var L=document.getElementById("ledger");
   var fc=focus&&CLAIMS.find(function(c){return c.id===focus});setHash(fc?"#/claim/"+fc.id:"#/claims",fc?fc.t:"Claims ledger");
   L.querySelectorAll("sup.cn a").forEach(function(a){a.onclick=function(e){e.preventDefault();var li=document.getElementById(a.dataset.ref);if(!li)return;var d=li.closest("details");if(d)d.open=true;
     li.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});li.classList.add("flash");setTimeout(function(){li.classList.remove("flash")},900);}});
-  if(focus){var el=document.getElementById(focus);if(el){el.scrollIntoView({block:"start"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1400);el.setAttribute("tabindex","-1");el.focus({preventScroll:true});}}
+  if(focus){var el=document.getElementById(focus);if(el){el.scrollIntoView({block:matchMedia("(max-width:640px)").matches?"start":"center"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1400);el.setAttribute("tabindex","-1");el.focus({preventScroll:true});}}
   else{L.scrollTop=0;document.getElementById("lgx").focus();}
   lgFocus(L);}
 /* Spotlight scrolling: as you scroll the ledger, each claim card snaps to the middle of the screen, and the card in the
@@ -6758,27 +6838,37 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
     '</div></div>');
   var W=document.getElementById("welcome"),last=null;
   function shut(then){try{sessionStorage.setItem("watcher-welcomed","1")}catch(e){}
-    if(RM){W.hidden=true;if(then)then();return;}W.classList.add("out");setTimeout(function(){W.hidden=true;W.classList.remove("out");if(then)then();},220);
+    if(RM){W.hidden=true;W.classList.remove("solid");if(then)then();return;}
+    /* the chosen view or page opens first, underneath the welcome screen, and the welcome fades once it is in place, so
+       the map that loads behind the welcome never shows in between */
+    var fade=function(){W.classList.add("out");setTimeout(function(){W.hidden=true;W.classList.remove("out");W.classList.remove("solid");},220)};
+    if(then){then();setTimeout(fade,280);}else fade();
     if(last&&!then)try{last.focus()}catch(e){}}
   function wfresh(){var L=state.last,c=document.getElementById("wcontw"),q=document.getElementById("wqbest");
     c.innerHTML=L?'<button class="wcont" id="wcont"><small>Continue where you left off</small><b>'+esc(L.t)+'</b><span>Last opened '+myAgo(L.at)+'</span></button>':'';
     if(L)document.getElementById("wcont").onclick=function(){shut(function(){routeTo(parseHash(L.h))})};
     q.textContent=state.quiz.played?" Your best so far: "+state.quiz.best+" / 10.":"";}
   wfresh();
-  function show(){wfresh();last=document.activeElement;W.hidden=false;W.classList.remove("out");W.scrollTop=0;springIn(W,".went button,.wled,.wh,.wfeat li");var b=W.querySelector(".went button");if(b)b.focus();}
+  /* the welcome screen keeps the site's normal colours whatever view is behind it: the map view switches the page to a
+     darker, warmer palette, which the welcome screen would otherwise pick up as the map loads behind it on arrival */
+  function pinColours(){var rs=getComputedStyle(document.documentElement);["--amber","--amber-bg","--bg","--card","--civ","--co","--focus","--grid","--hair","--ink","--ink2","--land","--line","--mil","--panel","--sec","--sec-bg","--vpbg"].forEach(function(v){var x=rs.getPropertyValue(v);if(x)W.style.setProperty(v,x.trim())})}
+  function show(){wfresh();pinColours();last=document.activeElement;W.hidden=false;W.classList.remove("out");W.scrollTop=0;springIn(W,".went button,.wled,.wh,.wfeat li");var b=W.querySelector(".went button");if(b)b.focus();}
   W.querySelectorAll("[data-door]").forEach(function(b){b.onclick=function(){var m=b.dataset.door;shut(function(){switchTo(m)})}});
   W.querySelectorAll("[data-feat]").forEach(function(b){b.onclick=function(){var f=feat[+b.dataset.feat];shut(function(){
     goTo(f[0],f[1]);if(f[1]==="aaro"&&!showLin)document.getElementById("lin").click();})}});
-  document.getElementById("wx").onclick=function(){shut()};
+  /* on arrival the map loads behind the welcome screen, so closing it without picking a view reveals the map; reopened from the logo later,
+     it closes back to whatever was on screen */
+  var boot=false;function dismiss(){boot=false;shut()}
+  document.getElementById("wx").onclick=dismiss;
   document.getElementById("wled").onclick=function(){shut(function(){openLedger()})};document.getElementById("wabout").onclick=function(){shut(openAbout)};document.getElementById("wquiz").onclick=function(){shut(function(){openQuiz()})};document.getElementById("wmine").onclick=function(){shut(openMine)};document.getElementById("wconn").onclick=function(){shut(function(){openConnections()})};
-  W.addEventListener("click",function(e){if(e.target===W)shut()});
-  W.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();shut();return;}
+  W.addEventListener("click",function(e){if(e.target===W)dismiss()});
+  W.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();dismiss();return;}
     if(e.key==="Tab"){var f=[].slice.call(W.querySelectorAll("button,a[href]")),a=f.indexOf(document.activeElement);
       if(e.shiftKey&&a<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}});
   var br=document.querySelector("header .brand");br.classList.add("wopen");br.setAttribute("role","button");br.setAttribute("tabindex","0");br.setAttribute("aria-label","Watcher: open the welcome screen");
-  br.onclick=show;br.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();show()}};
+  br.onclick=function(){boot=false;show()};br.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();boot=false;show()}};
   var seen=null;try{seen=sessionStorage.getItem("watcher-welcomed")||sessionStorage.getItem("uap-mode")}catch(e){}
-  if(!seen&&!routeOK(parseHash(location.hash)))show();})();
+  if(!seen&&!routeOK(parseHash(location.hash))){boot=true;W.classList.add("solid");show();switchTo("map");}})();
 if(location.hash&&!routeTo(parseHash(location.hash)))setHash("");
 /* the home page always opens at the top: the browser doesn't put back an old scroll position, including when you return
    with Back (where the page can come back from the browser's cache) */
