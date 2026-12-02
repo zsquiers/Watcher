@@ -741,13 +741,15 @@ try{var tlf0=JSON.parse(localStorage.getItem("watcher-tlkeys")||"{}");Object.key
 function tlShown(e){return TLF[e.kind]!==false}
 function tlKeySync(){keySync(".tlkey",TLKEYS,TLF)}
 /* org chart key: each box type can be switched off. A switched-off box disappears unless boxes still shown hang
-   beneath it; then it stays, faded, so the chart keeps its shape. Remembered on this device */
+   beneath it; then it stays, faded, so the chart keeps its shape. Choices last for the visit only: every new visit
+   opens on the default view (active UAP offices in every country, fitted), and choices saved by older versions are cleared */
 var ORGKEYS=[["active","sw a","Active UAP office"],["closed","sw c","Closed program"],["secret","sw s","Secret project"],["parent","sw","Parent body"]],ORGF={active:true,closed:false,secret:false,parent:false};
-try{var orf0=JSON.parse(localStorage.getItem("watcher-orgkeys2")||"{}");Object.keys(orf0).forEach(function(k){if(k in ORGF)ORGF[k]=!!orf0[k]})}catch(e){}
+try{localStorage.removeItem("watcher-orgkeys2");localStorage.removeItem("watcher-countries2")}catch(e){}
+try{var orf0=JSON.parse(sessionStorage.getItem("watcher-orgkeys2")||"{}");Object.keys(orf0).forEach(function(k){if(k in ORGF)ORGF[k]=!!orf0[k]})}catch(e){}
 function orgType(n){return n.k==="active"||n.k==="closed"||n.k==="secret"?n.k:"parent"}
 function orgKeySync(){keySync(".orgkey",ORGKEYS,ORGF);var all=treeCountry(),c={};all.forEach(function(n){var t=orgType(n);c[t]=(c[t]||0)+1});
   document.querySelectorAll(".orgkey [data-k]").forEach(function(b){var e=b.querySelector(".kn");if(e)e.textContent=c[b.dataset.k]||0})}
-function orgFilter(){try{localStorage.setItem("watcher-orgkeys2",JSON.stringify(ORGF))}catch(e){}orgKeySync();if(mode==="tree"){renderTree();apply();}}
+function orgFilter(){try{sessionStorage.setItem("watcher-orgkeys2",JSON.stringify(ORGF))}catch(e){}orgKeySync();if(mode==="tree"){renderTree();apply();}}
 function tlFilter(){try{localStorage.setItem("watcher-tlkeys",JSON.stringify(TLF))}catch(e){}tlKeySync();layoutTL();if(mode==="timeline"){renderTimeline();apply();}}
 var BASE=[
 {id:"gov",p:null,t:"United States government",s:"Federal branches",k:"root",cn:"United States",d:["The two branches that matter most for UAP work: the executive branch runs the offices, and Congress creates and funds them."]},
@@ -5109,7 +5111,7 @@ var HINTS={tree:"Drag to pan, pinch or scroll to zoom. Tap any box for details a
 /* org chart countries: the U.S. alone by default, or every country side by side; remembered on this device */
 /* which country the org chart shows: one at a time (the U.S. by default), or "all" side by side; remembered */
 /* the org chart opens on every country's active UAP offices, fitted to the screen; a choice the viewer makes is remembered */
-var CSEL=(function(){try{var v=localStorage.getItem("watcher-countries2");return !v?"all":v!=="us"?v:"gov"}catch(e){return "all"}})(),CSPAN={};
+var CSEL=(function(){try{var v=sessionStorage.getItem("watcher-countries2");return !v?"all":v!=="us"?v:"gov"}catch(e){return "all"}})(),CSPAN={};
 function rootOfIn(id){var all=treeAll(),m={},n,g=0;all.forEach(function(x){m[x.id]=x});n=m[id];while(n&&n.p&&m[n.p]&&g++<40)n=m[n.p];return n?n.id:null}
 function treeCountry(){var all=treeAll();if(CSEL==="all")return all;var m={};all.forEach(function(x){m[x.id]=x});
   if(!m[CSEL])CSEL="gov";
@@ -5120,7 +5122,7 @@ function treeShown(){var list=treeCountry(),keep={},kids0={};list.forEach(functi
   list.forEach(function(n){k(n.id)});return list.filter(function(n){return keep[n.id]})}
 /* switch the org chart to one country (its id) or "all"; then() runs after the chart is redrawn, otherwise the view
    settles on the U.S. home view, the whole of a smaller country, or everything */
-function setCountry(c,then){CSEL=c;try{localStorage.setItem("watcher-countries2",c==="gov"?"us":c)}catch(e){}cbarSync();orgKeySync();
+function setCountry(c,then){CSEL=c;try{sessionStorage.setItem("watcher-countries2",c==="gov"?"us":c)}catch(e){}cbarSync();orgKeySync();
   if(mode!=="tree")return;renderTree();if(then){then();return;}if(c==="gov")homeTree();else if(c==="all")fit();else{fit();flashBox(c);}}
 function flashBox(id){var el=world.querySelector('.node[data-id="'+id+'"]');if(el&&!RM){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1800);}}
 function cbarSync(){var b=document.getElementById("cbar");if(!b)return;var roots=treeAll().filter(function(n){return !n.p&&n.cn});
