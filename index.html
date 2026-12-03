@@ -51,8 +51,7 @@ button[aria-pressed="true"]{background:var(--amber-bg);border-color:var(--amber)
 #panel .pb>*{zoom:var(--pz,1)}
 
 .pbk{font-size:17px}
-/* collapsed details panel: on wider screens a slim strip down the right edge with the entry's name, on phones just
-   the title bar at the bottom, until expanded */
+/* collapsed panel: a slim strip on the right on wide screens, a title bar at the bottom on phones */
 .pwide svg,.pmin svg,.plink svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
 .pwide[aria-pressed="true"] svg{transform:scaleX(-1)}
 .pmt{display:none}
@@ -86,7 +85,7 @@ button[aria-pressed="true"]{background:var(--amber-bg);border-color:var(--amber)
 @media (max-width:640px){.pwide{display:none}.pmin svg{transform:rotate(180deg)}#panel.min .pmin svg{transform:rotate(0)}#panel.min{height:auto!important}}
 #vp{flex:1;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;background-color:var(--vpbg)}
 #panel,#vp .legend{cursor:auto}
-/* the details panel sits inside the draggable view, which turns off text selection; names and text in it can be selected and copied */
+/* the panel sits inside the draggable view (which disables selection); re-enable selection inside it */
 #panel{-webkit-user-select:text;user-select:text}
 #panel button{-webkit-user-select:none;user-select:none}
 #vp.drag{cursor:grabbing}
@@ -173,8 +172,7 @@ button{transition:background-color .12s ease-out,color .12s ease-out,border-colo
 /* view changes: the viewport dips out quickly, the view swaps, and it fades back in */
 #vp{transition:background-color .25s ease-in-out,opacity .16s ease-out}
 html.vfade #vp{opacity:0;pointer-events:none;transition:background-color .25s ease-in-out,opacity .1s ease-in}
-/* during that blink the views swap instantly: their own cross-fade would still be running when #vp fades back in,
-   leaving a ghost of the old view (the map) over the new one */
+/* swap views instantly during the blink so their own cross-fade can't show through */
 html.vfade #world,html.vfade #mapw,html.vfade #tlw,html.vfade #sat{transition:none!important}
 body.mode-map{--bg:#05070D;--vpbg:#05070D;--grid:transparent;--ink:#EFE6D2;--ink2:#B3A88F;--card:#121826;--line:#8C7A56;--hair:rgba(239,230,210,.16);--panel:#0C111C;--focus:#F2C46D;--land:#D8C6A0;--mil:#6F9CC4;--civ:#5ED3C3;--co:#8EA3BE;--amber:#FF7A45;--amber-bg:rgba(255,122,69,.15);--sec:#B98CFF;--sec-bg:#221A33}
 .mode-map h1,.mode-map .ph h2{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;letter-spacing:0}
@@ -443,10 +441,9 @@ header>.tb{min-height:36px}
 .wfeat span{display:block;font-size:14px;color:var(--ink2);line-height:1.4}
 .brand.wopen{cursor:pointer}
 @media (max-width:640px){.wc{padding:22px 18px 16px}.wc .brand .lgm{height:36px;width:242px}.wlede{font-size:16.5px}.went,.wfeat{grid-template-columns:1fr}.went button{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px;padding:12px 14px}.went svg{width:28px;height:28px;margin:0}.went span{flex-basis:100%}.went em{margin-top:0;padding-top:0;margin-left:auto}}
-/* keep the welcome logo clear of the close button: the logo shrinks to fit the room left beside it */
+/* welcome logo shrinks to leave room for the close button */
 .wc #wtl{padding-right:44px}.wc #wtl .brand{display:block}.wc #wtl .lgm{max-width:100%;height:auto}
-/* on arrival the welcome screen is solid: the map loading behind it would otherwise tint the see-through backdrop as it
-   appears (whiter, then yellower). Reopened later from the logo, it is see-through over whatever is on screen */
+/* solid backdrop on arrival (the map loads behind it); see-through when reopened from the logo */
 #welcome.solid{background:#C9CED2;-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #welcome.solid{background:#0C1520}}
 :root[data-theme="dark"] #welcome.solid{background:#0C1520}
@@ -600,7 +597,7 @@ h3 .mylink{float:right;font-size:13px;font-weight:500;font-family:Barlow,system-
 #ledger.snap .cl{scroll-snap-align:center;transform:scale(.94);opacity:.42;transition:transform .55s cubic-bezier(.2,1.35,.35,1),opacity .35s ease,box-shadow .35s ease}
 #ledger.snap .cl.tall{scroll-snap-align:none}
 #ledger.snap .cl.cur{transform:none;opacity:1;box-shadow:0 16px 44px rgba(0,0,0,.2)}
-/* phones: each claim snaps with its top at the top of the window, long ones included (they can then be read through) */
+/* phones: claims snap with their top at the top of the window */
 @media (max-width:640px){#ledger.snap{scroll-snap-type:none}#ledger.snap .cl,#ledger.snap>.lg{scroll-snap-align:none}}
 .clt{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
 .clk{margin-left:auto;font:inherit;font-size:12.5px;color:var(--ink2);background:none;border:1px solid var(--line);border-radius:14px;padding:1px 10px;cursor:pointer}
@@ -687,7 +684,7 @@ svg.cli{width:1.5em;height:1.5em;vertical-align:-.35em;margin-right:.4em;color:v
 body.pdrag,body.pdrag *{cursor:col-resize!important;user-select:none!important}
 body.pdrag #panel{transition:none}
 @media (max-width:640px){.pgrip{display:none}}
-/* in the org chart on wider screens the key also starts folded away behind the Key button, so it doesn't cover boxes */
+/* wide screens: the org chart key starts folded behind the Key button */
 @media (min-width:641px){body.mode-tree .keybtn{display:flex;align-items:center;gap:7px;position:absolute;left:12px;bottom:12px;z-index:3;min-height:36px;padding:4px 12px;font-size:13.5px;border-radius:18px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
   body.mode-tree .keybtn i{display:block;width:14px;height:10px;background:linear-gradient(var(--ink2) 0 2px,transparent 2px 4px,var(--ink2) 4px 6px,transparent 6px 8px,var(--ink2) 8px 10px)}
   body.mode-tree #vp .legend{display:none;bottom:58px}body.mode-tree.keyopen #vp .legend{display:flex}}
@@ -708,8 +705,7 @@ header .tools .seg button{min-height:32px;padding:4px 7px;font-size:13.5px;white
 #qr{position:fixed;left:10px;right:10px;width:auto;top:var(--qrt,110px);max-height:calc(100dvh - var(--qrt,110px) - 12px)}
 #ledgerBtn,#connBtn,#fit,#themeBtn{order:2;min-height:34px;padding:4px 8px;font-size:13.5px}
 header #ledgerBtn{order:1}
-/* the logo widens enough that Claims can never squeeze onto the first row beside the view switcher, so it leads the
-   second row; on the narrowest phones the switcher drops to the second row anyway, and Claims sits beside the logo */
+/* phones: the logo grows so Claims can't fit on row one and leads row two; under 360px it sits beside the logo */
 header h1{flex:1 0 auto;min-width:calc(100% - 236px)}
 @media (max-width:359px){header #ledgerBtn{order:0}}
 #zo,#zi{display:none}
@@ -753,9 +749,7 @@ var TLF={};TLKEYS.forEach(function(r){TLF[r[0]]=r[0]!=="tech"});
 try{var tlf0=JSON.parse(localStorage.getItem("watcher-tlkeys")||"{}");Object.keys(tlf0).forEach(function(k){if(k in TLF)TLF[k]=!!tlf0[k]})}catch(e){}
 function tlShown(e){return TLF[e.kind]!==false}
 function tlKeySync(){keySync(".tlkey",TLKEYS,TLF)}
-/* org chart key: each box type can be switched off. A switched-off box disappears unless boxes still shown hang
-   beneath it; then it stays, faded, so the chart keeps its shape. Choices last for the visit only: every new visit
-   opens on the default view (active UAP offices in every country, fitted), and choices saved by older versions are cleared */
+/* org chart key: each box type can be hidden; a hidden box with visible descendants stays, faded, to keep the shape. Choices last for the visit (sessionStorage); old localStorage values are cleared */
 var ORGKEYS=[["active","sw a","Active UAP office"],["closed","sw c","Closed program"],["secret","sw s","Secret project"],["parent","sw","Parent body"]],ORGF={active:true,closed:false,secret:false,parent:false};
 try{localStorage.removeItem("watcher-orgkeys2");localStorage.removeItem("watcher-countries2")}catch(e){}
 try{var orf0=JSON.parse(sessionStorage.getItem("watcher-orgkeys2")||"{}");Object.keys(orf0).forEach(function(k){if(k in ORGF)ORGF[k]=!!orf0[k]})}catch(e){}
@@ -3999,9 +3993,7 @@ function citeBlock(id,paras,pre){pre=pre||"src-";var C=CITE[id]||[],ord=[],num={
   return {html:html,paras:paraHtml,n:ord.length,src:src,chip:chip,urls:ord.map(function(k){return SRC[k][3]})};}
 function kfHtml(rows){rows=rows.filter(function(r){return r[1]});return rows.length?'<dl class="kf">'+rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>'}).join("")+'</dl>':""}
 function fmtLL(lat,lon){if(lat==null)return "";return Math.abs(lat).toFixed(3)+"°"+(lat>=0?"N":"S")+", "+Math.abs(lon).toFixed(3)+"°"+(lon>=0?"E":"W")}
-/* inline links: names of offices, people, places and books mentioned in an entry's text become links to their own
-   entries, each linked the first time it appears. Generic service names (Air Force, Navy, Army) are skipped after
-   another country's name, such as "Royal Air Force" */
+/* inline links: names of offices, people, places and books link to their entries, first mention only. Bare service names (Air Force, Navy, Army) after another country's name are skipped */
 var LNK=null,LNKRE=null,TALIAS={uaptf:["UAPTF"],navy:["Navy","Office of Naval Intelligence"],af:["Air Force"],army:["Army"],bluebook:["Project Blue Book","Blue Book"],
   stargate:["Stargate"],odni:["Office of the Director of National Intelligence"],dia:["DIA"],mj12:["MJ-12","MJ12"],oversight:["House Oversight"],nara:["National Archives"],
   dod:["The Pentagon","Pentagon","Defense Department"],aatip:["Advanced Aerospace Threat Identification Program"],aawsap:["Advanced Aerospace Weapon System Applications Program"],
@@ -4017,26 +4009,20 @@ function lnkBuild(){LNK={};var add=function(name,v){name=(name||"").replace(/\s*
   PEOPLE.forEach(function(q){add(q.t,{person:q.id});(q.a||"").split(",").forEach(function(a){if(/\s/.test(a.trim()))add(a,{person:q.id})})});
   Object.keys(XLNK).forEach(function(k){if(TLById[XLNK[k].id]||findItem(XLNK[k].id))add(k,XLNK[k])});
   pinAll().forEach(function(q){if(q.custom)return;add(q.t,{go:"map",id:q.id});(PALIAS[q.id]||[]).forEach(function(a){add(a,{go:"map",id:q.id})})});
-  /* a person's surname alone links to them when no one else on the site shares it and it isn't also an everyday word or
-     place name ("von" and "van" surnames keep their particle) */
+  /* a unique surname alone links to its person ("von"/"van" particles kept) */
   var sn={};PEOPLE.forEach(function(q){if(q.kind)return;var t=q.t.replace(/\s*\([^)]*\)\s*$/,"").replace(/,?\s+Jr\.?$/,"");if(/ and /.test(t))return;
     var w=t.split(" ");if(w.length<2)return;var k=w[w.length-1];if(w.length>2&&/^(von|van|Van|de|De|da|di|du|le|la)$/.test(w[w.length-2]))k=w[w.length-2]+" "+k;
     (sn[k]=sn[k]||[]).push(q.id)});
-  /* every surname links: one person's surname always means them, and an everyday word that is also a surname ("Pope",
-     "Wood") is marked so that "the Pope" or "a wood" stays plain text */
+  /* every surname links; surnames that are also common words are flagged so "the Pope" or "a wood" stays plain */
   Object.keys(sn).forEach(function(k){if(sn[k].length===1&&!LNK[k]&&!LNKSKIP[k])LNK[k]=SURCTX[k]?{amb:1,people:sn[k]}:SURSKIP[k]?{person:sn[k][0],common:1}:{person:sn[k][0]}});
-  /* a surname on the skip list still links inside entries connected to that person (their own profile's links, or a
-     book they wrote), where it can only mean them: "Fort" in Charles Fort's books, "Colby" in a CIA director's entry */
+  /* a flagged surname still links inside entries tied to that person (e.g. "Fort" in Charles Fort's books) */
   PREL={};PEOPLE.forEach(function(q){q.L.forEach(function(l){(PREL[l[1]]=PREL[l[1]]||{})[q.id]=1})});
   Object.keys(sn).forEach(function(k){if(sn[k].length>1&&!LNK[k])LNK[k]={amb:1,people:sn[k]}});
   TL.forEach(function(e){var t=e.t.replace(/\s*\([^)]*\)\s*$/,"");if(e.kind==="book"&&(/\s/.test(t)||t.length>=9))add(t,{go:"timeline",id:e.id});else if(e.kind==="film"&&/\s/.test(t)&&t.length>=10&&!LNK[t])add(t,{go:"timeline",id:e.id})});
   var ks=Object.keys(LNK).sort(function(a,b){return b.length-a.length}).map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")});
   LNKRE=new RegExp("(^|[^\\w-])("+ks.join("|")+")(?![\\w-])","g");}
-/* whether a bare surname in running text can stand for someone. Not when another capitalized word comes right before it
-   (a different first name, as in "Chris Carter" or "Harrison Schmitt") unless that word is a title or starts the sentence,
-   and not when one comes right after it ("Fort Meade", "Hynek Center") */
-/* surnames that more often name a company or network on this site ("Fox broadcast it"): these link only where the entry
-   otherwise points to the person */
+/* can a bare surname stand alone here? Not after a capitalized non-title word that doesn't start a sentence ("Chris Carter"), nor before a capitalized word ("Fort Meade") */
+/* surnames that usually mean a company or network ("Fox"): link only with context */
 var SURCTX={Fox:1};
 var SURTITLE=/(^|\s)(President|Presidents|General|Gen\.|Admiral|Adm\.|Dr\.|Mr\.|Mrs\.|Ms\.|Senator|Sen\.|Rep\.|Representative|Colonel|Col\.|Lt\.|Lieutenant|Maj\.|Major|Captain|Capt\.|Professor|Prof\.|Governor|Gov\.|Sgt\.|Sergeant|Agent|Director|Secretary|Commander|Cmdr\.|Chairman|Judge|Sir|Lord|Astronaut|Physicist|Senators|Representatives)\s$/;
 function surOK(pre,post,common){if(/^\s[A-Z]/.test(post))return false;if(/(^|\s)(the|a|an|The|A|An)\s$/.test(pre))return false;
@@ -4044,9 +4030,7 @@ function surOK(pre,post,common){if(/^\s[A-Z]/.test(post))return false;if(/(^|\s)
 /* ordinary words that can start a sentence just before a surname ("Later Hynek said"); a first name there ("Chris Carter")
    still blocks it */
 var SUROPEN=/(^|[.!?:;"“(]\s*)(The|A|An|In|On|At|By|For|From|When|While|After|Before|Later|Then|But|And|Both|Only|Even|Like|As|Since|Under|With|To|Of|Unlike|If|So|Yet|Although|Though|Because|Here|There|Today|Now|Instead|Meanwhile|Afterward|Afterwards|Earlier|Also|Still|Once|Neither|Each)\s$/;
-/* surnames that, in this text, belong to someone else: "John Ford" in a claim means a lone "Ford" there is him, not the
-   president. Found as a capitalized word right before the surname that is not a title, not a sentence opener and not
-   part of the site person's own name */
+/* surnames that belong to someone else in this text ("John Ford" makes a lone "Ford" his, not the president's) */
 function surOthers(txt){var o={};if(!txt)return o;LNKRE.lastIndex=0;var m;while((m=LNKRE.exec(txt))){var nm=m[2],v=LNK[nm];if(/\s/.test(nm)||!(v.amb||v.person))continue;
     var pre=txt.slice(0,m.index+m[1].length),w=pre.match(/([A-Z][\w.'’-]*)\s$/);if(!w||SURTITLE.test(pre)||SUROPEN.test(pre))continue;
     var own=(v.amb?v.people:[v.person]).some(function(id){var q=PEOPLE.find(function(x){return x.id===id});return q&&(q.t+","+(q.a||"")).split(/[\s,]+/).indexOf(w[1])>=0});
@@ -4115,27 +4099,23 @@ var vp=document.getElementById("vp"),world=document.getElementById("world"),svg=
 var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 var KMIN=0.6,KMAX=250,KC=10,KT=25,KS=14,SUBS2=null,gc=null,gx=null,gW=0,gH=0,gDpr=1,gLon=-60,gLat=25,gox=0,goy=0,gR=1,gS=1,gP=1e9,gcx=0,gcy=0,gProj=null,gStars=null,gQueued=false,gAnim=0,WD=null,TOWNS=null,PINS=[];
 function gInit(){gc=document.getElementById("globe");gx=gc.getContext("2d");gSize();}
-/* resizing a canvas wipes it, so only resize when the size really changes, and then keep the old picture until the
-   next redraw (mid-flight to the Moon nothing else redraws it, and a wiped sky showed as a black flash) */
+/* resizing a canvas clears it: resize only on a real size change, keeping the old frame until the next draw */
 function canvasFit(cv,w,h){if(!cv||(cv.width===w&&cv.height===h))return;var old=null;if(cv.width&&cv.height&&cv.getContext&&cv.id!=="moonc"){old=document.createElement("canvas");old.width=cv.width;old.height=cv.height;old.getContext("2d").drawImage(cv,0,0);}
   cv.width=w;cv.height=h;if(old){var x=cv.getContext("2d");x.setTransform(1,0,0,1,0,0);x.drawImage(old,0,0);}}
 function gSize(){var r=vpR();gDpr=Math.min(2,window.devicePixelRatio||1);gW=r.width;gH=r.height;canvasFit(gc,Math.round(gW*gDpr),Math.round(gH*gDpr));gStars=null;bodySize();}
 function gWrap(l){return ((l+540)%360+360)%360-180}
 function gClampLat(v){return Math.max(-85,Math.min(85,v))}
-/* the globe is drawn in perspective from the same spot as the satellite map's camera (MapLibre puts it 1.5 viewport
-   heights above the surface), so the two styles line up feature for feature. gR is the globe's outline radius on
-   screen, gS its scale at the center, and gP the camera's distance from the earth's center in earth radii */
+/* the drawn globe uses the satellite map's camera (MapLibre: 1.5 viewport heights up) so both line up. gR: outline radius on screen, gS: scale at center, gP: camera distance in earth radii */
 function gSatRaw(P){function f(x,y){var cy=Math.cos(y),q=(P-1)/(P-cy*Math.cos(x));return [q*cy*Math.sin(x),q*Math.sin(y)]}
   f.invert=function(x,y){var r2=x*x+y*y,r=Math.sqrt(r2),sc=(P-Math.sqrt(Math.max(0,1-r2*(P+1)/(P-1))))/((P-1)/r+r/(P-1));
     return [Math.atan2(x*sc,r*Math.sqrt(1-sc*sc)),r?Math.asin(y*sc/r):0]};return f}
 function gSetProj(){gR=Math.min(gW,gH)*0.42*k;gcx=gW/2+gox;gcy=gH/2+goy;var H=1.5*gH;gS=(gR*gR+gR*Math.sqrt(gR*gR+H*H))/H;gP=1+H/gS;
   gProj=GEO.projection(gSatRaw(gP)).scale(gS).translate([gcx,gcy]).rotate([-gLon,-gLat]).clipAngle(Math.acos(1/gP)/DEG-0.05).clipExtent([[-8,-8],[gW+8,gH+8]]).precision(k>=2.5?0:0.7);}
-/* screen position of a point given its sines and cosines, or null when it is over the horizon (cosine of the angle from
-   the center at or below 1/gP, plus a margin) */
+/* screen position from sines/cosines, or null past the horizon (cos <= 1/gP plus a margin) */
 function gPt(sp,cp,sl,cd,sp0,cp0,mg){var cc=sp0*sp+cp0*cp*cd;if(cc<=1/gP+(mg||0))return null;var f=gS*(gP-1)/(gP-cc);
   return [gcx+f*cp*sl,gcy-f*(cp0*sp-sp0*cp*cd)]}
 function gInv(x,y){gSetProj();if(Math.hypot(x-gcx,y-gcy)>=gR*0.999)return null;var q=gProj.invert([x,y]);return q&&isFinite(q[0])?q:null}
-/* the U.S. is drawn from the more detailed U.S. atlas once zoomed in; line and ring sets for the fast renderer: [lambda, sin(phi), cos(phi)] per point, plus a lon/lat box for culling */
+/* the U.S. uses the detailed atlas when zoomed in. Line/ring sets: [lambda, sin(phi), cos(phi)] per point, plus a lon/lat box for culling */
 function gPack(seg){var a=new Float64Array(seg.length*3),b=[1e9,1e9,-1e9,-1e9];
   for(var j=0;j<seg.length;j++){var c=seg[j],ph=c[1]*DEG;a[j*3]=c[0]*DEG;a[j*3+1]=Math.sin(ph);a[j*3+2]=Math.cos(ph);
     if(c[0]<b[0])b[0]=c[0];if(c[1]<b[1])b[1]=c[1];if(c[0]>b[2])b[2]=c[0];if(c[1]>b[3])b[3]=c[1];}
@@ -4170,12 +4150,9 @@ function gDrawSet(set,bb,close){var c=gx,l0=gLon*DEG,sp0=Math.sin(gLat*DEG),cp0=
     if(close&&pen)c.closePath();}}
 /* place names on the globe, drawn after the map; bigger and more important names win space first */
 var LB=null,DETJ=null,gBoxes=[],gVB=null;
-/* the map's shapes live in separate files so the Org chart and Timeline open fast: the world and US outlines are
-   fetched in the background after the page appears, and the town-level detail only once you zoom in that far.
-   A saved single-file copy carries them inline instead, and then nothing is fetched */
+/* map shapes are separate files so the other views open fast: outlines load in the background, town detail on deep zoom; a saved single-file copy carries them inline */
 var GEO_OK=!!MAP.world50,geoP=null,detP=null;
-/* where the data files live: next to the page normally; when the page is viewed through htmlpreview.github.io, fetch
-   them straight from the same GitHub branch instead */
+/* data files sit next to the page; under htmlpreview.github.io they come from the same GitHub branch */
 function dataURL(f){var m=location.hostname==="htmlpreview.github.io"&&decodeURIComponent(location.search.slice(1)).match(/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)\/[^\/]*$/);
   return m?"https://raw.githubusercontent.com/"+m[1]+"/"+m[2]+"/"+m[3]+"/data/"+f:"data/"+f}
 function loadGeo(){if(GEO_OK)return Promise.resolve();
@@ -4229,21 +4206,17 @@ function gDrawLabels(){var B=gLbl(),c=gx,l0=gLon*DEG,sp0=Math.sin(gLat*DEG),cp0=
   if(hasLS)c.letterSpacing="0px";}
 /* satellite view: a MapLibre globe with Esri imagery, loaded only when someone picks Satellite */
 var SAT=false,STREET=(function(){try{return localStorage.getItem("watcher-mapstyle")!=="sat"}catch(e){return true}})(),LIB=null,LIBIDS={},satMap=null,satLoad=null,SATV="5.24.0",SATLIB="https://cdn.jsdelivr.net/npm/maplibre-gl@"+SATV+"/dist/",
-/* fingerprints of the exact MapLibre files for this version: the browser refuses them if the CDN ever serves anything
-   else. Update both whenever SATV changes */
+/* SRI hashes for the MapLibre files; update both with SATV */
 SATSRI={js:"sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp",css:"sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"};
 var ESRI="https://server.arcgisonline.com/ArcGIS/rest/services/";
-/* Esri API key for the satellite imagery and its labels (ArcGIS Location Platform, Basemaps privileges only). It is meant
-   to be public: Esri accepts it only from pages on uapwatcher.net and raw.githack.com. It expires in December 2027;
-   renew it in the ArcGIS developer dashboard and replace it here. Left empty, the map falls back to Esri's keyless tiles */
+/* Esri API key (Location Platform, Basemaps only). Public by design: restricted to uapwatcher.net and raw.githack.com. Expires Dec 2027. Empty = keyless fallback tiles */
 var ESRI_KEY="AAPTamHmFaZylfKQye-X4UIbXrA..aMO0To06Hw8ff2Hwji6Z7H114dtNJm5wmbNR54ghtfRYpV3mQA7uBnf-NDibCFBN0azj3cR0-_p4CiC6Va04TsQcYW28dt2BjurMbLUrIckq7KWgDRSPEMmyGRlLfaoYggdkS_jpDgKkSLOs94PgH6EBo_ROxKPdlO6rVv1EeTtCHrhkLX2QRK-L4_5klptmEbcYV1cj3p3T-C_a3YtA6nO20iY2SA8bhziG-ZgigbzioYV_cvTw-6XIpw..AT1_ICAUFiNB";
 function satLib(){if(window.maplibregl)return Promise.resolve();if(satLoad)return satLoad;
   satLoad=new Promise(function(res,rej){var l=document.createElement("link");l.rel="stylesheet";l.href=SATLIB+"maplibre-gl.css";l.integrity=SATSRI.css;l.crossOrigin="anonymous";document.head.appendChild(l);
     var s=document.createElement("script");s.src=SATLIB+"maplibre-gl.js";s.integrity=SATSRI.js;s.crossOrigin="anonymous";s.onload=res;s.onerror=function(){satLoad=null;s.remove();rej();};document.head.appendChild(s);})
     .then(function(){return fetch(LIBURL).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){LIB=j;j.layers.forEach(function(l){LIBIDS[l.id]=1})}).catch(function(){})});
   return satLoad;}
-/* the Map style: OpenFreeMap's "Liberty" street map, built from OpenStreetMap; it shares the globe with the satellite
-   imagery, and the two buttons only switch which set of layers shows */
+/* Map style: OpenFreeMap Liberty (OpenStreetMap) on the same globe as the satellite imagery; the style buttons toggle layer sets */
 var LIBURL="https://tiles.openfreemap.org/styles/liberty",SATONLY={img:1,ref:1,night:1,clouds:1,polar:1,towns:1};
 function layerVis(id){if(LIBIDS[id])return STREET?"visible":"none";if(!SATONLY[id])return null;if(STREET)return "none";
   if(id==="clouds")return CLOUDS?"visible":"none";if(id==="night")return NIGHT?"visible":"none";return "visible"}
@@ -4257,8 +4230,7 @@ function setMapStyle(st){STREET=st!=="sat";try{localStorage.setItem("watcher-map
   if(!SAT){setSat(true);return;}
   streetApply();markStyle();if(!STREET&&satReady){if(!nightTimer)nightInit();if(CLOUDS&&!satMap.getLayer("clouds"))setClouds(true);}}
 function kToZ(kk){return Math.log2(2*Math.PI*Math.min(gW,gH)*0.42*kk/512)}
-/* switching styles matches the two globes by their scale at the center of the view (pixels per radian), measured from
-   the satellite map itself; with the same camera distance rule on both, that lines up the whole globe */
+/* switching styles matches the globes by scale at the view center (px/radian), measured from the satellite map */
 function satScale(){var m=satMap,c=m.getCenter(),d=c.lat>80?-0.01:0.01,a=m.project(c),q=m.project([c.lng,c.lat+d]);return Math.hypot(q.x-a.x,q.y-a.y)/(Math.abs(d)*DEG)}
 function kFromScale(sc){var P=1+1.5*gH/sc;return sc*Math.sqrt((P-1)/(P+1))/(Math.min(gW,gH)*0.42)}
 function satMatch(){gSetProj();var target=gS,z=kToZ(k);
@@ -4272,8 +4244,7 @@ function moonPos(t){var d=t/864e5-10957.5,R=DEG,L=218.316+13.176396*d,M=(134.963
     ra=Math.atan2(Math.sin(lam)*Math.cos(e)-Math.tan(bet)*Math.sin(e),Math.cos(lam)),dec=Math.asin(Math.sin(bet)*Math.cos(e)+Math.cos(bet)*Math.sin(e)*Math.sin(lam)),
     sl=sunPos(t).elon,el=((lam/R-sl)%360+360)%360;
   return {ra:ra/R,dec:dec/R,lit:(1-Math.cos(el*R))/2,waxing:el<180}}
-/* Mars: where it is (from JPL's approximate orbital elements for Earth and Mars, good to a fraction of a degree for
-   1800 to 2050), how it is lit, and the direction of the Sun in Mars's own body frame from the IAU pole and rotation */
+/* Mars: position from JPL's approximate elements (Earth and Mars, 1800-2050), lighting, and the Sun's direction in Mars's body frame (IAU pole and rotation) */
 function orbXYZ(a,e,I,L,wb,O){var R=DEG,w=(wb-O)*R,M=((L-wb)%360)*R,E=M;for(var i=0;i<8;i++)E=E-(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
   var xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E),cw=Math.cos(w),sw=Math.sin(w),cO=Math.cos(O*R),sO=Math.sin(O*R),cI=Math.cos(I*R),sI=Math.sin(I*R),
     x=(cw*cO-sw*sO*cI)*xp+(-sw*cO-cw*sO*cI)*yp,y=(cw*sO+sw*cO*cI)*xp+(-sw*sO+cw*cO*cI)*yp,z=sw*sI*xp+cw*sI*yp,ep=23.43928*R;
@@ -4297,8 +4268,7 @@ function sunPos(t){var d=t/864e5-10957.5,R=DEG,g=(357.529+0.98560028*d)*R,q=280.
 /* MapLibre lights the atmosphere (and 3D buildings) from its "light"; anchored to the map, this points it at the real sun */
 function sunLight(t){var s=sunPos(+t),ph=s.lat*DEG,la=s.lon*DEG,x=-Math.sin(la)*Math.cos(ph),y=-Math.sin(ph),z=-Math.cos(la)*Math.cos(ph);
   return {anchor:"map",position:[1.5,Math.atan2(y,x)/DEG-90,Math.acos(z)/DEG],color:"#FFF8EE",intensity:0.35}}
-/* night side: a shadow over the half of the Earth facing away from the sun, with a soft twilight edge and NASA's
-   Black Marble city lights showing through; drawn into one Web Mercator picture and faded out as you zoom in */
+/* night side: shadow with a soft twilight edge and NASA Black Marble city lights, as one Web Mercator image; fades out on zoom */
 var NIGHT=true,NW=2048,nightLights=null,nightTimer=0,NIGHT_BOX=[[-180,85.0511],[180,85.0511],[180,-85.0511],[-180,-85.0511]];
 var BM_URLS=["https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/",
   "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_CityLights_2012/default/2012-01-01/GoogleMapsCompatible_Level8/"];
@@ -4322,21 +4292,17 @@ function nightDraw(){if(!satMap||!satReady)return;var s=sunPos(Date.now()),sd=Ma
     satMap.addLayer({id:"night",type:"raster",source:"night",layout:{visibility:NIGHT?"visible":"none"},paint:{"raster-fade-duration":0,"raster-opacity":["interpolate",["linear"],["zoom"],3.5,1,6.5,0]}},"ref");}
   satMap.setLight(satLight());}
 /* with Day and night off, light the atmosphere evenly from the viewer's side (MapLibre's default) instead of the real sun */
-/* zoomed out, the real sun lights the atmosphere; closer in, a light from behind the viewer gives the clean blue-white
-   horizon and haze seen from orbit, instead of a sunset tint whenever the sun is low */
+/* far out the real sun lights the atmosphere; close in, a light behind the viewer avoids a sunset tint when the sun is low */
 var satLightMode="";function satLightSync(){if(!satMap||!satReady)return;var m=satMap.getZoom()<5.5?"sun":"view";if(m!==satLightMode){satLightMode=m;satMap.setLight(satLight());}}
 function satLight(){if(satMap&&satMap.getZoom()>=5.5)return {anchor:"viewport",position:[1.15,180,10],color:"#DDE9FF",intensity:0.4};return NIGHT?sunLight(new Date()):{anchor:"viewport",position:[1.15,210,30],color:"#FFFFFF",intensity:0.4}}
-/* clouds: the latest full-Earth satellite picture from NASA (VIIRS true color via GIBS), turned into a white cloud
-   layer by keeping only the bright, colorless pixels; it fades out as you zoom in so it never hides the ground */
+/* clouds: latest NASA VIIRS true color (GIBS), keeping only bright colorless pixels; fades out on zoom */
 var CLOUDS=false,cloudBusy=false;
 function cloudsWanted(){try{return localStorage.getItem("watcher-clouds")!=="off"}catch(e){return true}}
-/* each NASA tile is turned into cloud on the fly: bright, colorless pixels become white with matching opacity, so thin
-   cloud stays wispy and see-through while ocean, land, and desert drop out */
+/* per tile: bright colorless pixels become white with matching opacity; ocean, land and desert drop out */
 function cloudPixels(d){for(var i=0;i<d.length;i+=4){var r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),lum=(r*0.3+g*0.59+b*0.11)/255,sat=mx?(mx-mn)/mx:0;
     var a=Math.max(0,Math.min(1,(lum-0.24)/0.66)),w=Math.max(0,Math.min(1,(0.42-sat)/0.26));a=Math.pow(a,1.6)*w;
     var t=Math.round(255*(0.8+0.2*Math.min(1,lum*1.15)));d[i]=t;d[i+1]=t;d[i+2]=Math.min(255,t+4);d[i+3]=Math.round(Math.min(1,a)*215);}}
-/* where NASA has no imagery at all (polar night, or a gap no day could fill) the clouds would stop at a hard edge, so
-   they thin out over about 6 degrees before it */
+/* fade clouds over ~6 degrees before a no-data edge (polar night, unfilled gaps) */
 function cloudFeather(d,W,H,src,z){var R=Math.max(8,Math.min(64,4.3*Math.pow(2,z))),B=4,w=W/B,h=H/B,D=new Float32Array(w*h),x,y,k,any=false;
   /* only solid no-data areas count (a 4x4 block that is mostly black), not stray dark specks */
   for(y=0;y<h;y++)for(x=0;x<w;x++){var n=0;for(var dy=0;dy<B;dy++)for(var dx=0;dx<B;dx++){var q=((y*B+dy)*W+x*B+dx)*4;if(src[q]+src[q+1]+src[q+2]<=12)n++}
@@ -4344,19 +4310,16 @@ function cloudFeather(d,W,H,src,z){var R=Math.max(8,Math.min(64,4.3*Math.pow(2,z
   for(y=0;y<h;y++)for(x=0;x<w;x++){k=y*w+x;var v=D[k];if(x>0)v=Math.min(v,D[k-1]+1);if(y>0){v=Math.min(v,D[k-w]+1);if(x>0)v=Math.min(v,D[k-w-1]+1.41);if(x<w-1)v=Math.min(v,D[k-w+1]+1.41)}D[k]=v}
   for(y=h-1;y>=0;y--)for(x=w-1;x>=0;x--){k=y*w+x;var u=D[k];if(x<w-1)u=Math.min(u,D[k+1]+1);if(y<h-1){u=Math.min(u,D[k+w]+1);if(x<w-1)u=Math.min(u,D[k+w+1]+1.41);if(x>0)u=Math.min(u,D[k+w-1]+1.41)}D[k]=u}
   for(y=0;y<H;y++)for(x=0;x<W;x++){var e=D[((y/B)|0)*w+((x/B)|0)]*B;if(e<R){var t=e/R;k=(y*W+x)*4;d[k+3]=Math.round(d[k+3]*t*t*(3-2*t))}}}
-/* NASA posts a day's imagery in pieces as each satellite pass is processed, and leaves black where it has no data yet
-   (or between passes near the equator), so each tile is patched from the other satellite and the day before */
+/* NASA posts each day in passes and leaves black where data is missing; tiles are patched from the other satellite and the previous day */
 var cloudSrcs=[];
 function cloudFetch(u,abort){return fetch(u,{signal:abort&&abort.signal}).then(function(r){if(!r.ok)throw new Error("tile "+r.status);return r.blob()})
   .then(function(b){return createImageBitmap(b)})}
-/* finished cloud tiles are kept in the browser's cache for a few hours, so a return visit draws the clouds at once
-   instead of rebuilding every tile from NASA; the cache bucket changes every 6 hours and when NASA posts a new day */
+/* finished cloud tiles are cached for a few hours; the cache key changes every 6 hours and with each new NASA day */
 var CLOUDKEY="";
 function cloudCacheKey(path){return "https://uapwatcher.net/__clouds/"+CLOUDKEY+"/"+path.replace(/\.jpg$/,".png")}
 function cloudTile(params,abort){var m=params.url.match(/clouds:\/\/(\d+)\/(\d+)\/(\d+)/),path=m[1]+"/"+m[2]+"/"+m[3]+".jpg",cv=document.createElement("canvas"),cx,img,i=0,cache=null;
   function gaps(d){var n=0;for(var k=0;k<d.length;k+=4)if(d[k]+d[k+1]+d[k+2]<=12)n++;return n/(d.length/4)}
-  /* the first image becomes the tile; later ones only fill its black gaps (the gap mask is widened by 2px so the
-     blurry edge of a satellite pass doesn't leave a dark seam) */
+  /* the first image becomes the tile, later ones fill its gaps (mask widened 2px to hide pass seams) */
   function merge(im){
     if(!cx){cv.width=im.width;cv.height=im.height;cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(im,0,0);img=cx.getImageData(0,0,cv.width,cv.height);return;}
     var t=document.createElement("canvas");t.width=cv.width;t.height=cv.height;var tc=t.getContext("2d");tc.drawImage(im,0,0,t.width,t.height);
@@ -4365,60 +4328,48 @@ function cloudTile(params,abort){var m=params.url.match(/clouds:\/\/(\d+)\/(\d+)
     for(y=0;y<H;y++)for(x=0;x<W;x++){var hit=g[y*W+x];for(dy=-2;dy<=2&&!hit;dy++)for(dx=-2;dx<=2&&!hit;dx++){var yy=y+dy,xx=x+dx;if(yy>=0&&yy<H&&xx>=0&&xx<W&&g[yy*W+xx])hit=1;}
       var q=(y*W+x)*4;if(hit&&o[q]+o[q+1]+o[q+2]>12){d[q]=o[q];d[q+1]=o[q+1];d[q+2]=o[q+2];}}
     t.width=t.height=0;}
-  /* sources are fetched three at a time, all in parallel, and merged newest first; the next three are only asked
-     for if gaps remain. This used to be one source at a time, up to nine round trips per tile */
-  /* stop when the tile is full, or when a whole wave filled almost nothing (polar night has no imagery on any day, so
-     asking older days there only wastes downloads) */
+  /* sources are fetched three at a time and merged newest first; the next three only if gaps remain */
+  /* stop when the tile is full or a whole wave added almost nothing (polar night) */
   var srcs=cloudSrcs.slice(),before=1;
   function wave(){if(i>=srcs.length)return Promise.resolve();var grp=srcs.slice(i,i+3);i+=3;
     return Promise.all(grp.map(function(u){return cloudFetch(u+path,abort).catch(function(e){if(e&&e.name==="AbortError")throw e;return null})}))
       .then(function(ims){ims.forEach(function(im){if(im&&(!cx||gaps(img.data)>0.01))merge(im)});if(!cx)return wave();
         var g=gaps(img.data),gain=before-g;before=g;if(g>0.01&&gain>0.02)return wave();});}
   function build(){return wave().then(function(){if(!cx)throw new Error("no cloud imagery");var raw=img.data.slice(0);cloudPixels(img.data);cloudFeather(img.data,cv.width,cv.height,raw,+m[1]);cx.putImageData(img,0,0);
-    /* iPhones cap the total memory of all canvases on a page, and a canvas only gives its memory back once it is
-       shrunk to nothing, so each scratch canvas is emptied as soon as its tile is encoded */
+    /* iOS caps total canvas memory and frees it only when a canvas is shrunk to 0x0, so scratch canvases are emptied after encoding */
     return new Promise(function(res,rej){cv.toBlob(function(bl){cv.width=cv.height=0;img=null;if(!bl)return rej(new Error("cloud tile encode failed"));
       if(cache)try{cache.put(cloudCacheKey(path),new Response(bl,{headers:{"Content-Type":"image/png"}})).catch(function(){})}catch(e){}
       bl.arrayBuffer().then(function(ab){res({data:ab})},rej)},"image/png")})})}
   if(!window.caches||!CLOUDKEY)return build();
   return caches.open("watcher-clouds").then(function(c){cache=c;return c.match(cloudCacheKey(path))},function(){return null})
     .then(function(hit){return hit?hit.arrayBuffer().then(function(ab){return {data:ab}}):build()},function(){return build()});}
-/* which NASA sources exist today: probed once (nine tiny requests in parallel) and remembered for two hours, and
-   started as soon as the satellite map is created rather than after it finishes loading */
+/* which NASA sources exist today: probed once (nine small requests in parallel), cached two hours, started when the satellite map is created */
 var CLOUDP=null;
 function cloudCands(){var G="https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/",dy=function(k){return new Date(Date.now()-k*864e5).toISOString().slice(0,10)},cand=[];
-  /* order matters: tiles are fetched three at a time, so the first three are today's two newest satellites plus
-     yesterday's complete pass, which together fill most tiles in one round; older days only fill what is left */
+  /* order matters: the first wave (fetched three at a time) is today's two newest satellites plus yesterday's full pass */
   [[0,"VIIRS_NOAA20"],[0,"VIIRS_NOAA21"],[1,"VIIRS_NOAA20"],[0,"VIIRS_SNPP"],[1,"VIIRS_NOAA21"],[1,"VIIRS_SNPP"],[2,"VIIRS_NOAA20"],[2,"VIIRS_NOAA21"],[3,"VIIRS_NOAA20"]]
     .forEach(function(e){cand.push(G+e[1]+"_CorrectedReflectance_TrueColor/default/"+dy(e[0])+"/GoogleMapsCompatible_Level9/")});return cand}
-/* the remembered list if there is one; otherwise every candidate straight away (a day NASA hasn't posted yet just
-   fails fast), while the probe runs in the background and is remembered for next time */
+/* use the cached list if present; otherwise try every candidate (unposted days fail fast) while the probe runs */
 function cloudSources(){try{var c=JSON.parse(localStorage.getItem("watcher-cloudsrc")||"null");if(c&&c.s&&c.s.length&&Date.now()-c.t<72e5)return Promise.resolve(c.s);}catch(e){}
   cloudProbe();return Promise.resolve(cloudCands());}
 function cloudProbe(){if(CLOUDP)return CLOUDP;var cand=cloudCands();
   return CLOUDP=Promise.all(cand.map(function(u){return fetch(u+"0/0/0.jpg").then(function(r){return r.ok&&/image/.test(r.headers.get("content-type")||"")},function(){return false})}))
     .then(function(ok){var s=cand.filter(function(u,k){return ok[k]});if(s.length)try{localStorage.setItem("watcher-cloudsrc",JSON.stringify({t:Date.now(),s:s}))}catch(e){}else CLOUDP=null;return s});}
 function cloudsLoad(){if(cloudBusy)return;cloudBusy=true;
-  /* newest first: today's passes once NASA has posted them, then yesterday's, then older days to fill what's left.
-     Only the three VIIRS satellites are used: the older MODIS ones post sooner but their sun glare on the ocean shows
-     up as fake gray cloud stripes */
+  /* newest first, VIIRS only: MODIS posts sooner but its ocean sun glare reads as false cloud */
   cloudSources().then(function(srcs){cloudSrcs=srcs;cloudBusy=false;
     if(cloudSrcs.length){var nw=new Date();CLOUDKEY=nw.toISOString().slice(0,10)+"-"+Math.floor(nw.getUTCHours()/6);
       if(window.caches)caches.open("watcher-clouds").then(function(c){return c.keys().then(function(ks){ks.forEach(function(r){if(r.url.indexOf("/"+CLOUDKEY+"/")<0)c.delete(r)})})}).catch(function(){});}
     if(!cloudSrcs.length){hint.textContent="Couldn't load cloud imagery from NASA right now.";return;}
     if(!satMap)return;
     if(!window.__cloudProto){maplibregl.addProtocol("clouds",cloudTile);window.__cloudProto=true;}
-    if(!satMap.getSource("clouds")){/* tileSize 512: each 256px NASA tile covers twice the width on screen, so a view needs about a quarter as many; the
-         clouds are soft and fade out as you zoom in, so the lower detail does not show */
+    if(!satMap.getSource("clouds")){/* tileSize 512: a quarter as many tiles; the clouds are soft and fade on zoom, so the lower detail doesn't show */
       satMap.addSource("clouds",{type:"raster",tiles:["clouds://{z}/{y}/{x}"],tileSize:512,maxzoom:7});
       satMap.addLayer({id:"clouds",type:"raster",source:"clouds",layout:{visibility:CLOUDS?"visible":"none"},
         paint:{"raster-fade-duration":250,"raster-resampling":"linear","raster-opacity":["interpolate",["linear"],["zoom"],4.5,0.85,7.5,0]}},satMap.getLayer("night")?"night":"ref");polarInit();}
     var nd=cloudSrcs[0].match(/\d{4}-\d\d-\d\d/)[0];
     document.getElementById("cloud").title="Clouds from NASA satellites (VIIRS imagery via NASA GIBS), newest from "+new Date(nd+"T12:00:00Z").toLocaleDateString(undefined,{month:"long",day:"numeric",timeZone:"UTC"})+", with gaps filled from the days before. They fade out as you zoom in.";});}
-/* the poles: web map tiles stop at 85.05 degrees, and the globe fills the rest by stretching each tile's last row of
-   pixels into a cap, which turns any detail there into a pinwheel. This layer fades the last few degrees into one even
-   color by the tile edge (Esri's own average there: Arctic Ocean blue in the north, ice in the south), with the same
-   color adjustments as the photos, so the stretched cap blends in */
+/* poles: web tiles stop at 85.05 degrees and the globe stretches the last row into a cap. Fade the last few degrees to one color (Esri's own average: ocean blue north, ice south) so the cap blends in */
 var polarCache={};
 function polarTile(params){var m=params.url.match(/polar:\/\/(\d+)\/(\d+)/),z=+m[1],y=+m[2],n=Math.pow(2,z),S=256,
     lat=function(py){return Math.atan(Math.sinh(Math.PI*(1-2*(y*S+py)/(S*n))))*180/Math.PI},
@@ -4440,14 +4391,11 @@ function setClouds(on){CLOUDS=on;document.getElementById("cloud").setAttribute("
   if(satMap.getLayer("clouds"))satMap.setLayoutProperty("clouds","visibility",layerVis("clouds"));else if(on)cloudsLoad(0);
   if(on&&satMap.getZoom()>5){satMap.easeTo({zoom:3,pitch:0,duration:RM?0:1200});}}
 function nightInit(){nightDraw();nightLightsLoad(0);clearInterval(nightTimer);nightTimer=setInterval(nightDraw,5*60*1000);}
-/* the imagery credit must stay available, but it starts folded into its (i) button instead of a wide banner across the
-   bottom of the map; tapping the button shows it */
+/* the imagery credit starts folded into its (i) button */
 var attribOpened=false;document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#sat .maplibregl-ctrl-attrib-button"))attribOpened=true},true);
 function satAttribCollapse(){if(attribOpened)return;var a=document.querySelector("#sat .maplibregl-ctrl-attrib.maplibregl-compact-show");if(a){a.classList.remove("maplibregl-compact-show");a.removeAttribute("open");}}
-/* merges the street map into the globe's starting style: its fonts, icons, sources and layers go between the satellite
-   photos and the place-name overlay, each shown or hidden for the current look */
-/* the atmosphere glow suits the dark satellite photos; over the light street map it would wash the globe out, so it is
-   much fainter there */
+/* merges the street style into the globe style: its fonts, sprites, sources and layers go between the photos and the label overlay */
+/* fainter atmosphere over the light street map, which it would otherwise wash out */
 function satSky(){return {"sky-color":["interpolate",["linear"],["zoom"],10,"#000207",13,"#4F86C6"],
         "horizon-color":["interpolate",["linear"],["zoom"],4,"#1B2B45",6,"#8DB3EE",10,"#A9C7F2",13,"#CFE0F0"],
         "fog-color":["interpolate",["linear"],["zoom"],4,"#0B1629",6,"#7C9FDA",10,"#8EAEDF",13,"#C3D5E6"],
@@ -4461,8 +4409,7 @@ function satStyleWith(st){if(LIB){st.glyphs=LIB.glyphs;st.sprite=LIB.sprite;Obje
 /* layers added later (clouds, night lights, the polar cap, town lines) follow the current look as they arrive */
 function satWatchLayers(){var add=satMap.addLayer.bind(satMap);satMap.addLayer=function(l,before){var v=layerVis(l.id);if(v){l.layout=l.layout||{};l.layout.visibility=v;}return add(l,before)}}
 function satInit(){if(cloudsWanted())cloudSources();
-  /* MapLibre allows 16 image downloads at once by default, and the satellite photos fill that queue before the cloud
-     tiles get a turn. Photos, labels and clouds come from different servers, so more can safely run side by side */
+  /* raise MapLibre's parallel image requests (default 16): photos, labels and clouds come from different hosts */
   try{if(maplibregl.setMaxParallelImageRequests)maplibregl.setMaxParallelImageRequests(36);}catch(e){}
   function esri(path,att){return {type:"raster",tiles:[ESRI+path+"/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:att}}
   satMap=new maplibregl.Map({container:"sat",center:[gLon,gLat],zoom:kToZ(k),maxPitch:85,attributionControl:{compact:true},
@@ -4479,8 +4426,7 @@ function satInit(){if(cloudsWanted())cloudSources();
   satMap.once("style.load",function(){if(CLOUDS&&!STREET&&!satMap.getLayer("clouds"))cloudsLoad()});
   satMap.on("rotate",compassUpdate);satMap.on("move",gQueue);satMap.on("sourcedata",satAttribCollapse);satMap.on("load",function(){satReady=true;satAttribCollapse();satZones();gQueue();satLines();if(!STREET)nightInit();polarInit();if(TERR)setTerrain(true);if(CLOUDS&&!STREET)setClouds(true);});satMap.on("zoomend",satLines);satMap.on("zoom",satLightSync);
   satMap.on("click",function(e){if(placing)placePin(e.lngLat.lng,e.lngLat.lat);});}
-/* our own town and township lines on top of the photos (Esri's overlay only has state and county borders);
-   built the first time someone zooms in far enough to see them */
+/* town and township lines over the photos (Esri's overlay stops at counties), built on first deep zoom */
 var satLinesDone=false;
 function satLinesFC(){var T=gDet(),lines=[];
   function dec(str,close){str.split(";").forEach(function(r){var n=r.match(/-?\d+/g);if(!n)return;var x=+n[0],y=+n[1],seg=[[x/1e4,y/1e4]];
@@ -4494,8 +4440,7 @@ function satPins(){if(!satMap||!SAT||mode!=="map")return;var c=satMap.getCenter(
     T=satMap.transform,occ=T&&T.isLocationOccluded,dep=T&&T.lngLatToCameraDepth,shown=[],lab=satMap.getZoom()>=kToZ(1.4);HP.length=0;
   for(var i=0;i<PINS.length;i++){var o=PINS[i],ph=o.p.lat*DEG,dl=o.p.lon*DEG-l0,front=sp0*Math.sin(ph)+cp0*Math.cos(ph)*Math.cos(dl)>0.05;
     var hidden=occ?T.isLocationOccluded({lng:o.p.lon,lat:o.p.lat}):!front;
-    /* tilted low, places behind the camera or past the far edge of the view still project onto the screen, bunched up
-       along the horizon, so pins whose depth falls outside the camera's view are hidden too */
+    /* when tilted low, hide pins whose depth falls outside the camera's view (they would bunch along the horizon) */
     if(!hidden&&dep){var d=T.lngLatToCameraDepth({lng:o.p.lon,lat:o.p.lat},0);hidden=!(d>-1&&d<1);}
     var pt=hidden?null:satMap.project([o.p.lon,o.p.lat]);
     var X=pt&&pt.x,Y=pt&&pt.y;o.x=X;o.y=Y;o.on=!!pt&&X>-40&&X<gW+40&&Y>-40&&Y<gH+40;
@@ -4505,7 +4450,6 @@ function setSat(on){var bm=document.getElementById("stMap"),bs=document.getEleme
   function mark(){markStyle();}
   if(on===SAT){if(on)streetApply();mark();return;}
   if(!on){SAT=false;mark();document.body.classList.remove("sat","street");if(TERR){TERR=false;document.body.classList.remove("terr3d");document.getElementById("terr").setAttribute("aria-pressed",false);try{localStorage.setItem("watcher-terrain","off")}catch(e){}if(satMap){satMap.setTerrain(null);satMap.setPitch(0);}}
-    /* the satellite map has no padding, so the drawn globe takes its center with no offset and nothing jumps */
     if(satMap){var c=satMap.getCenter();gLon=gWrap(c.lng);gLat=gClampLat(c.lat);k=Math.min(KMAX,Math.max(KMIN,kFromScale(satScale())));gox=0;goy=0;}
     PINS.forEach(function(o){o.v=null});compassUpdate();gQueue();return;}
   var lb=STREET?bm:bs,lt=lb.textContent;lb.textContent="Loading…";cancelAnimationFrame(gAnim);
@@ -4521,10 +4465,7 @@ var TRUESC=(function(){try{return localStorage.getItem("watcher-truescale")==="o
 /* vertical exaggeration by zoom; True scale turns it off */
 function terrEx(z){if(TRUESC)return 1;return z<6?4:z<9?2.6:z<12?1.8:1.4}
 var DEM_URL="https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png",DEM_ATT='Terrain &copy; <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen / AWS Terrain Tiles</a>';
-/* 3D models of famous pyramids: MapLibre can only raise flat-topped shapes, so each is a stack of thin
-   shrinking layers. Rows: name, lat, lon, rotation (degrees clockwise from north), color, profile.
-   A profile is ["slope", width, depth, height] for smooth sides, ["bent", base, [height, half-width]...] for a
-   changing angle, or ["tiers", [width, depth, bottom, top]...] for stepped and terraced pyramids. */
+/* 3D pyramids, as stacks of shrinking flat layers (MapLibre only extrudes flat tops). Rows: name, lat, lon, rotation (deg from north), color, profile: ["slope", w, d, h] | ["bent", base, [h, half-width]...] | ["tiers", [w, d, bottom, top]...] */
 var PYR=[["Khufu",29.97917,31.13417,0,"#D8C397",["slope",230.3,230.3,138.5]],
   ["Khafre",29.97611,31.13083,0,"#D5BF92",["slope",215.3,215.3,136.4]],
   ["Menkaure",29.97250,31.12806,0,"#CDB58A",["slope",102.2,104.6,65]],
@@ -4575,8 +4516,7 @@ function setTerrain(on){TERR=on;document.body.classList.toggle("terr3d",on);docu
 function compassUpdate(){var c=document.getElementById("compass");document.getElementById("cneedle").style.transform="rotate("+(SAT&&satMap?-satMap.getBearing():0)+"deg)";
   c.title=SAT?"Click to turn north up and level the view":"North is always up on this map";}
 function satWanted(){return !satFailed}var satFailed=false;
-/* the real night sky behind the globe: stars, constellations, and the Milky Way, placed for the current time
-   and for where the camera sits, so they swing past as the Earth turns */
+/* night sky behind the globe: stars, constellations and the Milky Way for the current time and camera position */
 var SKY=null;
 function skyData(){if(SKY)return SKY;var d=MAP.sky||{stars:[],lines:[],names:[]};
   function pt(p){var dc=p[1]*DEG;return [p[0]*DEG,Math.sin(dc),Math.cos(dc)]}
@@ -4597,11 +4537,8 @@ function sunSprite(){if(SUNSPR)return SUNSPR;var S=240,h=S/2,cv=document.createE
   if("filter" in c)c.filter="none";g=c.createRadialGradient(h,h,0,h,h,26);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(0.4,"rgba(255,252,240,1)");g.addColorStop(0.7,"rgba(255,232,180,.6)");g.addColorStop(1,"rgba(255,220,160,0)");
   c.fillStyle=g;c.beginPath();c.arc(h,h,26,0,6.2832);c.fill();
   SUNSPR=cv;return cv}
-/* close to the ground, a thin blue band of sky along the horizon and a soft haze over the distant ground, like the view
-   from orbit; the horizon line comes from MapLibre, which snaps any point in the sky to the edge of the Earth */
-/* seen from far out, the atmosphere as a soft blue glow just outside the Earth's edge and a thin bright rim just inside
-   it. The edge is found by projecting points around the globe, so the glow hugs it at any zoom; it fades out as you zoom
-   in or tilt the view */
+/* low over the ground: a blue sky band along the horizon and haze over far ground; the horizon comes from MapLibre */
+/* from far out: an atmosphere glow outside the Earth's edge and a bright rim inside it, sized by projecting points on the limb; fades on zoom or tilt */
 function satHalo(c,z){var hz=Math.min(1,Math.max(0,(4.8-z)/2))*Math.max(0,1-satMap.getPitch()/35);if(hz<=0.01)return;
   var ctr=satMap.getCenter(),cp=satMap.project(ctr),la=ctr.lat*DEG,lo=ctr.lng*DEG,R=0,a,d,la2,lo2,q,r;
   for(a=60;a<=90;a+=2){d=a*DEG;la2=Math.asin(Math.sin(la)*Math.cos(d));lo2=lo+Math.atan2(Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));
@@ -4703,8 +4640,7 @@ function gDraw(){gQueued=false;if(mode!=="map"||!gW||FLYING)return;if(BODY!=="ea
   c.fillStyle=sg;c.fillRect(0,0,gW,gH);c.restore();
   if(!big){c.beginPath();c.arc(gcx,gcy,gR,0,TAU);c.strokeStyle="rgba(175,210,255,.4)";c.lineWidth=1;c.stroke();}
   gPins();gDrawLabels();}
-/* pin labels: measured in their own font, then placed in priority order (the selected pin first) wherever they cover
-   neither another label nor any pin marker on screen */
+/* pin labels: measured in their font, then placed by priority (selected first) where they overlap no label or pin */
 var PLC=null;function pinLabW(o){if(!o.mw){PLC=PLC||document.createElement("canvas").getContext("2d");
     PLC.font='600 12px "Barlow Condensed","Arial Narrow",sans-serif';o.mw=PLC.measureText(o.p.t.toUpperCase()).width+o.p.t.length*0.6+12;}return o.mw}
 function pinLabels(shown,lab,extra){var boxes=shown.map(function(s){return [s[1]-8,s[2]-8,s[1]+8,s[2]+8]}).concat(extra||[]),labs=[];
@@ -4732,8 +4668,7 @@ function gFly(lat,lon,k1,sx,sy){cancelAnimationFrame(gAnim);var s={lon:gLon,lat:
     if(t>=1){k=e.k;}gQueue();}
   if(RM){set(1);return;}var t0=performance.now(),dur=far?1400:700;
   (function step(){var t=Math.min(1,(performance.now()-t0)/dur);set(t);if(t<1)gAnim=requestAnimationFrame(step);})();}
-/* other worlds: the Moon as its own globe, drawn with WebGL from NASA's LRO color map. The trip starts from the Moon as
-   it sits in the sky behind Earth right now, with its real phase, and flies the camera past Earth to it */
+/* the Moon: a WebGL globe from NASA's LRO color map; the trip starts from the Moon's real place and phase in the sky */
 var BODY="earth",FLYING=false,MOONHIDE=false,SKYMOON=null,MOONT=null,MGL=null,mc=null,fc=null,fx=null,SNAP=null,EARTHA=null,BODYRET=null,SKYB={lon:0,lat:0},MOONUP=false;
 var MARSLBL=[["Olympus Mons",-133.8,18.65,0],["Valles Marineris",-59.2,-13.9,0],["Hellas Planitia",70.5,-42.4,0],["Tharsis",-112,1.6,0],["Elysium Mons",146.9,25.0,0],
   ["Utopia Planitia",117.5,46.7,0],["Argyre Planitia",-43.4,-49.7,0],["Syrtis Major",69.5,8.4,0],["Acidalia Planitia",-22,46.7,0],["Arabia Terra",6,21,0],["Chryse Planitia",-40,28.4,0],
@@ -4744,7 +4679,7 @@ var MOONLBL=[["Mare Tranquillitatis",31.4,8.5,0],["Mare Serenitatis",17.5,28,0],
   ["Aristarchus",-47.4,23.7,1],["Clavius",-14.4,-58.4,1],["Grimaldi",-68.6,-5.2,1],["Tsiolkovskiy",129.1,-20.4,1]];
 function bodySize(){mc=mc||document.getElementById("moonc");fc=fc||document.getElementById("fly");if(!fc)return;fx=fx||fc.getContext("2d");
   var w=Math.round(gW*gDpr),h=Math.round(gH*gDpr);canvasFit(fc,w,h);if(mc.width!==w||mc.height!==h){mc.width=w;mc.height=h;if(!FLYING)gQueue();}}
-/* asked for with CORS: on preview hosts the file comes from another site, and WebGL refuses images it may not read */
+/* CORS request: on preview hosts the file is cross-origin and WebGL rejects untainted reads otherwise */
 function moonTexLoad(src){var im=new Image();im.crossOrigin="anonymous";im.decoding="async";return new Promise(function(res,rej){im.onload=function(){res(im)};im.onerror=rej;im.src=src})}
 var MARST=null,MARSUP=false;function marsFirst(){if(!MARST)MARST=moonTexLoad("img/mars/mars-2k.jpg").then(function(im){var G=moonGL();if(G)moonTexSet(G,im,"texM");return im},function(e){MARST=null;throw e});return MARST}
 function moonFirst(){if(!MOONT)MOONT=moonTexLoad("img/moon/moon-2k.jpg").then(function(im){var G=moonGL();if(G)moonTexSet(G,im);return im},function(e){MOONT=null;throw e});return MOONT}
@@ -4779,16 +4714,11 @@ function sphereDraw(G,tex,tw,cx,cy,S,P,rot,lon,lat,L,full,amb,atm){var gl=G.gl,u
   gl.uniform2f(u.C,cx*gDpr,cy*gDpr);gl.uniform1f(u.S,S*gDpr);gl.uniform1f(u.P,P);gl.uniform1f(u.H,mc.height);gl.uniform1f(u.R,rot||0);gl.uniform1f(u.TW,tw);
   gl.uniform1f(u.FULL,full||0);gl.uniform1f(u.AMB,amb);gl.uniform1f(u.ATM,atm||0);gl.uniform3f(u.E,-sl,cl,0);gl.uniform3f(u.N,-sp*cl,-sp*sl,cp);gl.uniform3f(u.F,cp*cl,cp*sl,sp);gl.uniform3f(u.L,L[0],L[1],L[2]);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
-/* where Earth sits in the Moon's sky for the current view. The near side always faces Earth, so Earth is behind you
-   while you look at the near side, hidden behind the Moon from the far side, and rises over the edge in between.
-   It is placed by direction, like the stars, and drawn about three times its true size, as the Moon is in Earth's sky */
+/* where Earth sits in the Moon's sky for the current view: behind you from the near side, hidden from the far side, rising over the limb between. Placed by direction, drawn about 3x true size */
 function earthSky(){var l0=gLon*DEG,p0=gLat*DEG,vx=-Math.sin(l0),vy=-Math.sin(p0)*Math.cos(l0),vz=Math.cos(p0)*Math.cos(l0),cc=-vz;
   if(cc<0.2)return null;var c=Math.acos(Math.min(1,cc)),sc=Math.max(gW,gH)/2/0.83,r=2*sc*Math.tan(c/2),n=Math.hypot(vx,vy)||1,R=0.05*Math.min(gW,gH),
     x=gW/2+r*vx/n,y=gH/2-r*vy/n;if(x<-R||x>gW+R||y<-R||y>gH+R)return null;return {x:x,y:y,R:R}}
-/* Earth in the Moon's sky is drawn from its own sunlight (the real day side facing the Moon right now), but with its
-   north pole up it would sit at a different angle from the Moon, whose frame is tilted by Earth's axis and the Moon's
-   orbit. So it is turned until its lit side faces the Sun's direction as seen from Earth's place in the sky, the same
-   direction that lights the Moon, and the two terminators line up */
+/* Earth is lit from its real day side, then rolled so its lit side faces the Sun's direction at Earth's sky position, matching the Moon's terminator */
 function skyVec(L){var l0=gLon*DEG,p0=gLat*DEG,sl=Math.sin(l0),cl=Math.cos(l0),sp=Math.sin(p0),cp=Math.cos(p0);
   return [-sl*L[0]+cl*L[1],-sp*cl*L[0]-sp*sl*L[1]+cp*L[2],cp*cl*L[0]+cp*sl*L[1]+sp*L[2]]}
 function skyXY(v){var c=Math.acos(Math.max(-1,Math.min(1,-v[2]))),r=2*Math.tan(c/2),n=Math.hypot(v[0],v[1])||1;return [r*v[0]/n,-r*v[1]/n]}
@@ -4813,8 +4743,7 @@ function earthrise(){if(BODY!=="moon"||FLYING)return;earthTex();var B=freeBox(),
     rs=Math.min(R*1.5,gH/2-0.06*m-8),sc=Math.max(gW,gH)/2/0.83,c=2*Math.atan(rs/(2*sc))/DEG;
   cancelAnimationFrame(gAnim);gFly(c,180,k1,C[0],C[1]);}
 var MOONFILL=0;function moonFull(){return NIGHT?0:MOONFILL}
-/* Day and night: on, Earth's night side (in Satellite view) and the Moon show the real sunlight for right now;
-   off, both are lit evenly, which is easier for reading the map. The choice is remembered on this device */
+/* Day/Night on: real sunlight on Earth's night side (Satellite) and the Moon; off: even lighting. Saved in localStorage */
 function nightWanted(){try{return localStorage.getItem("watcher-night")!=="off"}catch(e){return true}}
 function setNight(on){NIGHT=on;document.getElementById("night").setAttribute("aria-pressed",on);try{localStorage.setItem("watcher-night",on?"on":"off")}catch(e){}
   if(satMap&&satReady){if(satMap.getLayer("night"))satMap.setLayoutProperty("night","visibility",layerVis("night")||"none");satLightMode="";satLightSync();if(!satLightMode)satMap.setLight(satLight());}
@@ -4827,8 +4756,7 @@ function moonLabels(){var c=fx;if(!c)return;c.setTransform(gDpr,0,0,gDpr,0,0);c.
     c.fillStyle=L[3]?"rgba(236,240,248,.8)":"rgba(222,232,248,.75)";c.fillText(t,q[0],q[1]);});c.shadowBlur=0;}
 function moonSky(){return [gWrap(SKYB.lon+gLon),Math.max(-85,Math.min(85,SKYB.lat+gLat*0.5))]}
 var SKYROT=0;
-/* the Sun in the Moon view: placed by its direction from the Moon, the same direction that lights the Moon's surface,
-   so it always sits on the lit side; on arrival it lands exactly where the flight's sky showed it */
+/* the Sun in the Moon view, placed by its direction from the Moon so it is always on the lit side */
 function sunSky(){var L=bodySunL(),l0=gLon*DEG,p0=gLat*DEG,sl=Math.sin(l0),cl=Math.cos(l0),sp=Math.sin(p0),cp=Math.cos(p0),
     vx=-sl*L[0]+cl*L[1],vy=-sp*cl*L[0]-sp*sl*L[1]+cp*L[2],vz=cp*cl*L[0]+cp*sl*L[1]+sp*L[2],cc=-vz;if(cc<-0.2)return null;
   var c=Math.acos(Math.max(-1,Math.min(1,cc))),sc=Math.max(gW,gH)/2/0.83,r=2*sc*Math.tan(c/2),n=Math.hypot(vx,vy)||1,x=gW/2+r*vx/n,y=gH/2-r*vy/n;
@@ -4841,8 +4769,7 @@ function bodyDraw(){var c=gx;c.setTransform(gDpr,0,0,gDpr,0,0);var s=moonSky();c
 /* the Moon's spot in the sky drawn behind Earth, for a view centered at lon,lat (the same projection drawSky uses) */
 function skyPt(lon,lat,ra,dec){var a0=(lon+gmst()+180)*DEG,d0=-lat*DEG,sd0=Math.sin(d0),cd0=Math.cos(d0),sc=Math.max(gW,gH)/2/0.83,p1=Math.sin(dec*DEG),p2=Math.cos(dec*DEG),
   da=ra*DEG-a0,cda=Math.cos(da),cosc=sd0*p1+cd0*p2*cda,kk=2/(1+Math.max(cosc,-0.85));return [gW/2-sc*kk*p2*Math.sin(da),gH/2-sc*kk*(cd0*p1-sd0*p2*cda),cosc]}
-/* the Moon's spot and the direction of its lit side in the sky for a view centered at lon,lat, computed the same way
-   drawSky draws the little Moon, but without drawing anything */
+/* the Moon's sky position and lit-side direction for a view at lon,lat (same math as drawSky, without drawing) */
 function skyMoonAt(lon,lat){var now=Date.now(),mp=tgtPos(now),sp=sunPos(now),m=skyPt(lon,lat,mp.ra,mp.dec);
   function v(ra,dec){var r=ra*DEG,d=dec*DEG;return [Math.cos(d)*Math.cos(r),Math.cos(d)*Math.sin(r),Math.sin(d)]}
   var a=v(mp.ra,mp.dec),b=v(sp.ra,sp.dec),q=[a[0]+(b[0]-a[0])*0.02,a[1]+(b[1]-a[1])*0.02,a[2]+(b[2]-a[2])*0.02],n=Math.hypot(q[0],q[1],q[2]),
@@ -4869,8 +4796,7 @@ function earthSnap(){return new Promise(function(res){
       cv.getContext("2d").drawImage(s,0,0);res(cv)});satMap.triggerRepaint();setTimeout(function(){if(!done){done=true;res(null)}},800);return;}
   gSetProj();var cv=document.createElement("canvas"),r=gR*1.25*gDpr;cv.width=gc.width;cv.height=gc.height;var c=cv.getContext("2d");c.beginPath();c.arc(gcx*gDpr,gcy*gDpr,r,0,6.2832);c.clip();c.drawImage(gc,0,0);res(cv);})}
 /* one frame of the trip: t runs 0 at Earth to 1 at the Moon */
-/* the stars are too far away to move as we fly, so the sky only turns: from the view behind Earth to the view
-   centered on the Moon, which is exactly the sky the Moon view starts with. No zoom and no crossfade, so nothing jumps */
+/* the sky only rotates during the flight (stars are effectively fixed), ending on the Moon view's own sky */
 function flyFrame(t,F){var u=t*t*(3-2*t),c=gx,M=F.M;MOONHIDE=true;
   c.setTransform(1,0,0,1,0,0);c.fillStyle="#040812";c.fillRect(0,0,gc.width,gc.height);
   c.setTransform(gDpr,0,0,gDpr,0,0);c.translate(gW/2,gH/2);c.rotate(-F.thE*u);c.translate(-gW/2,-gH/2);drawSky(c,gWrap(F.ea.lon+gWrap(F.sk.lon-F.ea.lon)*u),F.ea.lat+(F.sk.lat-F.ea.lat)*u);
@@ -4881,8 +4807,7 @@ function flyFrame(t,F){var u=t*t*(3-2*t),c=gx,M=F.M;MOONHIDE=true;
   /* Mars starts as it looks in the sky, a reddish point of light, and the point fades as its disc grows */
   if(F.r0&&r<6){var pa=Math.min(1,(6-r)/4),px=cx*gDpr,py=cy*gDpr,g=x.createRadialGradient(px,py,0,px,py,7*gDpr);g.addColorStop(0,"rgba(255,214,170,"+pa+")");g.addColorStop(0.25,"rgba(255,150,90,"+(pa*0.55)+")");g.addColorStop(1,"rgba(255,120,60,0)");
     x.fillStyle=g;x.beginPath();x.arc(px,py,7*gDpr,0,6.2832);x.fill();}
-  if(F.snap){/* Earth swings out of the way on the side away from the Moon, always fast enough that its edge stays
-      clear of the Moon as it grows, so the camera passes beside Earth and never through it (tight on a phone) */
+  if(F.snap){/* Earth swings aside, away from the Moon, fast enough that its edge never crosses the growing Moon */
     var e=1+4*u*u,dx=F.E[0]-M[0],dy=F.E[1]-M[1],dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,
       along=(F.E[0]-cx)*ux+(F.E[1]-cy)*uy,need=(F.ER||0)*e*1.12+r+24-along,dd=Math.max(3*u*u*dl,need,0),
       E=[F.E[0]*gDpr,F.E[1]*gDpr],nx=(F.E[0]+ux*dd)*gDpr,ny=(F.E[1]+uy*dd)*gDpr;
@@ -4936,8 +4861,7 @@ gInit();
 var TL_START=1940,TL_END=2027,YW=58,TX0=90,NOWY=2026.7,TL_SEGS=[[1940,2027]],TL_GAPW=2*58;
 var TLP=[["manhattan",1942,1946,"m-losalamos"],["oss",1942,1945,"m-bsc"],["paperclip",1945,1959,"m-paperclip"],["mogul",1947,1949,"m-mogul"],["sign",1948,1949,"m-wpafb"],["grudge",1949,1952,"m-wpafb"],["bluebook",1952,1969,"m-wpafb"],["twinkle",1949,1951,"m-holloman"],["robertson",1953,1953,"m-cia"],["mkultra",1953,1973,"m-detrick"],["northwoods",1962,1962,null],["mockingbird",1963,1963,null],["stargate",1972,1995,"m-meade"],["azorian",1974,1974,"m-glomar"],["aatip",2007,2012,null],["aawsap",2008,2010,"m-skinwalker"],["uaptf",2020,2021,"m-oni"],["aoimsg",2021,2022,null],["aaro",2022,NOWY,"m-pentagon"],["nasastudy",2022,2023,"m-nasahq"]];
 var TLE=[["w-todmorden",1980],["w-berwyn",1974],["m-comanche",1994],["m-rias",1955],["m-grf",1948],["m-uncgravity",1955],["w-rael",1973],["w-aetherius",1955],["m-unarius",1954],["m-heavensgate",1997],["m-seekers",1954],["m-shasta",1930],["m-bigsur",1964],["w-tully",1966],["w-zeitoun",1968],["w-juliaset",1996],["w-milkhill",2001],["w-chilbolton",2001],["w-nuremberg",1561],["w-victoria1845",1845],["w-vulture1879",1879],["w-patna1880",1880],["w-caroline1893",1893],["m-haynesville",1966],["w-amarante",1982],["w-quarouble",1954],["m-langenburg",1974],["w-dechmont",1979],["w-imjarvi",1970],["m-kinross",1953],["w-lajoya",1980],["w-chilenavy",2014],["w-ladakh",2012],["w-cangzhou",1998],["m-councilbluffs",1971],["m-mtclemens",1998],["m-claymont",2014],["w-florence1954",1954],["w-ghostflyers",1934],["m-piedmont",1973],["w-basel",1566],["w-fatima",1917],["m-labattle",1942],["m-greatfalls",1950,"grudge"],["m-mcminnville",1950],["m-tremonton",1952,"bluebook"],["w-boianai",1959],["w-cussac",1967],["w-coyame",1974],["m-loring",1975],["w-canary",1976],["m-wow",1977],["m-valjohnson",1979],["w-ilkley",1987],["w-autopsy",1995],["m-monolith",2020],["w-mexcongress",2023],["m-vegas2023",2023],["m-giantrock",1953],["w-leary",1969],["w-ashburnham",1967],["w-newswabia",1939],["m-southaven",1992],["w-magenta",1933],["m-dexter",1966,"bluebook"],["m-rb47",1957,"bluebook"],["m-eagleriver",1961,"bluebook"],["w-ghostrockets",1946],["m-aurora",1897],["m-fargo",1948,"sign"],["m-flatwoods",1952],["w-valensole",1965],["w-trans",1981],["m-delphos",1971],["w-ubatuba",1957],["m-gulfbreeze",1987],["m-stclair",2000],["m-integratron",1954],["w-utsurobune",1803],["w-senganmori",1992],["w-everell",1639],["w-camden",1808],["m-northconcord",1961],["w-woonsocket",1967],["w-newtown",1987],["m-chicagopile",1942],["m-trinity",1945,"manhattan"],["m-arnold",1947],["m-roswell",1947,"mogul"],["m-mantell",1948],["m-chiles",1948,"sign"],["m-aztec",1948],["m-berkshire",1969],["m-hall",1965],["m-coyne",1973],["m-baltic",2011],["m-strieber",1985],["m-bledsoe",2007],["m-aguadilla",2013],["m-omaha",2019],["m-farmington",1950],["m-lubbock",1951,"grudge"],["m-dc1952",1952,"bluebook"],["m-kelly",1955],["m-levelland",1957,"bluebook"],["m-hills",1961],["m-socorro",1964,"bluebook"],["m-exeter",1965],["m-kecksburg",1965],["m-pointpleasant",1966],["m-malmstrom",1967],["m-pascagoula",1973],["m-walton",1975],["m-allagash",1976],["m-kirtland",1980],["m-cashlandrum",1980],["m-hudson",1983],["m-jal1628",1986],["m-phoenix",1997],["m-tictac",2004,"navy"],["m-tinley",2004],["m-ohare",2006],["m-stephenville",2008],["m-gimbal",2015,"navy"],["m-langley",2023],["m-deadhorse",2023],["m-huron",2023],["m-njdrones",2024],["w-vilasboas",1957],["w-valdes",1977],["w-lyndajones",1979],["w-rylance",2001],["w-malmgren",1962],["m-wartena",1940],["w-lakenheath",1956],["w-trindade",1958],["w-westall",1966],["w-shag",1967],["w-falcon",1967],["w-tehran",1976],["w-colares",1977],["w-petrozavodsk",1977],["w-geipan",1977],["w-kaikoura",1978],["w-valentich",1978],["w-manises",1979],["w-rendlesham",1980],["w-hessdalen",1981],["w-brazil1986",1986],["w-dalnegorsk",1986],["w-belgium",1989],["w-voronezh",1989],["w-calvine",1990],["w-cosford",1993],["w-ariel",1994],["w-bariloche",1995],["w-varginha",1996],["w-campeche",2004],["w-alderney",2007],["w-xiaoshan",2010]];
-/* films and TV: each is a timeline milestone with kind "film"; FILMX adds its format, who made it, and the people in
-   the Connections view it links to */
+/* films and TV: timeline milestones of kind "film"; FILMX adds format, makers and Connections links */
 var FILMX={"tl-f-daystill": {"fmt": "Film", "by": "Directed by Robert Wise", "ppl": []}, "tl-f-ufo56": {"fmt": "Documentary", "by": "Directed by Winston Jones", "ppl": []}, "tl-f-earthvs": {"fmt": "Film", "by": "Directed by Fred F. Sears", "ppl": ["pp-keyhoe", "pp-adamski"]}, "tl-f-2001": {"fmt": "Film", "by": "Directed by Stanley Kubrick", "ppl": ["pp-sagan"]}, "tl-f-pastpresent": {"fmt": "Documentary", "by": "Written by Robert Emenegger", "ppl": ["pp-hynek", "pp-vallee"]}, "tl-f-ce3k": {"fmt": "Film", "by": "Directed by Steven Spielberg", "ppl": ["pp-spielberg", "pp-hynek", "pp-vallee", "w-portage"]}, "tl-f-hangar18": {"fmt": "Film", "by": "Directed by James L. Conway", "ppl": ["m-wpafb"]}, "tl-f-et": {"fmt": "Film", "by": "Directed by Steven Spielberg", "ppl": ["pp-spielberg"]}, "tl-f-communion": {"fmt": "Film", "by": "Directed by Philippe Mora", "ppl": ["pp-strieber"]}, "tl-f-intruders": {"fmt": "Miniseries", "by": "Directed by Dan Curtis", "ppl": ["pp-hopkins"]}, "tl-f-fireinsky": {"fmt": "Film", "by": "Directed by Robert Lieberman", "ppl": ["pp-walton"]}, "tl-f-xfiles": {"fmt": "TV series", "by": "Created by Chris Carter", "ppl": ["pp-meier"]}, "tl-f-roswell94": {"fmt": "TV film", "by": "Directed by Jeremy Kagan", "ppl": ["pp-randle", "pp-schmitt", "pp-marcel"]}, "tl-f-id4": {"fmt": "Film", "by": "Directed by Roland Emmerich", "ppl": []}, "tl-f-taken": {"fmt": "Miniseries", "by": "Created by Leslie Bohem", "ppl": ["pp-spielberg"]}, "tl-f-fourthkind": {"fmt": "Film", "by": "Directed by Olatunde Osunsanmi", "ppl": ["pp-hynek"]}, "tl-f-ancientaliens": {"fmt": "TV series", "by": "History channel", "ppl": ["pp-howe", "pp-pope"]}, "tl-f-lazar": {"fmt": "Documentary", "by": "Directed by Jeremy Corbell", "ppl": ["pp-corbell", "pp-lazar"]}, "tl-f-pbb": {"fmt": "TV series", "by": "Created by David O'Leary", "ppl": ["pp-hynek"]}, "tl-f-unidentified": {"fmt": "TV series", "by": "History channel", "ppl": ["pp-elizondo", "pp-mellon", "pp-delonge"]}, "tl-f-phenomenon": {"fmt": "Documentary", "by": "Directed by James Fox", "ppl": ["pp-jfox", "pp-reid", "pp-podesta", "pp-mellon", "pp-kean", "pp-vallee", "w-ariel"]}, "tl-f-contact": {"fmt": "Documentary", "by": "Directed by James Fox", "ppl": ["pp-jfox"]}, "tl-f-ageofdisclosure": {"fmt": "Documentary", "by": "Directed by Dan Farah", "ppl": ["pp-elizondo", "pp-rubio", "pp-gillibrand", "pp-rounds", "pp-burchett", "pp-luna", "pp-mellon", "pp-gallaudet", "pp-puthoff", "pp-nolan", "pp-salas", "pp-rjacobs", "pp-fravor", "pp-dietrich", "pp-graves"]}, "tl-coverup88": {"fmt": "TV special", "by": "Hosted by Mike Farrell", "ppl": []}, "tl-saucers": {"fmt": "Documentary", "by": "Directed by Brad Abrahams", "ppl": []}, "tl-disclosureday": {"fmt": "Film", "by": "Directed by Steven Spielberg", "ppl": ["pp-spielberg"]}, "tl-f-nightskies": {"fmt": "Unmade film", "by": "Conceived by Steven Spielberg", "ppl": ["pp-spielberg", "pp-hynek", "tl-f-et"]}, "tl-f-batteries": {"fmt": "Film", "by": "Directed by Matthew Robbins", "ppl": ["pp-spielberg"]}, "tl-f-abyss": {"fmt": "Film", "by": "Written and directed by James Cameron", "ppl": []}, "tl-f-mib": {"fmt": "Film", "by": "Directed by Barry Sonnenfeld", "ppl": ["pp-spielberg", "pp-keel", "m-roswell"]}, "tl-f-wotw": {"fmt": "Film", "by": "Directed by Steven Spielberg", "ppl": ["pp-spielberg"]}, "tl-f-super8": {"fmt": "Film", "by": "Written and directed by J. J. Abrams", "ppl": ["pp-spielberg"]}, "tl-f-cowboys": {"fmt": "Film", "by": "Directed by Jon Favreau", "ppl": ["pp-spielberg"]}, "tl-f-fallingskies": {"fmt": "TV series", "by": "Created by Robert Rodat", "ppl": ["pp-spielberg"]}, "tl-f-nine": {"fmt": "Unmade screenplay", "by": "Written by Gene Roddenberry", "ppl": ["pp-roddenberry", "pp-puharich", "tl-nine"]}};
 var TLM=[["tl-f-nightskies",1980,"Night Skies",null,"m-kelly","An unmade Steven Spielberg project based on the 1955 Kelly-Hopkinsville encounter, which he heard about from J. Allen Hynek while researching Close Encounters of the Third Kind. John Sayles wrote the script and Rick Baker spent $70,000 on an alien prototype. Spielberg turned away from its darker story, and it led instead to E.T. the Extra-Terrestrial, written by Melissa Mathison, and helped inspire Poltergeist.","film"],
 ["tl-f-batteries",1987,"*batteries not included",null,null,"An Amblin Entertainment film directed by Matthew Robbins, in which small flying mechanical creatures help the tenants of a New York building threatened with demolition. Steven Spielberg conceived it for his anthology series Amazing Stories before it became a feature. It has no link to a real case; it belongs to Spielberg's run of friendly-visitor stories.","film"],
@@ -5124,8 +5048,7 @@ function buildTL(){
   TLBK.forEach(function(r){var by=r[3].map(function(a){return PBy[a]?PBy[a].t:/^pp-/.test(a)?"":a}).filter(Boolean).join(" and ");TL.push({id:"tl-b-"+r[0],type:"ev",yr:r[1],t:r[2],au:r[3],tid:r[6]||null,pid:r[5]||null,kind:"book",own:true,st:"Book",s:"By "+by+", "+r[1],d:[r[4]]})});
   TL.forEach(function(e){TLById[e.id]=e;if(e.tid&&!TLByTid[e.tid]&&!e.own)TLByTid[e.tid]=e.id;if(e.pid&&!TLByPid[e.pid]&&!e.own)TLByPid[e.pid]=e.id;});
   TL.forEach(function(e){if(e.tid&&!TLByTid[e.tid])TLByTid[e.tid]=e.id;if(e.pid&&!TLByPid[e.pid])TLByPid[e.pid]=e.id;});
-  /* the axis starts just before the earliest entry, on a multiple of five, and long stretches with no entries (more
-     than 30 years, as between Everell's 1639 light and the 1800s) are cut out and shown as a short break */
+  /* the axis starts on a multiple of five before the first entry; gaps over 30 years (e.g. 1639 to the 1800s) are cut to a short break */
   var iv=TL.map(function(e){return e.type==="bar"?[e.y1,e.y2]:[e.yr,e.yr]}).filter(function(v){return isFinite(v[0])}).sort(function(a,b){return a[0]-b[0]}),m=[];
   iv.forEach(function(v){var l=m[m.length-1];if(l&&v[0]-l[1]<=30)l[1]=Math.max(l[1],v[1]);else m.push([v[0],v[1]])});
   if(m.length){TL_SEGS=m.map(function(v){return [Math.floor((v[0]-1)/5)*5,Math.floor(v[1]/5)*5+5]});TL_SEGS[TL_SEGS.length-1][1]=TL_END;
@@ -5165,9 +5088,7 @@ try{var mf0=JSON.parse(localStorage.getItem("watcher-mapkeys")||"{}");Object.key
 var SUBS={tree:"Who runs UAP work in the U.S. and other governments",map:"Bases, sightings, and secret sites around the world",timeline:"Programs, incidents, books, and films since the 1890s"};
 var HINTS={tree:"Drag to pan, pinch or scroll to zoom. Tap any box for details and notes.",map:"Drag to spin the globe, scroll or pinch to zoom in to street level. Switch to Satellite for real imagery, and try 3D terrain (right-drag or two-finger drag to tilt). Pins mark major sites and notable cases, not every one.",timeline:"Drag sideways to travel through time. Tap any bar or event for details and links to the org chart and map."};
 
-/* org chart countries: the U.S. alone by default, or every country side by side; remembered on this device */
-/* which country the org chart shows: one at a time (the U.S. by default), or "all" side by side; remembered */
-/* the org chart opens on every country's active UAP offices, fitted to the screen; a choice the viewer makes is remembered */
+/* org chart country: one country or "all". Defaults to all; the first visit to the chart switches to the U.S. (see ORGFIRST). Kept for the visit only */
 var CSEL=(function(){try{var v=sessionStorage.getItem("watcher-countries2");return !v?"all":v!=="us"?v:"gov"}catch(e){return "all"}})(),CSPAN={};
 function rootOfIn(id){var all=treeAll(),m={},n,g=0;all.forEach(function(x){m[x.id]=x});n=m[id];while(n&&n.p&&m[n.p]&&g++<40)n=m[n.p];return n?n.id:null}
 function treeCountry(){var all=treeAll();if(CSEL==="all")return all;var m={};all.forEach(function(x){m[x.id]=x});
@@ -5177,8 +5098,7 @@ function treeShown(){var list=treeCountry(),keep={},kids0={};list.forEach(functi
   var by={};list.forEach(function(n){by[n.id]=n});
   function k(id){if(id in keep)return keep[id];keep[id]=false;var v=ORGF[orgType(by[id])]!==false;(kids0[id]||[]).forEach(function(c){if(k(c))v=true});return keep[id]=v}
   list.forEach(function(n){k(n.id)});return list.filter(function(n){return keep[n.id]})}
-/* switch the org chart to one country (its id) or "all"; then() runs after the chart is redrawn, otherwise the view
-   settles on the U.S. home view, the whole of a smaller country, or everything */
+/* switch the org chart to one country (its id) or "all"; then() runs after the redraw, otherwise the default framing applies */
 function setCountry(c,then){CSEL=c;try{sessionStorage.setItem("watcher-countries2",c==="gov"?"us":c)}catch(e){}cbarSync();orgKeySync();
   if(mode!=="tree")return;renderTree();if(then){then();return;}if(c==="gov")homeTree();else if(c==="all")fit();else{fit();flashBox(c);}}
 function flashBox(id){var el=world.querySelector('.node[data-id="'+id+'"]');if(el&&!RM){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1800);}}
@@ -5191,8 +5111,7 @@ function jumpCountry(id){setCountry(id);}
 /* the country name and flag pinned to the top of the chart while you pan around its tree */
 function cnameSync(){var el=document.getElementById("cname");if(!el)return;if(mode!=="tree"||CSEL!=="all"){el.hidden=true;return;}
   var r=vpR(),fp=fitPad(),cx=((fp.left+r.width-fp.right)/2-tx)/k,best=null;Object.keys(CSPAN).forEach(function(id){var c=CSPAN[id];if(cx>=c.x0-120&&cx<=c.x1+120&&(!best||Math.abs(cx-(c.x0+c.x1)/2)<Math.abs(cx-(CSPAN[best].x0+CSPAN[best].x1)/2)))best=id;});
-  /* only name a country when it is the one in view: with several countries on screen (as when the whole chart is fitted)
-     the name and the highlighted flag would just pick whichever happens to sit in the middle */
+  /* name a country only when it is the only one in view */
   var vx0=(fp.left-tx)/k,vx1=(r.width-fp.right-tx)/k,inView=Object.keys(CSPAN).filter(function(id){var c=CSPAN[id];return c.x1>vx0&&c.x0<vx1}).length;
   if(!best||inView>1){el.hidden=true;document.querySelectorAll("#cbar .cf").forEach(function(b){b.setAttribute("aria-current","false")});return;}if(el.dataset.c!==best){el.dataset.c=best;el.innerHTML=(FLAGS[best]?'<img src="'+FLAGS[best]+'" alt="">':'')+'<span>'+esc(CSPAN[best].t)+'</span>';}el.hidden=false;
   document.querySelectorAll("#cbar .cf").forEach(function(b){b.setAttribute("aria-current",b.dataset.c===best?"true":"false")});}
@@ -5228,9 +5147,7 @@ function renderTree(){
     el.innerHTML=lg+'<p class="t">'+esc(n.t)+'</p>'+(n.s?'<p class="s">'+esc(n.s)+'</p>':'')+(state.notes[n.id]?'<i class="dot" title="Has your notes"></i>':'');
     world.appendChild(el);heights[n.id]=el.offsetHeight||78;
   });
-  /* boxes with no branches of their own are stacked in one indented column under their parent, and a parent whose
-     children only have such boxes below them shows its whole branch as an indented outline split into a few columns,
-     so the chart grows downward instead of sideways */
+  /* leaf boxes stack in one indented column under their parent; a parent with only leaf grandchildren shows an indented outline in a few columns, so the chart grows down, not sideways */
   var IND=30,SG=12,rowH={};
   function isLeaf(id){return !kids(list,id).length}
   function depth(id){return kids(list,id).reduce(function(m,c){return Math.max(m,1+depth(c.id))},0)}
@@ -5294,8 +5211,7 @@ function renderMap(){
   PINS=list.map(function(p,i){var sel=p.id===selId;return {p:p,el:els[i],v:false,l:false,sel:sel,r:sel?0:p.c==="mil"&&p.u?4.5:pr[p.c]||6}}).sort(function(a,b){return a.r-b.r});
   gQueue();
 }
-/* map tools: a time slider, grouped pins, hover previews, a list of what's on screen, a heat map of sightings and the
-   routes of events that moved. A pin's year is its timeline year, or else a year in its place line */
+/* map tools: time slider, grouped pins, hover previews, What's here, heat map and routes. A pin's year comes from its timeline entry, else its place line */
 var PINYR=null;function pinYear(p){if(!PINYR){PINYR={};TLE.forEach(function(r){if(!(r[0] in PINYR))PINYR[r[0]]=r[1]});}
   if(p.id in PINYR)return PINYR[p.id];var m=(p.s||"").match(/\b(1[0-9]\d\d|20[0-2]\d)\b/);return m?+m[1]:null}
 var TYRS=null,TY=null,TPLAY=0;
@@ -5311,8 +5227,7 @@ function tSync(){var ys=tYears(),r=document.getElementById("trange"),l=document.
 function setTY(i){TY=i==null||i>=tYears().length?null:i;tSync();if(mode==="map")renderMap();}
 function tPlay(on){clearInterval(TPLAY);TPLAY=0;if(on){if(TY==null)TY=-1;TPLAY=setInterval(function(){var n=TY+1;if(n>=tYears().length){tPlay(false);setTY(null);return;}setTY(n);},RM?900:420);}tSync();}
 
-/* grouped pins: pins that would sit on top of each other on screen become one numbered bubble, which splits apart as
-   you zoom in. The selected pin always stands on its own */
+/* grouped pins: overlapping pins merge into a numbered bubble that splits on zoom; the selected pin stays separate */
 var GROUP=(function(){try{return localStorage.getItem("watcher-group")!=="0"}catch(e){return true}})(),CLU=[],CLB=[],HP=[];
 function cluEl(i){var e=CLU[i];if(!e){e=document.createElement("button");e.type="button";e.className="clu";pinsEl.appendChild(e);CLU[i]=e;}return e}
 function pinGroup(shown){var solo=shown,ng=0;CLB=[];for(var q=0;q<PINS.length;q++)PINS[q].g=false;
@@ -5363,8 +5278,7 @@ function whSet(o){WHO=o;try{localStorage.setItem("watcher-wh",o?"1":"0")}catch(e
 
 /* the overlay above the map: the heat map of UAP and anomaly sites, and the routes of events that moved */
 var HEAT=(function(){try{return localStorage.getItem("watcher-heat")==="1"}catch(e){return false}})(),PATHS=(function(){try{return localStorage.getItem("watcher-paths")!=="0"}catch(e){return true}})(),OVC=null,HB=null,HRAMP=null,HSPR={};
-/* each route follows its source: solid where the source traces the path, dashed where it only names the two ends,
-   so the line between is a guide, not a track */
+/* routes: solid where the source traces the path, dashed where it names only the endpoints */
 var FPATHS=[
  {pid:"m-phoenix",src:"wk-phoenix-lights",note:"First reported over Henderson, Nevada, heading southeast, then seen across Arizona “from the Nevada line, through Phoenix, to the edge of Tucson.”",
   pts:[[36.0395,-114.9817,"Henderson, Nevada"],[34.8856,-112.4682,"Paulden"],[34.61,-112.3157,"Prescott Valley"],[33.4484,-112.074,"Phoenix"],[32.1665,-110.8833,"Tucson"]]},
@@ -5392,8 +5306,7 @@ function heatRamp(){if(HRAMP)return HRAMP;var cv=document.createElement("canvas"
   x.fillStyle=g;x.fillRect(0,0,256,1);HRAMP=x.getImageData(0,0,256,1).data;return HRAMP}
 function heatSprite(r){var s=HSPR[r];if(s)return s;s=document.createElement("canvas");s.width=s.height=r*2;var x=s.getContext("2d"),g=x.createRadialGradient(r,r,0,r,r,r);
   g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(0.45,"rgba(0,0,0,.45)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,r*2,r*2);HSPR={};HSPR[r]=s;return s}
-/* sightings are drawn as soft spots into a half-size buffer; where they overlap the buffer gets denser, and that
-   density is then colored from violet through orange to white */
+/* heat map: soft spots drawn into a half-size buffer, density colored violet to orange to white */
 function heatDraw(c){var w=Math.ceil(gW/2),h=Math.ceil(gH/2);if(!HB)HB=document.createElement("canvas");if(HB.width!==w||HB.height!==h){HB.width=w;HB.height=h;}
   var x=HB.getContext("2d",{willReadFrequently:true});x.clearRect(0,0,w,h);var r=Math.round(Math.max(9,Math.min(80,150*pxPerKm()))),sp=heatSprite(r);x.globalAlpha=0.5;
   for(var i=0;i<HP.length;i+=2){var px=HP[i]/2,py=HP[i+1]/2;if(px<-r||py<-r||px>w+r||py>h+r)continue;x.drawImage(sp,px-r,py-r);}
@@ -5420,8 +5333,7 @@ function pathsDraw(c){var P=ovProj(),onMap={};PINS.forEach(function(o){onMap[o.p
 function toolSet(key,id,v){try{localStorage.setItem(key,v?"1":"0")}catch(e){}document.getElementById(id).setAttribute("aria-pressed",v);if(mode==="map")renderMap();}
 function mapToolsWire(){var r=document.getElementById("trange");tSync();/* read the new position before stopping playback: tPlay redraws the slider from the old setting */
   r.oninput=function(){var v=+r.value;tPlay(false);setTY(v)};
-  /* On phones the map area turns off the browser's own touch gestures (so dragging pans the map), and iPhones only move
-     a slider when its small handle is grabbed exactly. So for a finger the slider follows the touch anywhere on its track. */
+  /* phones: the map disables native touch gestures and iOS sliders only respond to their handle, so a touch anywhere on the track moves the slider */
   var tdrag=null,tset=function(e){var b=r.getBoundingClientRect(),lo=+r.min||0,hi=+r.max||0,f=Math.max(0,Math.min(1,(e.clientX-b.left)/(b.width||1))),v=Math.round(lo+f*(hi-lo));
     if(v!==+r.value){r.value=v;r.oninput();}};
   r.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse")return;e.preventDefault();tdrag=e.pointerId;try{r.setPointerCapture(e.pointerId)}catch(_){}tset(e);});
@@ -5444,9 +5356,7 @@ function mapToolsWire(){var r=document.getElementById("trange");tSync();/* read 
   vp.addEventListener("wheel",function(){pcHide()},{passive:true,capture:true});}
 function render(){if(mode==="tree")renderTree();else if(mode==="map")renderMap();else renderTimeline();}
 
-/* keep the org chart and timeline on screen: a small margin past each edge (just 24px for the timeline, so it stops near
-   its first year and the present while its labels, which its bounds include, stay whole), plus room for the details
-   panel when it's open */
+/* keep the org chart and timeline on screen: a margin past each edge (24px on the timeline) plus room for an open panel */
 function clampPan(){var r=vpR(),b=dims();if(!b||!b.w)return;var cw=b.w*k,chh=b.h*k,po=panel.classList.contains("open")&&!panel.classList.contains("min"),
     rp=po&&r.width>640?pw(r):0,bp=po&&r.width<=640?Math.min(panel.getBoundingClientRect().height,r.height*0.9):0,vw=r.width-rp,vh=r.height-bp,sl=mode==="tree"?0.12:0.45,mx=mode==="timeline"?24:Math.max(mode==="tree"?24:60,vw*sl),my=Math.max(mode==="tree"?24:60,vh*sl);
   if(cw<=vw-2*mx)tx=Math.min(vw-cw-mx,Math.max(mx,tx));else tx=Math.min(mx,Math.max(vw-cw-mx,tx));
@@ -5465,9 +5375,7 @@ function tlAxis(){var el=document.getElementById("tlaxis");if(!el||mode!=="timel
 function apply(){if(mode==="map"){gQueue();return;}clampPan();var el={tree:world,timeline:document.getElementById("tlw")}[mode];el.style.transform="translate("+tx+"px,"+ty+"px) scale("+k+")";if(mode==="tree"){miniDraw();cnameSync();}else{var cn0=document.getElementById("cname");if(cn0)cn0.hidden=true;}if(mode==="timeline"){var iz=Math.min(1,1/k);el.style.setProperty("--iz",iz.toFixed(4));}
   var g=40*k;vp.style.backgroundSize=g+"px "+g+"px";vp.style.backgroundPosition=tx+"px "+ty+"px";tlAxis();}
 function dims(){return mode==="tree"?bounds:mode==="map"?{w:MW+40,h:MH+40}:tlBounds}
-/* Fit on the map shows the whole globe, upright and facing north, centered in the space beside (or above) an open
-   details panel; any 3D tilt is cleared. The satellite map is moved with a one-off offset rather than camera padding:
-   padding stays on the map after the panel closes, and MapLibre's atmosphere ignores it, leaving a seam on the globe */
+/* Fit on the map: whole globe, north up, centered beside or above an open panel, tilt cleared. The satellite map uses a one-off offset, not camera padding (padding persists and the atmosphere ignores it) */
 function fitPad(){var r=vpR(),o=panel.classList.contains("open")&&!panel.classList.contains("min");if(!o)return {top:0,bottom:0,left:0,right:0};
   return r.width>640?{top:0,bottom:0,left:0,right:pw(r)}:{top:0,left:0,right:0,bottom:Math.round(Math.min(panel.getBoundingClientRect().height,r.height*0.9))}}
 function fit(){if(mode==="map"&&SAT&&satMap){var sp=fitPad();satMap.flyTo({center:satMap.getCenter(),zoom:kToZ(1),pitch:0,bearing:0,offset:[(sp.left-sp.right)/2,(sp.top-sp.bottom)/2],padding:{top:0,bottom:0,left:0,right:0},duration:RM?0:800});return;}
@@ -5478,10 +5386,9 @@ function tlFitK(){var r=vpR(),b=dims();return Math.max(0.05,Math.min(r.width/b.w
 function treeFitK(){var r=vpR();return Math.max(0.08,Math.min(r.width/bounds.w,r.height/bounds.h,1.2))}
 function zoomAt(f,cx,cy){if(mode==="map"&&SAT&&satMap){satMap.zoomTo(satMap.getZoom()+Math.log2(f),{duration:RM?0:250});return;}if(mode==="map"){cancelAnimationFrame(gAnim);gZoom(f,cx,cy);return;}var nk=Math.min(mode==="map"?40:3,Math.max(mode==="tree"?treeFitK():Math.min(0.15,tlFitK()),k*f));f=nk/k;tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;k=nk;apply();}
 function center(){var r=vpR();return [r.width/2,r.height/2]}
-/* the org chart opens zoomed in on AARO and its Pentagon branch rather than the whole chart (Fit still shows everything) */
+/* U.S. home view: zoomed on AARO and its Pentagon branch (Fit still shows everything) */
 function homeTree(){var p=pos.aaro,r=vpR();if(CSEL!=="gov"||!p||!r.width){fit();return;}
-  /* fit AARO's chain of command, from the President down to AARO and the box beneath it, and center it, so the first
-     view shows where UAP work sits today and how it connects upward */
+  /* fit AARO's chain of command, President down to AARO and the box beneath, and center it */
   var all=treeAll(),ids=[],id="aaro",guard=0;while(id&&guard++<20){var nd=all.find(function(x){return x.id===id});if(!nd||!nd.p)break;ids.push(id);id=nd.p;}
   all.forEach(function(x){if(x.p==="aaro")ids.push(x.id)});
   var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ids.forEach(function(i){var q=pos[i];if(!q)return;x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x+W);y1=Math.max(y1,q.y+92);});
@@ -5515,14 +5422,12 @@ function blink(fn){var R=document.documentElement;if(RM){fn();return;}
   blinkNext=fn;if(blinking)return;blinking=true;R.classList.add("vfade");
   setTimeout(function(){var f=blinkNext;blinkNext=null;f();
     requestAnimationFrame(function(){R.classList.remove("vfade");setTimeout(function(){blinking=false;if(blinkNext){var n=blinkNext;blinkNext=null;blink(n);}},160);});},100);}
-/* the Org chart button always opens on AARO and its branch, even when you're already on the Org chart */
-/* the first time a visit opens the Org chart, it starts on AARO: U.S. offices, active offices only, centred on AARO with
-   its panel open; after that the Org chart button behaves as usual. Opening the chart any other way also counts */
+/* clicking Org chart while on it returns to the home view */
+/* the first time a visit opens the Org chart: U.S. offices, active only, centered on AARO with its panel open */
 var ORGFIRST=false;
 function switchTo(m){if(m==="tree"&&!ORGFIRST&&mode!=="tree"){ORGFIRST=true;if(CSEL!=="gov")setCountry("gov");goTo("tree","aaro");return;}
   if(m==="map"&&!mapWait(function(){switchTo(m)}))return;if(m===mode){if(m==="tree")homeTree();return;}blink(function(){setMode(m);if(m==="map")globeIn();if(m==="tree")homeTree();})}
-/* entering the map: swoop in from deep space to where you left off */
-/* the fly-in plays once per visit, the first time the map appears; coming back to the map later shows it as it was left */
+/* entering the map: fly in from deep space to where you left off, once per visit */
 var GLOBEIN=false;function globeIn(){if(RM||BODY!=="earth"||GLOBEIN)return;GLOBEIN=true;var D=1500,W8=120,ease=function(t){return 1-Math.pow(1-t,3)};
   if(SAT&&satMap&&satReady){var c=satMap.getCenter(),z=satMap.getZoom();satMap.jumpTo({center:[c.lng+35,c.lat],zoom:Math.min(z,2)-1.6});
     setTimeout(function(){satMap.easeTo({center:c,zoom:z,duration:D,easing:ease})},W8);return;}
@@ -5586,8 +5491,7 @@ document.addEventListener("keydown",function(e){if(!(e.ctrlKey||e.metaKey)||e.al
   if(e.key==="-"||e.key==="_"){e.preventDefault();zoomAt(0.8,c[0],c[1]);}
   else if(e.key==="="||e.key==="+"){e.preventDefault();zoomAt(1.25,c[0],c[1]);}
   else if(e.key==="0"){e.preventDefault();fit();}});
-/* the reading pane zooms its own text with Ctrl+scroll (or Ctrl+plus/minus while the pointer is over it), and keeps the
-   size for next time; the rest of the page stays as it is */
+/* the reading pane zooms its own text with Ctrl+scroll or Ctrl+plus/minus over it; size saved */
 var PHOVER=false,PZ=(function(){try{var v=+localStorage.getItem("watcher-pz");return v?Math.max(.8,Math.min(1.8,v)):1}catch(e){return 1}})();
 document.documentElement.style.setProperty("--pz",PZ.toFixed(3));
 panel.addEventListener("pointerenter",function(){PHOVER=true});panel.addEventListener("pointerleave",function(){PHOVER=false});
@@ -5612,11 +5516,9 @@ function TPmap(){return {"uk-desk":"w-mod","fr-geipan":"w-geipan","cl-sefaa":"w-
 function isTree(id){return treeAll().some(function(x){return x.id===id})}
 function isPin(id){return pinAll().some(function(x){return x.id===id})}
 function goTo(m,id){if(m==="map"&&!mapWait(function(){goTo(m,id)}))return;if(m==="map"){var p=pinAll().find(function(x){return x.id===id});if(p&&!visible(p)){filt[pinKey(p)]=true;mapFilter();}}if(m===mode){open(id);return;}blink(function(){setMode(m);open(id);});}
-/* the timeline entry last opened: a place or office shared by several events links back to that one, so Bluegill Triple
-   Prime -> Johnston Atoll -> timeline returns to Bluegill rather than the atoll's first event */
+/* last opened timeline entry: a place or office shared by several events links back to that one */
 var lastTl=null;
-/* the details panel's back button: each entry opened while another was showing is stacked with where the reader had
-   scrolled to, so Back returns to it (switching view if needed); closing the panel clears the stack */
+/* panel Back: each entry opened over another is stacked with its scroll position; closing the panel clears the stack */
 var phist=[],pcur=null,pback=null;
 function histNote(v){var sc=null;
   if(pback){sc=pback.sc;pback=null;}
@@ -5625,8 +5527,7 @@ function histNote(v){var sc=null;
 function backBtn(){var v=phist[phist.length-1];return v?'<button class="sq pbk" id="pbk" aria-label="Back to '+esc(v.t)+'" title="Back to '+esc(v.t)+'">&larr;</button>':''}
 /* widen: the details panel jumps to the widest it can be without covering the map key, and back */
 var pWide=null,pWideSync=function(){};
-/* entry links: every open panel puts its own address in the URL (#/person/pp-grusch, #/map/m-roswell, #/timeline/tl-mj12,
-   #/claim/cl-roswell), so an entry can be shared or bookmarked, and opening that address goes straight to it */
+/* each open panel puts its address in the URL (#/person/pp-grusch, #/map/m-roswell, #/timeline/tl-mj12, #/claim/cl-roswell) for sharing and bookmarks */
 var HVIEW={tree:"org",map:"map",timeline:"timeline"},HMODE={org:"tree",map:"map",timeline:"timeline"},DOCT=document.title;
 var LASTRX=/^#\/(person|org|map|timeline|claim)\/[A-Za-z0-9_-]+$/;
 var GCQ=[],GCLAST="";function gcCount(p,t){GCQ.push([p,t||p]);gcFlush()}
@@ -5650,12 +5551,10 @@ function copyLink(h){var u=location.href.split("#")[0]+h,ok=function(){toast("Li
     var a=document.createElement("textarea");a.value=u;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();
     var d=false;try{d=document.execCommand("copy")}catch(e){}a.remove();if(d)ok();else window.prompt("Copy this link:",u);};
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,no);else no();}catch(e){no()}}
-/* "Last updated": GitHub Pages sends the deploy time as Last-Modified, which the browser exposes as document.lastModified.
-   With no such header the browser reports the current time instead, so anything within a minute of now is treated as unknown. */
+/* "Last updated" comes from document.lastModified (GitHub Pages' Last-Modified); a value within a minute of now means no header, so it is shown as unknown */
 function siteUpdated(){try{var d=new Date(document.lastModified);if(isNaN(d)||Math.abs(Date.now()-d)<60000)return "";
   return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}catch(e){return ""}}
-/* "Report a mistake": opens a pre-filled email to Watcher naming the entry and its link. Point REPORT_TO at a GitHub
-   "issues/new" address instead to take reports there; reportHref builds either kind. */
+/* "Report a mistake": a pre-filled email naming the entry and its link (set REPORT_TO to a GitHub issues/new URL to use issues instead) */
 var CONTACT="uapwatcher@proton.me",REPORT_TO="mailto:"+CONTACT;
 function feedbackHref(){return "mailto:"+CONTACT+"?subject="+encodeURIComponent("Watcher feedback")}
 /* the address as a link plus a copy button, for people with no email app set up */
@@ -6286,20 +6185,16 @@ function save(okText){
 
 vp.addEventListener("scroll",function(){if(vp.scrollLeft||vp.scrollTop){vp.scrollLeft=0;vp.scrollTop=0;}});buildTL();layoutTL();sInit();document.body.classList.add("mode-tree");hint.textContent=HINTS.tree;
 renderTree();requestAnimationFrame(function(){homeTree();var m=null;try{m=sessionStorage.getItem("uap-mode")}catch(e){}if(m==="map"||m==="timeline")setMode(m);});
-/* the map's outlines (about 2 MB) load only when someone heads for the Map: hovering, focusing or touching its button
-   starts the download, so it is usually ready by the click, and visitors who never open the map never fetch it */
+/* map outlines (~2 MB) start loading on hover, focus or touch of the Map button; never fetched if the map isn't opened */
 (function(){var mb=document.getElementById("mm");if(!mb)return;var go=function(){loadGeo().catch(function(){})};
   ["pointerenter","focus","touchstart"].forEach(function(ev){mb.addEventListener(ev,go,{once:true,passive:true})})})();
-/* hosts that inject the page with document.write (htmlpreview does) leave the tab on the host's own blank icon, because the
-   browser only reads icon links that exist when the page first loads or that change later; swapping in fresh copies makes
-   it pick up Watcher's eye */
+/* hosts that inject the page with document.write (htmlpreview) keep their own tab icon; re-adding the icon links fixes it */
 (function(){function re(){document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(function(l){var n=l.cloneNode(true);l.parentNode.replaceChild(n,l)})}
   if(document.readyState==="complete")setTimeout(re,0);else window.addEventListener("load",function(){setTimeout(re,0)});})();
 
 
 
-/* resizable panel: drag the left edge (or use the arrow keys on it); the chosen width is remembered, never covers the
-   legend in the bottom-left corner, and double-click resets it */
+/* resizable panel: drag the left edge or use arrow keys; width saved, never covers the legend; double-click resets */
 (function(){var KEY="watcher-panelw",R=document.documentElement,pref=null;
   function maxW(){var r=vpR(),lim=r.width-160;document.querySelectorAll("#vp .legend").forEach(function(l){
       var b=l.getBoundingClientRect();if(!b.width||getComputedStyle(l).display==="none")return;lim=Math.min(lim,r.right-b.right-20)});return Math.max(360,lim)}
@@ -6331,8 +6226,7 @@ renderTree();requestAnimationFrame(function(){homeTree();var m=null;try{m=sessio
   /* switching views changes which legend is showing, so the limit is checked again */
   new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:["class"]});
   window.addEventListener("resize",apply);})();
-/* phones: the details sheet can be dragged taller or shorter by its handle or title bar; dragging it almost off the
-   bottom closes it, near the top it fills the screen, and the chosen height is remembered */
+/* phones: the sheet drags taller or shorter by its handle; near the bottom it closes, near the top it fills the screen; height saved */
 (function(){var KEY="watcher-sheeth",R=document.documentElement,mq=window.matchMedia?matchMedia("(max-width:640px)"):null;
   function phone(){return mq&&mq.matches}
   try{var sh=+localStorage.getItem(KEY);if(sh>=25&&sh<=100){R.style.setProperty("--ph",sh+"%");panel.classList.toggle("full",sh>=100)}}catch(e){}
@@ -6350,8 +6244,7 @@ renderTree();requestAnimationFrame(function(){homeTree();var m=null;try{m=sessio
     h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up);});})();
 /* claims ledger page */
 function claimsFor(id){var x=(PBy[id]&&PBy[id].C)||[];return CLAIMS.filter(function(c){return c.by===id||x.indexOf(c.id)>=0||c.L.some(function(l){return l[1]===id})})}
-/* Icons for Skywatcher's nine UAP classes: simple line drawings made for Watcher (not copied or traced from Skywatcher's
-   own artwork or renders), in the site's line style; see CREDITS.md */
+/* icons for Skywatcher's nine UAP classes: original line drawings in the site's style, not copied from Skywatcher's artwork (see CREDITS.md) */
 var CLICON={"cl-swtetra": "<path d=\"M24 7L40.45 35.5L7.55 35.5Z\"/><path d=\"M24 26L24 7M24 26L40.45 35.5M24 26L7.55 35.5\"/>", "cl-swtictac": "<rect x=\"5\" y=\"16\" width=\"38\" height=\"16\" rx=\"8\"/><path d=\"M14 21.5h11\"/>", "cl-swblob": "<path d=\"M43.08 24.5C43.13 25.6 43.04 26.74 42.84 27.82C42.63 28.9 42.28 29.99 41.84 30.99C41.4 32 40.83 32.97 40.2 33.85C39.57 34.74 38.84 35.56 38.07 36.31C37.31 37.05 36.47 37.73 35.61 38.33C34.75 38.94 33.84 39.47 32.91 39.93C31.99 40.4 31.03 40.8 30.05 41.13C29.08 41.45 28.08 41.72 27.07 41.89C26.06 42.07 25.02 42.18 24 42.19C22.98 42.2 21.93 42.12 20.92 41.95C19.91 41.78 18.9 41.51 17.94 41.15C16.98 40.8 16.04 40.33 15.16 39.8C14.29 39.27 13.46 38.64 12.7 37.96C11.94 37.28 11.25 36.52 10.62 35.73C9.98 34.94 9.42 34.09 8.92 33.21C8.41 32.33 7.97 31.41 7.59 30.47C7.21 29.53 6.89 28.56 6.63 27.56C6.38 26.57 6.17 25.54 6.06 24.5C5.94 23.46 5.89 22.38 5.94 21.32C6 20.25 6.13 19.15 6.38 18.09C6.63 17.03 6.99 15.95 7.47 14.95C7.94 13.96 8.54 12.98 9.24 12.11C9.93 11.25 10.76 10.44 11.64 9.77C12.52 9.1 13.51 8.52 14.52 8.08C15.53 7.64 16.62 7.33 17.68 7.13C18.74 6.93 19.84 6.87 20.89 6.88C21.95 6.89 23 7.03 24 7.2C25 7.38 25.98 7.65 26.92 7.94C27.86 8.23 28.77 8.58 29.66 8.95C30.55 9.33 31.41 9.73 32.27 10.18C33.12 10.63 33.97 11.1 34.79 11.64C35.61 12.18 36.44 12.76 37.21 13.42C37.98 14.08 38.74 14.8 39.42 15.6C40.09 16.4 40.74 17.28 41.26 18.22C41.77 19.16 42.22 20.19 42.53 21.23C42.83 22.28 43.02 23.4 43.08 24.5Z\"/><path d=\"M13.5 18.5a12 12 0 0 1 7.5-7.6\"/><circle cx=\"12.3\" cy=\"23.6\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/>", "cl-swbeam": "<path d=\"M24 1.5 24.7 23.3 46.5 24 24.7 24.7 24 46.5 23.3 24.7 1.5 24 23.3 23.3Z\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"24\" cy=\"24\" r=\"5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"24\" cy=\"24\" r=\"8.5\" stroke-width=\"1.6\" opacity=\".5\"/>", "cl-swmanta": "<path d=\"M29 14C32.5 15.5 37.5 17 41.5 20.5 44 22.8 45.5 25 44.5 27.5 43.5 29 41 28.5 38.5 28 34.5 27.2 31.5 28.5 29.3 31.2 27.8 33.2 25.6 36.4 24 40 22.4 36.4 20.2 33.2 18.7 31.2 16.5 28.5 13.5 27.2 9.5 28 7 28.5 4.5 29 3.5 27.5 2.5 25 4 22.8 6.5 20.5 10.5 17 15.5 15.5 19 14 19.4 8.6 28.6 8.6 29 14Z\"/><path d=\"M21.6 12.4c.7-1 1.6-1.5 2.7-1.6\" stroke-width=\"2\" opacity=\".6\"/>", "cl-swbstar": "<path d=\"M24 3 36 25 24 43 12 25Z\"/><path d=\"M24 3l3.5 22.5L24 43M12 25l15.5.5L36 25\" stroke-width=\"2.2\"/><path d=\"M24 44.5v2.5M20.5 44l-1.5 1.5M27.5 44l1.5 1.5\" stroke-width=\"2\"/>", "cl-swjelly": "<path d=\"M8 23C8 13 15 6.5 24 6.5S40 13 40 23q-2.67 3-5.33 0-2.67 3-5.34 0-2.66 3-5.33 0-2.67 3-5.33 0-2.67 3-5.34 0-2.66 3-5.33 0Z\"/><path d=\"M21 26c-2 4 2 7 0 11s1 5 0 7M27 26c2 4-2 7 0 11s-1 5 0 7\" stroke-width=\"3.2\"/><path d=\"M12 26c-1 6 2 10 0 16M36 26c1 6-2 10 0 16M16.5 27c0 5 1.5 8 .5 13M31.5 27c0 5-1.5 8-.5 13\" stroke-width=\"1.8\"/>", "cl-swhornet": "<path d=\"M6.5 16C8.5 8.5 15.5 4 24 4s15.5 4.5 17.5 12c-5.5 2.6-29.5 2.6-35 0Z\"/><path d=\"M14 18.4v3.6M20.5 19.2v5.3M30 18.9v3.1\"/><circle cx=\"14\" cy=\"23.6\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"20.5\" cy=\"26.1\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"30\" cy=\"23.6\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M11 32c2-4 6.5-5.5 13-5.5S35 28 37 32L24 42Z\"/><path d=\"M11 32h26\" stroke-width=\"2\" opacity=\".6\"/><path d=\"M19 37.3v4.7M28.5 37.5v6\"/><circle cx=\"19\" cy=\"43.4\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"28.5\" cy=\"45\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/>", "cl-swegg": "<path d=\"M24 5c8 0 14 12 14 22s-6 16-14 16-14-6-14-16S16 5 24 5z\"/><path d=\"M17 18l2-3M16 23.5l.6-1.4\"/>"};
 function clIcon(id){return CLICON[id]?'<svg class="cli" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+CLICON[id]+'</svg>':""}
 var SWCLS=[["cl-swtetra","Tetra","I"],["cl-swtictac","Tic Tac","II"],["cl-swblob","Blob","III"],["cl-swbeam","Beam","IV"],["cl-swmanta","Manta Ray","V"],["cl-swbstar","Bright Star","VI"],["cl-swjelly","Jellyfish","VII"],["cl-swhornet","Hornet","VIII"],["cl-swegg","Egg","IX"]];
@@ -6359,8 +6252,7 @@ function swGrid(){return '<h3>Skywatcher\u2019s nine classes</h3><div class="swg
   '</div><p class="swn">Icons drawn for Watcher. Every class is Skywatcher\u2019s own preliminary claim; select one to see it beside the record.</p>'}
 function claimsHtml(id){var cs=claimsFor(id);if(!cs.length)return "";return '<h3>Claims on the record</h3><div class="clx">'+cs.map(function(c){
   return '<button data-claim="'+c.id+'" style="--sc:var(--st-'+c.st+')"><span class="stb">'+CLST[c.st][0]+'</span><span>'+clIcon(c.id)+esc(c.t)+'</span></button>'}).join("")+'</div>'}
-/* a claim opened from an entry panel takes the whole screen: the panel closes first, so it doesn't cover the claim (the
-   claim card links back to the entry) */
+/* a claim opened from an entry panel closes the panel first so it doesn't cover the claim */
 function wireClaimLinks(root){root.querySelectorAll("[data-claim]").forEach(function(b){b.onclick=function(){if(panel.contains(b)&&panel.classList.contains("open"))closePanel(true);openLedger(b.dataset.claim)}})}
 var LGF="all",LGS=(function(){try{return localStorage.getItem("watcher-lgsort")||"new"}catch(e){return "new"}})();
 /* the ledger's sort orders; a claim's event year is when the thing it describes happened (ev), or the year of the claim */
@@ -6398,9 +6290,7 @@ function openAbout(){var A=document.getElementById("about");
     '<h3>Disclaimer</h3><p>This site is for information and research. It may contain errors and is not a substitute for the sources it cites; check them before relying on anything here.</p></div>';
   A.hidden=false;document.body.style.overflow="hidden";A.scrollTop=0;springIn(A,".ab > :not(.lgh)");
   document.getElementById("abx").onclick=closeAbout;document.getElementById("abx").focus();setHash("#/about","About");}
-/* ---- Your saved data: notes, quiz scores, where you left off, and pins or boxes you added. Everything lives in this
-   browser's local storage (the same "uap-tree-local" record the notes have always used); export and import move it
-   between devices as a small JSON file, and nothing is ever sent anywhere ---- */
+/* ---- Saved data: notes, quiz scores, last entry, added pins and boxes. Stored in localStorage ("uap-tree-local"); export/import as JSON; never sent anywhere ---- */
 function myAgo(t){var d=Math.floor((Date.now()-t)/864e5);if(d<1)return "today";if(d<2)return "yesterday";if(d<14)return d+" days ago";
   return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});}
 function myNoteTarget(id){if(PBy[id])return {t:PBy[id].t,h:"#/person/"+id,k:"Person"};if(TLById[id])return {t:TLById[id].t,h:"#/timeline/"+id,k:"Timeline"};
@@ -6437,8 +6327,7 @@ function openMine(){var A=document.getElementById("mine");
       if(n<0){m.textContent="That file isn’t a Watcher export.";return;}keep();render();openMine();document.getElementById("mymsg").textContent="Imported: "+n+(n===1?" item":" items")+" added or merged.";};r.readAsText(f);};
   document.getElementById("myclr").onclick=function(){if(!confirm("Clear all your notes, quiz scores, added pins and boxes on this device? This can’t be undone. Export first if you want a copy."))return;
     state.notes={};state.custom=[];state.pins=[];state.quiz={played:0,best:0,hist:[]};delete state.last;keep();render();openMine();toast("Cleared");};}
-/* merge an export into what is saved here: notes on the same entry are kept side by side, added boxes and pins are added
-   if missing, and quiz history is combined */
+/* merge an import: notes on the same entry are kept side by side, missing boxes and pins added, quiz history combined */
 function myImport(d){if(!d||d.app!=="watcher"||typeof d.notes!=="object")return -1;var n=0,str=function(v){return typeof v==="string"};
   Object.keys(d.notes||{}).forEach(function(id){var v=d.notes[id];if(!str(v)||!/^[A-Za-z0-9_-]+$/.test(id))return;var cur=state.notes[id];
     if(!cur){state.notes[id]=v;n++;}else if(cur!==v&&cur.indexOf(v)<0){state.notes[id]=cur+"\n\n"+v;n++;}});
@@ -6453,9 +6342,7 @@ function closeMine(quiet){var A=document.getElementById("mine");if(A)A.hidden=tr
   if(!quiet){if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t);else setHash("");}}
 function closeAbout(){var A=document.getElementById("about");if(A)A.hidden=true;
   if(document.body.classList.contains("lgopen"))setHash("#/claims","Claims ledger");else{document.body.style.overflow="";if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t);else setHash("");}}
-/* ---- Connections: every entry as a dot, every cross-link between entries as a line. Built from the same links the
-   panels use (people's "Where to find them", book authors, claims, milestones' office and place, the org chart's
-   parent boxes), laid out with a small force simulation and drawn on one canvas ---- */
+/* ---- Connections: entries as dots, cross-links as lines, from the same links the panels use; laid out with a small force simulation on one canvas ---- */
 var CG=null,CGV={k:1,x:0,y:0},CGSEL=null,CGHOV=null,CGG=0,CGFIN=1,CGFOC=null,CGT0=0,CGHT=0,CGHWANT=null,CGOFF={},CGRAF=0,CGRUN=0;
 var CGONE={person:"Person",org:"Office or program",place:"Place",event:"Milestone",book:"Book",film:"Film or TV",claim:"Claim"};
 var CGT={person:["People","--amber"],org:["Offices and programs","--focus"],place:["Places","--mil"],event:["Milestones","--civ"],book:["Books","--book"],film:["Films and TV","--film"],claim:["Claims","--sec"]};
@@ -6480,9 +6367,7 @@ function cgBuild(){var N={},E=[],ek={};
   var nm={};PEOPLE.forEach(function(q){if(q.kind)return;[q.t].concat((q.a||"").split(",")).forEach(function(a){a=(a||"").replace(/\s*\([^)]*\)\s*$/,"").trim();if(/\s/.test(a)&&a.length>=6&&!nm[a])nm[a]=q.id})});
   var nre=new RegExp("(^|[^\\w-])("+Object.keys(nm).sort(function(a,b){return b.length-a.length}).map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|")+")(?![\\w-])","g");
   var scan=function(id,txt){if(!txt)return;nre.lastIndex=0;var m;while((m=nre.exec(txt)))edge(id,nm[m[2]]);
-    /* a surname on its own counts too, by the same rules as the links in the text: a surname only one person has always
-       means them; a shared or common one ("Pope", "Hicks", "Thomas") means whoever the entry otherwise points to, such as
-       someone it names in full or a person whose profile links to it, and nobody if that is unclear */
+    /* bare surnames follow the text-link rules: a unique surname always counts; a shared or common one ("Pope", "Hicks") only where the entry already points to that person */
     if(!LNK)lnkBuild();var near={},v,c=CLAIMS.find(function(y){return y.id===id}),r=PREL[id],e=TLById[id],q,others=surOthers(txt);
     LNKRE.lastIndex=0;while((m=LNKRE.exec(txt))){v=LNK[m[2]];if(v.person&&!v.amb)near[v.person]=1}
     if(r)for(q in r)near[q]=1;if(e&&e.au)e.au.forEach(function(a){near[a]=1});if(c&&c.by)near[c.by]=1;
@@ -6521,17 +6406,14 @@ function cgCollide(ns){var C=52,grid={},i,j,n,m,dx,dy,d,o,k;for(i=0;i<ns.length;
 /* On-screen radius: true to scale when zoomed out, so dots never overlap; grows gently when zoomed in. */
 function cgR(n,k){return n.r*(k<1?k:Math.min(1.6,Math.sqrt(k)))}
 var CGDRAGN=null;
-/* the layout unfolds gently: a few steps per frame at first (the tight starting jumble would otherwise burst apart in a
-   fraction of a second), more as it calms; the end result is the same. The view glides toward a fit of the dots rather
-   than snapping to it every frame, which looked like shaking, unless the viewer has already moved or zoomed it */
+/* the layout runs few steps per frame at first, more as it cools (same result, gentler start); the view eases toward a fit instead of snapping, unless the viewer has moved it */
 function cgRun(){if(CGRUN)return;var steps=0,first=!CGV.set;(function go(){var per=RM?900:steps<60?1:steps<120?2:steps<240?4:6,live=CG.alpha>0.03&&steps<900;
     for(var s=0;s<per&&CG.alpha>0.03&&steps<900;s++){cgTick();steps++;}
     var still=true;if(!CGV.set){var T=cgFitTarget(true);if(first||RM){CGV={k:T.k,x:T.x,y:T.y,set:false};first=false;}
       else{var e=0.12,k2=Math.exp(Math.log(CGV.k)+(Math.log(T.k)-Math.log(CGV.k))*e);CGV={k:k2,x:CGV.x+(T.x-CGV.x)*e,y:CGV.y+(T.y-CGV.y)*e,set:false};
         still=Math.abs(Math.log(T.k/CGV.k))<0.002&&Math.abs(T.x-CGV.x)<0.5&&Math.abs(T.y-CGV.y)<0.5;}}
     cgDraw();if((live||!still)&&!RM)CGRUN=requestAnimationFrame(go);else CGRUN=0;})();}
-/* home=true is the opening view: it frames the busy middle of the web (the 35% of dots nearest its center) so the main hubs
-   are readable at once; the Fit button (home=false) shows every dot */
+/* home=true frames the densest 35% of dots so the hubs are readable; Fit (home=false) shows all */
 function cgFitTarget(home){var c=document.getElementById("cgc");if(!c||!CG)return null;var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,vs=cgVis();
   if(home&&vs.length>40){var mx=0,my=0;vs.forEach(function(n){mx+=n.x;my+=n.y});mx/=vs.length;my/=vs.length;
     vs=vs.slice().sort(function(a,b){return (a.x-mx)*(a.x-mx)+(a.y-my)*(a.y-my)-((b.x-mx)*(b.x-mx)+(b.y-my)*(b.y-my))}).slice(0,Math.ceil(vs.length*0.35));}
@@ -6607,8 +6489,7 @@ function openConnections(focus){var O=document.getElementById("conn");
   var f=focus&&CG.byId[focus];requestAnimationFrame(function(){cgDraw();if(CG.alpha>0.03)cgRun();else if(!CGV.set)cgFit(true);
     if(f){if(CGOFF[f.type]){CGOFF[f.type]=false;cgChips();}cgSelect(f,false);var t0=Date.now();(function settle(){if(CGSEL!==f)return;if(CG.alpha>0.03&&!RM&&Date.now()-t0<5000){setTimeout(settle,150);return;}cgCenter(f);})();}else{setHash("#/connections","Connections");document.getElementById("cgq").focus();}});}
 var CGFS=false;
-/* Maximize: hide the title, search and filters so the graph fills the window, and go full screen where the browser allows it
-   (iPhone Safari does not, so there it is the in-page version only). The view keeps its centre as the canvas changes size. */
+/* Maximize: hide the title, search and filters and go fullscreen where supported (not iOS Safari); keeps the view centered as the canvas resizes */
 /* the row of category buttons can be tucked away, like the map's key; it starts hidden on phones */
 function cgKeyPref(){try{var v=localStorage.getItem("watcher-cgkey");if(v)return v==="1"}catch(e){}return window.innerWidth>760}
 function cgKey(on){var O=document.getElementById("conn"),b=document.getElementById("cgkey");if(!O||!b)return;O.classList.toggle("nokey",!on);
@@ -6697,10 +6578,7 @@ function openLedger(focus){var L=document.getElementById("ledger");
   if(focus){var el=document.getElementById(focus);if(el){el.scrollIntoView({block:matchMedia("(max-width:640px)").matches?"start":"center"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1400);el.setAttribute("tabindex","-1");el.focus({preventScroll:true});}}
   else{L.scrollTop=0;document.getElementById("lgx").focus();}
   lgFocus(L);}
-/* Spotlight scrolling: as you scroll the ledger, each claim card snaps to the middle of the screen, and the card in the
-   middle springs up to full size while the ones above and below shrink back and dim. The browser does the snapping
-   (CSS scroll snap, "proximity", so it only settles when you stop near a card); a card taller than the screen is left
-   free so its whole text can be read. Off for readers who ask for reduced motion, and only switched on by script. */
+/* spotlight scrolling: CSS scroll snap (proximity) centers each card; the centered card is full size, others shrink and dim. Cards taller than the screen are left free. Off with reduced motion; enabled by script */
 var LGRAF=0;
 /* spring blocks into place as they enter the scrolling box; ones already in view come in one after another */
 function springIn(box,sel){if(RM||!window.IntersectionObserver||!box)return;if(box.sprIO)box.sprIO.disconnect();
@@ -6722,9 +6600,7 @@ function lgFocus(L){L.classList.remove("snap");if(RM)return;L.classList.add("sna
     if(best!==cur){if(cur)cur.classList.remove("cur");cur=best;if(cur)cur.classList.add("cur");}}
   L.lgUpd=function(){if(!LGRAF)LGRAF=requestAnimationFrame(upd)};
   if(!L.lgWired){L.lgWired=1;L.addEventListener("scroll",function(){if(L.lgUpd)L.lgUpd();lgSnapSoon(L)},{passive:true});
-    /* phones: most claims are taller than the screen, which stops the browser's own snapping, so once a scroll comes to
-       rest (and no finger is down) the nearest claim top within a third of the screen glides up to the top. Resting in
-       the middle of a long claim, away from any claim top, stays put so it can be read */
+    /* phones: tall claims defeat CSS snapping, so when a scroll settles (no touch) the nearest claim top within a third of the screen glides to the top */
     L.addEventListener("touchstart",function(){L.lgTouch=1;clearTimeout(L.lgSnapT)},{passive:true});
     L.addEventListener("touchend",function(){L.lgTouch=0;lgSnapSoon(L)},{passive:true});
     window.addEventListener("resize",function(){if(!L.hidden&&L.classList.contains("snap"))lgFocus(L)});}
@@ -6733,8 +6609,7 @@ function lgFocus(L){L.classList.remove("snap");if(RM)return;L.classList.add("sna
 function lgFab(){var L=document.getElementById("ledger"),f=document.getElementById("lgfab");if(L&&f)f.classList.toggle("on",L.scrollTop>320)}
 function closeLedger(){var L=document.getElementById("ledger");if(L){L.hidden=true;document.body.style.overflow="";document.body.classList.remove("lgopen");}if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t);else setHash("");var b=document.getElementById("ledgerBtn");if(b)b.focus();}
 document.getElementById("ledgerBtn").onclick=function(){openLedger()};document.getElementById("connBtn").onclick=function(){openConnections()};
-/* quiz: ten questions built fresh each round from the site's own data (the claims ledger, the timeline, and the map),
-   so it grows as entries are added; every answer links back to its entry */
+/* quiz: ten questions built each round from the ledger, timeline and map; every answer links to its entry */
 var QZ=null;
 function qzShuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function qzFirst(t){t=String(t||"").replace(/\s+/g," ").trim();var m=t.match(/^.*?[.!?](?=\s+[A-Z"]|$)/);return m?m[0]:t}
@@ -6839,8 +6714,7 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
   var W=document.getElementById("welcome"),last=null;
   function shut(then){try{sessionStorage.setItem("watcher-welcomed","1")}catch(e){}
     if(RM){W.hidden=true;W.classList.remove("solid");if(then)then();return;}
-    /* the chosen view or page opens first, underneath the welcome screen, and the welcome fades once it is in place, so
-       the map that loads behind the welcome never shows in between */
+    /* the chosen view opens under the welcome screen, which fades once it's in place */
     var fade=function(){W.classList.add("out");setTimeout(function(){W.hidden=true;W.classList.remove("out");W.classList.remove("solid");},220)};
     if(then){then();setTimeout(fade,280);}else fade();
     if(last&&!then)try{last.focus()}catch(e){}}
@@ -6849,15 +6723,13 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
     if(L)document.getElementById("wcont").onclick=function(){shut(function(){routeTo(parseHash(L.h))})};
     q.textContent=state.quiz.played?" Your best so far: "+state.quiz.best+" / 10.":"";}
   wfresh();
-  /* the welcome screen keeps the site's normal colours whatever view is behind it: the map view switches the page to a
-     darker, warmer palette, which the welcome screen would otherwise pick up as the map loads behind it on arrival */
+  /* pin the normal palette on the welcome screen: the map view's darker palette on body would otherwise apply to it */
   function pinColours(){var rs=getComputedStyle(document.documentElement);["--amber","--amber-bg","--bg","--card","--civ","--co","--focus","--grid","--hair","--ink","--ink2","--land","--line","--mil","--panel","--sec","--sec-bg","--vpbg"].forEach(function(v){var x=rs.getPropertyValue(v);if(x)W.style.setProperty(v,x.trim())})}
   function show(){wfresh();pinColours();last=document.activeElement;W.hidden=false;W.classList.remove("out");W.scrollTop=0;springIn(W,".went button,.wled,.wh,.wfeat li");var b=W.querySelector(".went button");if(b)b.focus();}
   W.querySelectorAll("[data-door]").forEach(function(b){b.onclick=function(){var m=b.dataset.door;shut(function(){switchTo(m)})}});
   W.querySelectorAll("[data-feat]").forEach(function(b){b.onclick=function(){var f=feat[+b.dataset.feat];shut(function(){
     goTo(f[0],f[1]);if(f[1]==="aaro"&&!showLin)document.getElementById("lin").click();})}});
-  /* on arrival the map loads behind the welcome screen, so closing it without picking a view reveals the map; reopened from the logo later,
-     it closes back to whatever was on screen */
+  /* on arrival the map loads behind the welcome screen; closing it reveals the map. Reopened from the logo, it closes back to the current view */
   var boot=false;function dismiss(){boot=false;shut()}
   document.getElementById("wx").onclick=dismiss;
   document.getElementById("wled").onclick=function(){shut(function(){openLedger()})};document.getElementById("wabout").onclick=function(){shut(openAbout)};document.getElementById("wquiz").onclick=function(){shut(function(){openQuiz()})};document.getElementById("wmine").onclick=function(){shut(openMine)};document.getElementById("wconn").onclick=function(){shut(function(){openConnections()})};
@@ -6870,19 +6742,16 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
   var seen=null;try{seen=sessionStorage.getItem("watcher-welcomed")||sessionStorage.getItem("uap-mode")}catch(e){}
   if(!seen&&!routeOK(parseHash(location.hash))){boot=true;W.classList.add("solid");show();switchTo("map");}})();
 if(location.hash&&!routeTo(parseHash(location.hash)))setHash("");
-/* the home page always opens at the top: the browser doesn't put back an old scroll position, including when you return
-   with Back (where the page can come back from the browser's cache) */
+/* always open at the top, including back/forward cache restores */
 try{history.scrollRestoration="manual"}catch(e){}
 function toTop(){window.scrollTo(0,0);var w=document.getElementById("welcome");if(w)w.scrollTop=0;}
 toTop();window.addEventListener("pageshow",toTop);
-/* iPhone Safari can put back an old scroll position after the page has loaded, even with scrollRestoration set to
-   manual, so the jump to the top is repeated once loading settles, unless the reader has already started scrolling */
+/* iOS Safari can restore scroll after load despite scrollRestoration=manual: repeat the reset once loading settles unless the reader has scrolled */
 (function(){var touched=false,mark=function(){touched=true};["touchstart","wheel","keydown","mousedown"].forEach(function(t){window.addEventListener(t,mark,{passive:true,capture:true})});
   var again=function(){if(!touched)toTop()};window.addEventListener("load",function(){again();setTimeout(again,120);setTimeout(again,500)});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(again);})();
 window.addEventListener("resize",function(){gSize();if(mode==="map")apply();else if(!panel.classList.contains("open"))fit();});
-/* the viewport can change size without the window resizing (on phones the header is taller in Map view), so the globe
-   canvas is re-measured whenever it does, or it would be stretched into an oval */
+/* the viewport can resize without a window resize (taller header in Map view on phones), so re-measure the globe canvas */
 if(window.ResizeObserver)new ResizeObserver(function(){if(!gc)return;var r=vpR();
   if(Math.round(r.width*gDpr)!==gc.width||Math.round(r.height*gDpr)!==gc.height){gSize();if(mode==="map")apply();}}).observe(vp);
 })();
