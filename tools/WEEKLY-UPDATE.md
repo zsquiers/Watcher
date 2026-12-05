@@ -20,7 +20,8 @@ this check only ever opens a pull request, and never merges or deploys.
    - refresh time-stamped phrasing such as "as of November 2026" to the current month where the status is unchanged
      and you have confirmed it is unchanged;
    - never change a claim's status (`st`) yourself: describe the development in the PR and let the owner decide.
-4. Run `node tools/check.mjs` and `node tools/build-pages.mjs`; both must pass. Fix anything they report.
+4. Run `node tools/check.mjs` and `node tools/build-pages.mjs`; both must pass. Fix anything they report. Then run
+   `node tools/connections-layout.mjs` to refresh the precomputed Connections layout.
 5. Update `tools/WATCHLIST.md`: set "Last full check" to today, move resolved stories to "Resolved", and add any new
    developing story that clearly belongs on the site.
 6. If anything changed on the site, open a pull request to `main` titled `Weekly update: <date>` listing each change
