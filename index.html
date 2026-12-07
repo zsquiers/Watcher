@@ -531,6 +531,9 @@ body.lgopen #panel{position:fixed;z-index:45}
 .cgopen{font-weight:600;border-color:var(--amber);background:var(--amber-bg);min-height:34px;padding:4px 14px;border-radius:18px}
 .cgn{margin:12px 0 2px;color:var(--ink2);font-size:13px}
 .cgtools{display:grid;gap:6px;margin:12px 0 2px}
+.cgacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cgfl{min-height:34px;padding:4px 14px;border-radius:18px;font-weight:500}
+@media (max-width:360px){.cgfa{display:none}}
 .cghood{justify-self:start}.cghood button{min-height:30px;padding:3px 10px;font-size:13px}
 .cgpl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:4px}
 .cgpath{position:relative}
@@ -6514,13 +6517,14 @@ function cgSelect(n,center){var moved=n!==CGSEL;CGSEL=n;var card=document.getEle
   var groups={};n.nb.forEach(function(m){(groups[m.type]=groups[m.type]||[]).push(m)});
   card.innerHTML='<div class="cgch"><span class="cgdot" style="background:var('+CGT[n.type][1]+')"></span><span class="eb">'+CGONE[n.type]+'</span><button class="sq" id="cgcx" aria-label="Close details">&times;</button></div>'+
     '<h3>'+esc(n.t)+'</h3>'+(n.s?'<p class="cgs">'+esc(n.s)+'</p>':'')+
-    '<button class="cgopen" id="cgopen">Open entry →</button>'+
+    '<div class="cgacts"><button class="cgopen" id="cgopen">Open entry →</button><button class="cgfl" id="cgfl" title="Frame this entry and what it links to">Fit linked</button></div>'+
     '<div class="cgtools"><div class="seg cghood" role="group" aria-label="Show">'+[["0","Everything"],["1","1 step"],["2","2 steps"]].map(function(o){return '<button data-hood="'+o[0]+'" aria-pressed="'+(String(CGHOOD)===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>'+
     '<label class="cgpl" for="cgpq">How is it connected to…</label><div class="cgpath"><input id="cgpq" type="search" placeholder="Another person, place, program…" autocomplete="off" spellcheck="false"><div id="cgpr" role="listbox" hidden></div></div><div id="cgpo"></div></div>'+
     '<p class="cgn">Linked to '+n.nb.length+(n.nb.length===1?' entry':' entries')+'</p>'+
     Object.keys(CGT).filter(function(t){return groups[t]}).map(function(t){return '<h4>'+CGT[t][0]+'</h4><ul>'+groups[t].sort(function(a,b){return b.deg-a.deg}).map(function(m){return '<li><button data-cg="'+m.id+'"><span class="cgdot" style="background:var('+CGT[m.type][1]+')"></span>'+esc(m.t)+'</button></li>'}).join("")+'</ul>'}).join("");
   card.hidden=false;card.scrollTop=0;
   document.getElementById("cgcx").onclick=function(){cgSelect(null)};
+  document.getElementById("cgfl").onclick=function(){if(CGPATH)cgFitTo(CGPATH);else if(CGHOOD)cgFitTo(cgVis());else cgFocus(n);};
   card.querySelectorAll("[data-hood]").forEach(function(b){b.onclick=function(){CGHOOD=+b.dataset.hood;cgSetPath(null);document.getElementById("cgpo").innerHTML="";cgHoodSet();
     card.querySelectorAll("[data-hood]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});if(CGHOOD)cgFitTo(cgVis());else cgFocus(n);}});
   var pq=document.getElementById("cgpq"),pr=document.getElementById("cgpr"),po=document.getElementById("cgpo");
@@ -6547,7 +6551,7 @@ function openConnections(focus){var O=document.getElementById("conn");
   if(!O){document.body.insertAdjacentHTML("beforeend",'<div id="conn" role="dialog" aria-modal="true" aria-labelledby="cgt" hidden>'+
       '<div class="cgbar"><div class="cgtl"><p class="eb">Connections</p><h2 id="cgt">How it all links together</h2></div>'+
       '<div class="cgsearch"><input id="cgq" type="search" placeholder="Find a person, place, program…" aria-label="Find an entry in the connections map" autocomplete="off" spellcheck="false"><div id="cgqr" role="listbox" hidden></div></div>'+
-      '<button id="cgfit">Fit</button><button class="sq" id="cgmax" aria-pressed="false" aria-label="Maximize the connections view" title="Maximize"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="mx-in" d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="mx-out" d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="sq" id="cgtheme"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="ti-sun"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path class="ti-moon" d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="currentColor"/></svg></button><button class="sq" id="cgx" aria-label="Close connections">&times;</button></div>'+
+      '<button id="cgfit" title="Fit the whole web on screen">Fit<span class="cgfa"> all</span></button><button class="sq" id="cgmax" aria-pressed="false" aria-label="Maximize the connections view" title="Maximize"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="mx-in" d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="mx-out" d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="sq" id="cgtheme"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="ti-sun"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path class="ti-moon" d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="currentColor"/></svg></button><button class="sq" id="cgx" aria-label="Close connections">&times;</button></div>'+
       '<div class="cgf" id="cgf" role="group" aria-label="Show or hide kinds of entry"></div>'+
       '<div class="cgwrap"><canvas id="cgc" role="img" aria-label="Network of Watcher entries; each dot is an entry and each line a link between two entries. Use the search box to find one."></canvas>'+
       '<div id="cgtip" hidden></div><aside id="cgcard" hidden></aside>'+
