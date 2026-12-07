@@ -520,6 +520,7 @@ body.lgopen #panel{position:fixed;z-index:45}
 .cgf button{display:inline-flex;align-items:center;gap:6px;font-size:13px;min-height:30px;padding:3px 10px;border-radius:20px}
 .cgf button[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
 .cgf .n{color:var(--ink2);font-size:12px}
+.cgf .cgall{font-weight:600;background:transparent;border-style:dashed}
 .cgdot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 .cgwrap{position:relative;flex:1;min-height:0;border-top:1px solid var(--hair);background:var(--vpbg)}
 #cgc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
@@ -6545,8 +6546,10 @@ function cgSelect(n,center){var moved=n!==CGSEL;CGSEL=n;var card=document.getEle
   card.querySelectorAll("[data-cg]").forEach(function(b){b.onclick=function(){var m=CG.byId[b.dataset.cg];if(m){if(CGOFF[m.type]){CGOFF[m.type]=false;cgChips();}cgSelect(m,true);}}});
   setHash("#/connections/"+n.id,n.t+" · Connections");if(CGHOOD&&moved)cgFitTo(cgVis());else if(moved||center)cgFocus(n);else cgDraw();}
 function cgChips(){var box=document.getElementById("cgf"),cnt={};CG.nodes.forEach(function(n){cnt[n.type]=(cnt[n.type]||0)+1});
-  box.innerHTML=Object.keys(CGT).map(function(t){return '<button data-t="'+t+'" aria-pressed="'+!CGOFF[t]+'"><span class="cgdot" style="background:var('+CGT[t][1]+')"></span>'+CGT[t][0]+' <span class="n">'+(cnt[t]||0)+'</span></button>'}).join("");
-  box.querySelectorAll("button").forEach(function(b){b.onclick=function(){var t=b.dataset.t;CGOFF[t]=!CGOFF[t];if(CGSEL&&CGOFF[CGSEL.type])cgSelect(null);cgChips();cgDraw();}});}
+  var allOn=Object.keys(CGT).every(function(t){return !CGOFF[t]});
+  box.innerHTML='<button class="cgall" data-all="1">'+(allOn?"Hide all":"Show all")+'</button>'+Object.keys(CGT).map(function(t){return '<button data-t="'+t+'" aria-pressed="'+!CGOFF[t]+'"><span class="cgdot" style="background:var('+CGT[t][1]+')"></span>'+CGT[t][0]+' <span class="n">'+(cnt[t]||0)+'</span></button>'}).join("");
+  box.querySelectorAll("button").forEach(function(b){b.onclick=function(){var t=b.dataset.t;if(b.dataset.all)Object.keys(CGT).forEach(function(k){CGOFF[k]=allOn});else CGOFF[t]=!CGOFF[t];
+    if(CGSEL&&CGOFF[CGSEL.type])cgSelect(null);cgChips();cgDraw();}});}
 function cgVV(){var O=document.getElementById("conn"),v=window.visualViewport;if(!O||!v)return;if(O.hidden||v.height>=window.innerHeight-1){O.style.top=O.style.height=O.style.bottom="";return;}O.style.top=v.offsetTop+"px";O.style.height=v.height+"px";O.style.bottom="auto";}
 if(window.visualViewport){visualViewport.addEventListener("resize",cgVV);visualViewport.addEventListener("scroll",cgVV);}
 function openConnections(focus){var O=document.getElementById("conn");
