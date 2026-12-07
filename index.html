@@ -5441,9 +5441,11 @@ function blink(fn){var R=document.documentElement;if(RM){fn();return;}
   setTimeout(function(){var f=blinkNext;blinkNext=null;f();
     requestAnimationFrame(function(){R.classList.remove("vfade");setTimeout(function(){blinking=false;if(blinkNext){var n=blinkNext;blinkNext=null;blink(n);}},160);});},100);}
 /* clicking Org chart while on it returns to the home view */
-/* the first time a visit opens the Org chart: U.S. offices, active only, centered on AARO with its panel open */
+/* the first time a visit opens the Org chart: on wide screens every U.S. box (all types shown), fitted; on phones U.S.
+   active offices centered on AARO with its panel open */
 var ORGFIRST=false;
-function switchTo(m){if(m==="tree"&&!ORGFIRST&&mode!=="tree"){ORGFIRST=true;if(CSEL!=="gov")setCountry("gov");goTo("tree","aaro");return;}
+function switchTo(m){if(m==="tree"&&!ORGFIRST&&mode!=="tree"){ORGFIRST=true;if(CSEL!=="gov")setCountry("gov");
+    if(window.innerWidth>640){Object.keys(ORGF).forEach(function(k){ORGF[k]=true});orgFilter();blink(function(){setMode("tree");fit();});}else goTo("tree","aaro");return;}
   if(m==="map"&&!mapWait(function(){switchTo(m)}))return;if(m===mode){if(m==="tree")homeTree();return;}blink(function(){setMode(m);if(m==="map")globeIn();if(m==="tree")homeTree();})}
 /* entering the map: fly in from deep space to where you left off, once per visit */
 var GLOBEIN=false;function globeIn(){if(RM||BODY!=="earth"||GLOBEIN)return;GLOBEIN=true;var D=1500,W8=120,ease=function(t){return 1-Math.pow(1-t,3)};
