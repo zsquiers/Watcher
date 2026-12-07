@@ -531,8 +531,6 @@ body.lgopen #panel{position:fixed;z-index:45}
 .cgopen{font-weight:600;border-color:var(--amber);background:var(--amber-bg);min-height:34px;padding:4px 14px;border-radius:18px}
 .cgn{margin:12px 0 2px;color:var(--ink2);font-size:13px}
 .cgtools{display:grid;gap:6px;margin:12px 0 2px}
-.cgacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.cgfl{min-height:34px;padding:4px 14px;border-radius:18px;font-weight:500}
 @media (max-width:360px){.cgfa{display:none}}
 .cghood{justify-self:start}.cghood button{min-height:30px;padding:3px 10px;font-size:13px}
 .cgpl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:4px}
@@ -6517,14 +6515,13 @@ function cgSelect(n,center){var moved=n!==CGSEL;CGSEL=n;var card=document.getEle
   var groups={};n.nb.forEach(function(m){(groups[m.type]=groups[m.type]||[]).push(m)});
   card.innerHTML='<div class="cgch"><span class="cgdot" style="background:var('+CGT[n.type][1]+')"></span><span class="eb">'+CGONE[n.type]+'</span><button class="sq" id="cgcx" aria-label="Close details">&times;</button></div>'+
     '<h3>'+esc(n.t)+'</h3>'+(n.s?'<p class="cgs">'+esc(n.s)+'</p>':'')+
-    '<div class="cgacts"><button class="cgopen" id="cgopen">Open entry →</button><button class="cgfl" id="cgfl" title="Frame this entry and what it links to">Fit linked</button></div>'+
+    '<button class="cgopen" id="cgopen">Open entry →</button>'+
     '<div class="cgtools"><div class="seg cghood" role="group" aria-label="Show">'+[["0","Everything"],["1","1 step"],["2","2 steps"]].map(function(o){return '<button data-hood="'+o[0]+'" aria-pressed="'+(String(CGHOOD)===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>'+
     '<label class="cgpl" for="cgpq">How is it connected to…</label><div class="cgpath"><input id="cgpq" type="search" placeholder="Another person, place, program…" autocomplete="off" spellcheck="false"><div id="cgpr" role="listbox" hidden></div></div><div id="cgpo"></div></div>'+
     '<p class="cgn">Linked to '+n.nb.length+(n.nb.length===1?' entry':' entries')+'</p>'+
     Object.keys(CGT).filter(function(t){return groups[t]}).map(function(t){return '<h4>'+CGT[t][0]+'</h4><ul>'+groups[t].sort(function(a,b){return b.deg-a.deg}).map(function(m){return '<li><button data-cg="'+m.id+'"><span class="cgdot" style="background:var('+CGT[m.type][1]+')"></span>'+esc(m.t)+'</button></li>'}).join("")+'</ul>'}).join("");
   card.hidden=false;card.scrollTop=0;
   document.getElementById("cgcx").onclick=function(){cgSelect(null)};
-  document.getElementById("cgfl").onclick=function(){if(CGPATH)cgFitTo(CGPATH);else if(CGHOOD)cgFitTo(cgVis());else cgFocus(n);};
   card.querySelectorAll("[data-hood]").forEach(function(b){b.onclick=function(){CGHOOD=+b.dataset.hood;cgSetPath(null);document.getElementById("cgpo").innerHTML="";cgHoodSet();
     card.querySelectorAll("[data-hood]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});if(CGHOOD)cgFitTo(cgVis());else cgFocus(n);}});
   var pq=document.getElementById("cgpq"),pr=document.getElementById("cgpr"),po=document.getElementById("cgpo");
