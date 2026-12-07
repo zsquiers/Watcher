@@ -3,7 +3,7 @@
 The weekly update check reads this file. Each row is an open story on the site, the entries it touches, and what
 would count as news. When an item resolves, update the entries, then move the row to "Resolved" with the date.
 
-Last full check: 2026-11-25
+Last full check: 2026-12-07
 
 ## Open
 
@@ -22,9 +22,9 @@ Last full check: 2026-11-25
 | Carl Grillmair homicide case | `pp-grillmair` | Trial, plea or verdict for the charged neighbor |
 | Missing-scientists review | `tl-missingsci`, `cl-missingscientists` | FBI "final report", House Oversight hearing or report, new names added by reputable outlets, any established link (the claim's status changes only with the owner's approval). Every person named on the lists should have an entry: add a `PEOPLE` entry and a row here for any new name |
 | PURSUE file releases | `tl-pursue`, `tl-pursue8`, org box `pursue` | A ninth or later release: date, size, notable items; add a milestone only for a release with notable new material |
-| UAP Disclosure Act | `tl-disclosureact` | Passage of any version in a new NDAA, Review Board created or staffed |
+| UAP Disclosure Act | `tl-disclosureact` | Whether Burlison's amendment (adopted by the House in July 2026) survives in the final FY2027 NDAA, expected around the Dec 11, 2026 funding deadline; Review Board created or staffed |
 | AARO leadership and reports | org box `aaro`, `pp-kosloski` | New director, new historical-record volume, annual report |
-| Director of National Intelligence | org box `odni`, `pp-gabbard` | Who now holds the post after Gabbard's June 2026 resignation, and any UAP statements |
+| Director of National Intelligence | org box `odni`, `pp-gabbard` | Any UAP statement by Jay Clayton (confirmed July 2026), or a change of director |
 | Congressional UAP hearings | `tl-hearing25` and other hearing milestones | A new public hearing: date, witnesses, key claims |
 | Jay Stratton's claims | `pp-stratton` | Any evidence released or official response to his memoir |
 | David Grusch's claims | `pp-grusch` | Inspector general findings, official responses, released evidence |
@@ -36,4 +36,4 @@ Last full check: 2026-11-25
 
 | Story | Resolved | How |
 |---|---|---|
-| (none yet) | | |
+| Who succeeded Tulsi Gabbard as DNI | 2026-12-07 | Senate confirmed Jay Clayton, 51 to 47, in July 2026 (after Bill Pulte served temporarily); added to `pp-gabbard` and the `odni` box |
