@@ -492,7 +492,7 @@ sup.cn a:hover,sup.cn a:focus-visible{background:var(--amber);color:#fff}
 #ledgerBtn,#connBtn{font-weight:500}
 #ledger{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:block}
 #ledger>*{zoom:var(--lz,1)}
-body.lgopen #panel{position:fixed;z-index:45}
+body.lgopen #panel,body.cgopen #panel{position:fixed;z-index:45}
 #ledger[hidden]{display:none}
 #conn{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #conn[hidden]{display:none}
@@ -4692,7 +4692,7 @@ function gFly(lat,lon,k1,sx,sy){cancelAnimationFrame(gAnim);var s={lon:gLon,lat:
   if(RM){set(1);return;}var t0=performance.now(),dur=far?1400:700;
   (function step(){var t=Math.min(1,(performance.now()-t0)/dur);set(t);if(t<1)gAnim=requestAnimationFrame(step);})();}
 /* the Moon: a WebGL globe from NASA's LRO color map; the trip starts from the Moon's real place and phase in the sky */
-var BODY="earth",FLYING=false,MOONHIDE=false,SKYMOON=null,MOONT=null,MGL=null,mc=null,fc=null,fx=null,SNAP=null,EARTHA=null,BODYRET=null,SKYB={lon:0,lat:0},MOONUP=false,SKYFIX=null,TRIP=false;
+var BODY="earth",FLYING=false,MOONHIDE=false,SKYMOON=null,MOONT=null,MGL=null,mc=null,fc=null,fx=null,SNAP=null,EARTHA=null,BODYRET=null,SKYB={lon:0,lat:0},MOONUP=false,SKYFIX=null,TRIP=false,TRIPM=null;
 var MARSLBL=[["Olympus Mons",-133.8,18.65,0],["Valles Marineris",-59.2,-13.9,0],["Hellas Planitia",70.5,-42.4,0],["Tharsis",-112,1.6,0],["Elysium Mons",146.9,25.0,0],
   ["Utopia Planitia",117.5,46.7,0],["Argyre Planitia",-43.4,-49.7,0],["Syrtis Major",69.5,8.4,0],["Acidalia Planitia",-22,46.7,0],["Arabia Terra",6,21,0],["Chryse Planitia",-40,28.4,0],
   ["Isidis Planitia",87.8,13.9,0],["Cydonia",-9.5,40.7,1],["Gale crater",137.8,-5.4,1],["Jezero crater",77.5,18.4,1]];
@@ -4791,18 +4791,6 @@ function bodyDraw(){var c=gx;c.setTransform(gDpr,0,0,gDpr,0,0);var s=moonSky();c
 /* the Moon's spot in the sky drawn behind Earth, for a view centered at lon,lat (the same projection drawSky uses) */
 function skyPt(lon,lat,ra,dec){var a0=(lon+gmst()+180)*DEG,d0=-lat*DEG,sd0=Math.sin(d0),cd0=Math.cos(d0),sc=Math.max(gW,gH)/2/0.83,p1=Math.sin(dec*DEG),p2=Math.cos(dec*DEG),
   da=ra*DEG-a0,cda=Math.cos(da),cosc=sd0*p1+cd0*p2*cda,kk=2/(1+Math.max(cosc,-0.85));return [gW/2-sc*kk*p2*Math.sin(da),gH/2-sc*kk*(cd0*p1-sd0*p2*cda),cosc]}
-/* the Moon's sky position and lit-side direction for a view at lon,lat (same math as drawSky, without drawing) */
-function skyMoonAt(lon,lat){var now=Date.now(),mp=tgtPos(now),sp=sunPos(now),m=skyPt(lon,lat,mp.ra,mp.dec);
-  function v(ra,dec){var r=ra*DEG,d=dec*DEG;return [Math.cos(d)*Math.cos(r),Math.cos(d)*Math.sin(r),Math.sin(d)]}
-  var a=v(mp.ra,mp.dec),b=v(sp.ra,sp.dec),q=[a[0]+(b[0]-a[0])*0.02,a[1]+(b[1]-a[1])*0.02,a[2]+(b[2]-a[2])*0.02],n=Math.hypot(q[0],q[1],q[2]),
-    Q=skyPt(lon,lat,Math.atan2(q[1],q[0])/DEG,Math.asin(q[2]/n)/DEG);return {x:m[0],y:m[1],ang:Math.atan2(Q[1]-m[1],Q[0]-m[0])}}
-/* turn Earth so the Moon shows beside it at screen point T */
-function moonView(T){var mp=tgtPos(Date.now()),lon=gWrap(mp.ra-gmst()-180),lat=Math.max(-80,Math.min(80,-mp.dec));
-  for(var i=0;i<16;i++){var f=skyPt(lon,lat,mp.ra,mp.dec),e=[f[0]-T[0],f[1]-T[1]];if(Math.hypot(e[0],e[1])<0.5)break;
-    var h=0.3,a=skyPt(lon+h,lat,mp.ra,mp.dec),b=skyPt(lon,lat+h,mp.ra,mp.dec),j00=(a[0]-f[0])/h,j01=(b[0]-f[0])/h,j10=(a[1]-f[1])/h,j11=(b[1]-f[1])/h,det=j00*j11-j01*j10;
-    if(Math.abs(det)<1e-9)break;var dl=(j11*e[0]-j01*e[1])/det,dp=(-j10*e[0]+j00*e[1])/det,m=Math.max(Math.abs(dl),Math.abs(dp));if(m>15){dl*=15/m;dp*=15/m;}
-    lon=gWrap(lon-dl);lat=Math.max(-80,Math.min(80,lat-dp));}
-  return {lon:lon,lat:lat}}
 function freeBox(){var p=fitPad();return {x0:p.left,x1:gW-p.right,y0:p.top,y1:gH-p.bottom}}
 function bodyUI(){var on=BODY!=="earth",b=document.getElementById("goMoon"),mars=BODY==="mars";document.body.classList.toggle("offworld",on);document.body.classList.toggle("onmars",mars);
   if(b){b.textContent=on?"Back to Earth":"Moon";b.title=on?"Fly back to Earth":"Fly to the Moon";}
@@ -4822,7 +4810,7 @@ function flyFrame(t,F){var u=t*t*(3-2*t),c=gx,M=F.M;MOONHIDE=true;
   c.setTransform(gDpr,0,0,gDpr,0,0);drawSky(c,F.sk.lon,F.sk.lat);
   c.setTransform(1,0,0,1,0,0);
   var r0=F.r0||11,r=r0*Math.pow(F.R1/r0,Math.pow(t,F.r0?2.2:1.7)),cx=M[0]+(F.C[0]-M[0])*u,cy=M[1]+(F.C[1]-M[1])*u;
-  k=r/(Math.min(gW,gH)*0.42);gox=cx-gW/2;goy=cy-gH/2;gLon=0;gLat=0;moonDraw(F.th*(1-u),0);
+  k=r/(Math.min(gW,gH)*0.42);gox=cx-gW/2;goy=cy-gH/2;gLon=0;gLat=0;moonDraw(0,0);
   var x=fx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,fc.width,fc.height);
   /* Mars starts as it looks in the sky, a reddish point of light, and the point fades as its disc grows */
   if(F.r0&&r<6){var pa=Math.min(1,(6-r)/4),px=cx*gDpr,py=cy*gDpr,g=x.createRadialGradient(px,py,0,px,py,7*gDpr);g.addColorStop(0,"rgba(255,214,170,"+pa+")");g.addColorStop(0.25,"rgba(255,150,90,"+(pa*0.55)+")");g.addColorStop(1,"rgba(255,120,60,0)");
@@ -4843,14 +4831,14 @@ function toMoon(then,b){b=b||"moon";TGT=b;FLYING=true;cancelAnimationFrame(gAnim
     else ret={sat:false,lon:gLon,lat:gLat,k:k,ox:gox,oy:goy};BODYRET=ret;SKYFIX={lon:gWrap(ret.lon),lat:ret.lat};
     var curK=wasSat?kFromScale(satScale()):k,kA=Math.min(curK,0.62),R=Math.min(gW,gH)*0.42*kA,B=freeBox(),T;
     if(gW>gH*1.05){var lg=(gW/2-R)-B.x0,rg=B.x1-(gW/2+R);T=[lg>=rg?(B.x0+gW/2-R)/2:(gW/2+R+B.x1)/2,gH*0.4];}else T=[(B.x0+B.x1)/2,(B.y0+gH/2-R)/2];
-    var v=moonView(T);EARTHA={lon:v.lon,lat:v.lat,k:kA};btn.textContent="Flying…";document.body.classList.add("travel");
+    /* Earth only zooms out, without turning; the Moon or Mars starts beside it at T */
+    var v={lon:ret.lon,lat:ret.lat};TRIPM=T;MOONHIDE=true;EARTHA={lon:v.lon,lat:v.lat,k:kA};btn.textContent="Flying…";document.body.classList.add("travel");
     var phaseA=wasSat?new Promise(function(res){satMap.once("moveend",res);satMap.easeTo({center:[v.lon,v.lat],zoom:kToZ(kA),pitch:0,bearing:0,padding:{top:0,bottom:0,left:0,right:0},duration:RM?0:1300})})
       :new Promise(function(res){gFly(v.lat,v.lon,kA,gW/2,gH/2);var n=0;(function w(){if(RM||Math.abs(k-kA)<1e-4||n++>80)res();else setTimeout(w,100);})();});
     Promise.all([phaseA,tex]).then(function(){return earthSnap()}).then(function(snap){
       if(wasSat){var c=satMap.getCenter();gLon=gWrap(c.lng);gLat=gClampLat(c.lat);k=kFromScale(satScale());gox=0;goy=0;SAT=false;document.body.classList.remove("sat","street");}
       gSetProj();EARTHA={lon:gLon,lat:gLat,k:k,ox:gox,oy:goy};SNAP=snap;SKYB={lon:SKYFIX.lon,lat:SKYFIX.lat};
-      var sm=skyMoonAt(gLon,gLat),L=bodySunL(),
-        F={M:[sm.x,sm.y],E:[gcx,gcy],snap:snap,ea:{lon:EARTHA.lon,lat:EARTHA.lat},sk:SKYB,th:b==="mars"?0:sm.ang-(L[1]>=0?0:Math.PI)};
+      var F={M:T,E:[gcx,gcy],snap:snap,sk:SKYB};
       var B2=freeBox();F.C=[(B2.x0+B2.x1)/2,(B2.y0+B2.y1)/2];F.R1=Math.min(gW,gH)*0.42;F.ER=gR;if(b==="mars")F.r0=0.9;TRIP=true;
       document.body.classList.add("travel");bodySize();
       return tween(b==="mars"?3400:2600,function(t){flyFrame(t,F)});}).then(function(){
@@ -4863,8 +4851,8 @@ function toEarth(then){FLYING=true;var btn=document.getElementById("goMoon");btn
   var B=freeBox(),C=[(B.x0+B.x1)/2,(B.y0+B.y1)/2];gFly(0,0,1,C[0],C[1]);
   wait(RM?0:800).then(function(){cancelAnimationFrame(gAnim);
     var ea=EARTHA||{lon:gLon,lat:gLat,k:0.62,ox:0,oy:0},sk=Math.min(gW,gH)*0.42;
-    var sm=skyMoonAt(ea.lon,ea.lat),L=bodySunL(),Eo=[gW/2+(ea.ox||0),gH/2+(ea.oy||0)],mz=TGT==="mars";
-    var F={r0:mz?0.9:0,M:[sm.x,sm.y],E:Eo,snap:SNAP,ea:ea,sk:SKYB,th:mz?0:sm.ang-(L[1]>=0?0:Math.PI),C:C,R1:sk*k,ER:sk*(ea.k||0.62)};
+    var Eo=[gW/2+(ea.ox||0),gH/2+(ea.oy||0)],mz=TGT==="mars";
+    var F={r0:mz?0.9:0,M:TRIPM||[gW*0.2,gH*0.3],E:Eo,snap:SNAP,sk:SKYB,C:C,R1:sk*k,ER:sk*(ea.k||0.62)};
     renderMap();document.body.classList.add("travel");TRIP=true;
     return tween(2200,function(t){flyFrame(1-t,F)});}).then(function(){TRIP=false;
     var ea=EARTHA||{lon:gLon,lat:gLat,k:0.62,ox:0,oy:0},ret=BODYRET||{sat:false,lon:ea.lon,lat:ea.lat,k:1,ox:0,oy:0};
@@ -5556,7 +5544,9 @@ var GCQ=[],GCLAST="";function gcCount(p,t){GCQ.push([p,t||p]);gcFlush()}
 function gcFlush(){var g=window.goatcounter;if(!g||!g.count)return;var q=GCQ;GCQ=[];q.forEach(function(a){try{g.count({path:a[0],title:a[1]})}catch(e){}})}
 window.gcFlush=gcFlush;
 function setHash(h,t){if(h&&h!==GCLAST){GCLAST=h;gcCount("/"+h,t)}if(!h)GCLAST="";if(h&&t&&LASTRX.test(h)&&!(state.last&&state.last.h===h)){state.last={h:h,t:t,at:Date.now()};keep();}try{var u=h||location.pathname+location.search;if((location.hash||"")!==(h||""))history.replaceState(null,"",u)}catch(e){}document.title=t?t+" \u00b7 UAP Watcher":DOCT;}
-function entryHash(v){return v.k==="person"?"#/person/"+v.id:"#/"+(HVIEW[v.m]||"org")+"/"+v.id}
+/* an entry's address names a view that holds it, so a shared link opens in the right place */
+function entryHash(v){if(v.k==="person")return "#/person/"+v.id;var m=v.m,id=v.id,has={tree:isTree,map:isPin,timeline:function(x){return !!TLById[x]}};
+  if(!has[m]||!has[m](id))m=TLById[id]?"timeline":isPin(id)?"map":"tree";return "#/"+HVIEW[m]+"/"+id}
 function parseHash(h){var m=/^#\/(person|org|map|timeline|claim|claims|about|connections|mine)(?:\/([A-Za-z0-9_-]+))?$/.exec(h||"");return m?{v:m[1],id:m[2]||""}:null}
 function routeOK(r){return !!r&&(r.v==="person"?!!PBy[r.id]:r.v==="claims"||r.v==="about"||r.v==="connections"||r.v==="mine"?true:r.v==="claim"?CLAIMS.some(function(c){return c.id===r.id}):!!r.id&&!!(TLById[r.id]||findItem(r.id)))}
 function routeTo(r){if(!routeOK(r))return false;
@@ -5622,10 +5612,10 @@ function open(id,editName){
   var TP=TPmap(),PT={};for(var q in TP)if(!PT[TP[q]])PT[TP[q]]=q;
   var treeId=isTree(cid)?cid:(PT[cid]&&!tl?PT[cid]:(rel&&rel.tid)||PT[cid]||null),pinId=isPin(cid)?cid:(TP[cid]&&!tl?TP[cid]:(rel&&!(rel.own&&!tl)&&rel.pid)||TP[cid]||null),tlId=rel?rel.id:null;
   selId=mode==="tree"?treeId:mode==="map"?pinId:tlId;render();
-  var links='';
-  if(treeId&&mode!=="tree")links+='<button data-go="tree" data-id="'+treeId+'">Show in org chart</button>';
-  if(pinId&&mode!=="map")links+='<button data-go="map" data-id="'+pinId+'">Show on map</button>';
-  if(tlId&&mode!=="timeline")links+='<button data-go="timeline" data-id="'+tlId+'">Show on timeline</button>';
+  var links='',ovl=document.body.classList.contains("cgopen")||document.body.classList.contains("lgopen");
+  if(treeId&&(mode!=="tree"||ovl))links+='<button data-go="tree" data-id="'+treeId+'">Show in org chart</button>';
+  if(pinId&&(mode!=="map"||ovl))links+='<button data-go="map" data-id="'+pinId+'">Show on map</button>';
+  if(tlId&&(mode!=="timeline"||ovl))links+='<button data-go="timeline" data-id="'+tlId+'">Show on timeline</button>';
   (n.au||[]).forEach(function(a){if(PBy[a])links+='<button data-person="'+a+'">About '+esc(PBy[a].t)+'</button>'});
   var rel=(n.rel||[]).filter(function(l){return l[0]==="timeline"?TLById[l[1]]:findItem(l[1])}).map(function(l){
     return '<button class="conn" data-go="'+l[0]+'" data-id="'+l[1]+'"><span class="cv">'+VNAME[l[0]]+'</span><span class="ct">'+esc(lTitle(l))+'</span><span class="cw">'+esc(l[2])+'</span></button>'}).join("");
@@ -5651,7 +5641,7 @@ function open(id,editName){
   (n.custom?'<div class="row" style="margin-top:18px"><button class="danger" id="cd">'+(n.custom==="pin"?"Remove this pin":"Remove this box")+'</button></div>':'')+'</div>';
   linkNames(panel.querySelector(".facts"),[cid,tl&&tl.id]);
   panel.classList.add("open");panel.scrollTop=0;var pbx=panel.querySelector(".pb");if(pbx)pbx.scrollTop=0;histWire(hsc);pMinWire();wireCites();wireClaimLinks(panel);pMin(false);
-  panel.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(e){e.preventDefault();if(b.closest(".golinks"))closeLedger();goTo(b.dataset.go,b.dataset.id)}});
+  panel.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(e){e.preventDefault();if(b.closest(".golinks")){closeLedger();closeConnections(true);}goTo(b.dataset.go,b.dataset.id)}});
   panel.querySelectorAll("[data-person]").forEach(function(b){b.onclick=function(e){e.preventDefault();openPerson(b.dataset.person)}});
   document.getElementById("pc").onclick=function(){closePanel()};
   document.getElementById("ns").onclick=function(){var v=document.getElementById("nt").value.trim();if(v)state.notes[id]=v;else delete state.notes[id];save("Notes saved");render();};
@@ -5673,7 +5663,7 @@ function open(id,editName){
   if(selId)focusItem(selId);
 }
 /* closing the panel on the drawn globe glides it back from beside the panel to the middle of the screen */
-function closePanel(silent){panel.classList.remove("min");document.body.classList.remove("pcollapsed");if(!silent){phist=[];pcur=null;pback=null;if(document.body.classList.contains("lgopen"))setHash("#/claims","Claims ledger");else setHash("");if(mode==="map"&&!SAT&&gW&&(gox||goy))gFly(gLat,gLon,k,gW/2,gH/2);}panel.classList.remove("open");document.body.classList.remove("dossier");selId=null;if(!silent)render();}
+function closePanel(silent){panel.classList.remove("min");document.body.classList.remove("pcollapsed");if(!silent){phist=[];pcur=null;pback=null;if(document.body.classList.contains("lgopen"))setHash("#/claims","Claims ledger");else if(document.body.classList.contains("cgopen"))setHash(CGSEL?"#/connections/"+CGSEL.id:"#/connections",CGSEL?CGSEL.t+" · Connections":"Connections");else setHash("");if(mode==="map"&&!SAT&&gW&&(gox||goy))gFly(gLat,gLon,k,gW/2,gH/2);}panel.classList.remove("open");document.body.classList.remove("dossier");selId=null;if(!silent)render();}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(placing){document.getElementById("addpin").click();}else if(panel.classList.contains("open"))closePanel();}});
 
 var PEOPLE=[
@@ -6192,7 +6182,7 @@ function openPerson(id){var p=PBy[id];if(!p)return;var hsc=histNote({k:"person",
   '<div class="row"><button class="primary" id="ns">Save notes</button><span class="status" id="sm" aria-live="polite"></span></div>'+reportLine(p.t)+'</div>';
   linkNames(panel.querySelector(".facts"),[id]);
   panel.classList.add("open");var pbx=panel.querySelector(".pb");if(pbx)pbx.scrollTop=0;histWire(hsc);pMinWire();wireCites();wireClaimLinks(panel);pMin(false);
-  panel.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(e){e.preventDefault();if(b.closest(".golinks"))closeLedger();goTo(b.dataset.go,b.dataset.id)}});
+  panel.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(e){e.preventDefault();if(b.closest(".golinks")){closeLedger();closeConnections(true);}goTo(b.dataset.go,b.dataset.id)}});
   panel.querySelectorAll("[data-person]").forEach(function(b){b.onclick=function(e){e.preventDefault();openPerson(b.dataset.person)}});
   document.getElementById("pc").onclick=function(){closePanel()};
   document.getElementById("ns").onclick=function(){var v=document.getElementById("nt").value.trim();if(v)state.notes[id]=v;else delete state.notes[id];save("Notes saved");};}
@@ -6514,7 +6504,6 @@ function cgFocus(n){var c=document.getElementById("cgc"),card=document.getElemen
 function cgCenter(n,zoom){var c=document.getElementById("cgc");if(!c)return;var k=Math.max(CGV.k,zoom||1.4),w=c.clientWidth,h=c.clientHeight,card=document.getElementById("cgcard");
   var cx=w/2-(card&&!card.hidden&&w>760?150:0),cy=h/2;if(card&&!card.hidden&&w<=760){var ct=card.getBoundingClientRect().top-c.getBoundingClientRect().top;if(ct>40)cy=Math.min(h/2,ct/2);}var from={k:CGV.k,x:CGV.x,y:CGV.y},to={k:k,x:cx-n.x*k,y:cy-n.y*k};CGV.set=true;
   if(RM){CGV={k:to.k,x:to.x,y:to.y,set:true};cgDraw();return;}tween(500,function(t){var e=t*t*(3-2*t);CGV={k:from.k+(to.k-from.k)*e,x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,set:true};cgDraw();});}
-var CGGO={person:function(id){openPerson(id)},org:function(id){goTo("tree",id)},place:function(id){goTo("map",id)},event:function(id){goTo("timeline",id)},book:function(id){goTo("timeline",id)},film:function(id){goTo("timeline",id)},claim:function(id){openLedger(id)}};
 function cgSelect(n,center){var moved=n!==CGSEL;CGSEL=n;var card=document.getElementById("cgcard");if(moved)cgSetPath(null);
   if(!n){CGHOOD=0;CGHSET=null;cgSetPath(null);card.hidden=true;setHash("#/connections","Connections");cgDraw();return;}
   cgHoodSet();
@@ -6542,7 +6531,7 @@ function cgSelect(n,center){var moved=n!==CGSEL;CGSEL=n;var card=document.getEle
     pr.innerHTML=hits.length?hits.map(function(m){return '<button data-to="'+m.id+'"><span class="cgdot" style="background:var('+CGT[m.type][1]+')"></span>'+esc(m.t)+'</button>'}).join(""):'<p>No match in the web.</p>';pr.hidden=false;
     pr.querySelectorAll("[data-to]").forEach(function(b){b.onclick=function(){var t=CG.byId[b.dataset.to];if(t)showPath(t)}});};
   pq.onkeydown=function(e){if(e.key==="Enter"){var b=pr.querySelector("[data-to]");if(b){e.preventDefault();b.click();}}else if(e.key==="Escape"&&!pr.hidden){e.stopPropagation();pr.hidden=true;}};
-  document.getElementById("cgopen").onclick=function(){var id=n.id,f=CGGO[n.type];closeConnections(true);f(id);};
+  document.getElementById("cgopen").onclick=function(){var id=n.id;if(n.type==="claim"){closeConnections(true);openLedger(id);}else if(n.type==="person")openPerson(id);else open(id);};
   card.querySelectorAll("[data-cg]").forEach(function(b){b.onclick=function(){var m=CG.byId[b.dataset.cg];if(m){if(CGOFF[m.type]){CGOFF[m.type]=false;cgChips();}cgSelect(m,true);}}});
   setHash("#/connections/"+n.id,n.t+" · Connections");if(CGHOOD&&moved)cgFitTo(cgVis());else if(moved||center)cgFocus(n);else cgDraw();}
 function cgChips(){var box=document.getElementById("cgf"),cnt={};CG.nodes.forEach(function(n){cnt[n.type]=(cnt[n.type]||0)+1});
@@ -6562,7 +6551,7 @@ function openConnections(focus){var O=document.getElementById("conn");
       '<div id="cgtip" hidden></div><aside id="cgcard" hidden></aside>'+
       '<button id="cgkey" aria-controls="cgf" aria-expanded="true"><i aria-hidden="true"></i><span>Hide key</span></button>'+
       '<p class="cghint">Drag to move, scroll or pinch to zoom. Tap a dot to see what it links to. Dots grow with the number of links.</p></div></div>');
-    O=document.getElementById("conn");themeSync();cgKey(cgKeyPref());document.getElementById("cgkey").onclick=function(){var on=O.classList.contains("nokey");cgKey(on);try{localStorage.setItem("watcher-cgkey",on?"1":"0")}catch(e){}};O.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();if(!document.getElementById("cgqr").hidden){document.getElementById("cgqr").hidden=true;return;}if(CGSEL)cgSelect(null);else if(O.classList.contains("max"))cgMax(false);else closeConnections();}});
+    O=document.getElementById("conn");themeSync();cgKey(cgKeyPref());document.getElementById("cgkey").onclick=function(){var on=O.classList.contains("nokey");cgKey(on);try{localStorage.setItem("watcher-cgkey",on?"1":"0")}catch(e){}};O.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();if(panel.classList.contains("open")){closePanel();return;}if(!document.getElementById("cgqr").hidden){document.getElementById("cgqr").hidden=true;return;}if(CGSEL)cgSelect(null);else if(O.classList.contains("max"))cgMax(false);else closeConnections();}});
     document.getElementById("cgx").onclick=function(){closeConnections()};document.getElementById("cgtheme").onclick=function(){document.getElementById("themeBtn").click();cgDraw();};document.getElementById("cgfit").onclick=function(){CGV.set=false;cgFit()};document.getElementById("cgmax").onclick=function(){cgMax(!O.classList.contains("max"))};document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&O.classList.contains("max")&&CGFS)cgMax(false)});document.addEventListener("webkitfullscreenchange",function(){if(!document.webkitFullscreenElement&&O.classList.contains("max")&&CGFS)cgMax(false)});
     cgWire();}
   if(!CGPOSDONE){cgLoadPos().then(function(){openConnections(focus)});return;}
