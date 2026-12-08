@@ -30,6 +30,7 @@ Last full check: 2026-12-07
 | David Grusch's claims | `pp-grusch` | Inspector general findings, official responses, released evidence |
 | Tom DeLonge's statements | `pp-delonge` and his claims in `CLAIMS` | New public claims in interviews, posts or To The Stars releases; a notable new claim becomes a `CLAIMS` entry or a sentence in his entry, attributed to him and labelled unverified |
 | Esri API key for the satellite map (`ESRI_KEY` in `index.html`) | Map, Satellite view | It expires in December 2027 (check the exact date in the owner's ArcGIS developer dashboard). From November 2027, remind the owner in the weekly report to create a replacement key in the credential's second slot; never create or paste keys yourself |
+| Object M (Merivälja, Tallinn) | `w-objectm`, `cl-objectm`, book `tl-b-objectm` | A ground-penetrating radar survey or excavation, a published lab analysis of the fragments (a 2017 Tallinn University of Technology test reportedly found ferrochrome, an ordinary industrial alloy; not yet confirmed by a reliable source), or Soviet/KGB records; the claim's status changes only with the owner's approval |
 | Jesse Michels' podcast (American Alchemy) | `pp-michels` | New episodes; a notable new claim by a guest becomes a `CLAIMS` entry or a sentence in the guest's entry, attributed and labelled unverified, citing the episode |
 
 ## Resolved
