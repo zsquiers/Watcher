@@ -4772,8 +4772,9 @@ function earthrise(){if(BODY!=="moon"||FLYING)return;earthTex();var B=freeBox(),
   cancelAnimationFrame(gAnim);gFly(c,180,k1,C[0],C[1]);}
 var MOONFILL=0;function moonFull(){return NIGHT?0:MOONFILL}
 /* Day/Night on: real sunlight on Earth's night side (Satellite) and the Moon; off: even lighting. Saved in localStorage */
-function nightWanted(){try{return localStorage.getItem("watcher-night")!=="off"}catch(e){return true}}
-function setNight(on){NIGHT=on;document.getElementById("night").setAttribute("aria-pressed",on);try{localStorage.setItem("watcher-night",on?"on":"off")}catch(e){}
+/* Day/Night starts on at each visit; turning it off lasts for the visit only */
+function nightWanted(){try{return sessionStorage.getItem("watcher-night")!=="off"}catch(e){return true}}
+function setNight(on){NIGHT=on;document.getElementById("night").setAttribute("aria-pressed",on);try{sessionStorage.setItem("watcher-night",on?"on":"off");localStorage.removeItem("watcher-night")}catch(e){}
   if(satMap&&satReady){if(satMap.getLayer("night"))satMap.setLayoutProperty("night","visibility",layerVis("night")||"none");satLightMode="";satLightSync();if(!satLightMode)satMap.setLight(satLight());}
   MOONFILL=on?0:1;gQueue();}
 function moonLabels(){var c=fx;if(!c)return;c.setTransform(gDpr,0,0,gDpr,0,0);c.clearRect(0,0,gW,gH);var l0=gLon*DEG,sp0=Math.sin(gLat*DEG),cp0=Math.cos(gLat*DEG),boxes=gBoxes.slice();
@@ -5421,7 +5422,8 @@ function homeTL(){var r=vpR();if(!r.width){fit();return;}var small=r.width<640;
   k=Math.max(0.6,Math.min(1.6,r.width/((small?11:25.5)*YW)));tx=(small?r.width-Math.min(110,r.width*0.08):r.width*0.75)-yx(NOWY)*k;
   ty=tlTop();apply();}
 /* the map opens on North America, where most of the pins are, close enough that the US fills the view */
-function homeMap(){cancelAnimationFrame(gAnim);gLon=-93;gLat=36;k=1.9;gox=0;goy=0;
+/* the map opens on the whole globe (the Fit view), turned to North America */
+function homeMap(){cancelAnimationFrame(gAnim);gLon=-93;gLat=36;k=1;gox=0;goy=0;
   if(SAT&&satMap)satMap.jumpTo({center:[gLon,gLat],zoom:kToZ(k),bearing:0,pitch:satMap.getPitch()});apply();}
 function pw(r){return Math.min(r.width,panel.offsetWidth||380)}
 function focusAt(x,y,minK){var r=vpR();var wide=r.width>640;
