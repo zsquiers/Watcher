@@ -5550,7 +5550,14 @@ var LASTRX=/^#\/(person|org|map|timeline|claim)\/[A-Za-z0-9_-]+$/;
 var GCQ=[],GCLAST="";function gcCount(p,t){GCQ.push([p,t||p]);gcFlush()}
 function gcFlush(){var g=window.goatcounter;if(!g||!g.count)return;var q=GCQ;GCQ=[];q.forEach(function(a){try{g.count({path:a[0],title:a[1]})}catch(e){}})}
 window.gcFlush=gcFlush;
-function setHash(h,t){if(h&&h!==GCLAST){GCLAST=h;gcCount("/"+h,t)}if(!h)GCLAST="";if(h&&t&&LASTRX.test(h)&&!(state.last&&state.last.h===h)){state.last={h:h,t:t,at:Date.now()};keep();}try{var u=h||location.pathname+location.search;if((location.hash||"")!==(h||""))history.replaceState(null,"",u)}catch(e){}document.title=t?t+" \u00b7 UAP Watcher":DOCT;}
+/* the browser's Back button: opening an entry or an overlay adds a history step and closing one replaces the current
+   step, so Back walks back through what was opened. Each step remembers which overlay (ledger, Connections, About, your
+   notes) was on top, so going back restores it */
+var HROUTE=0,OVOF={claims:"ledger",claim:"ledger",connections:"conn",about:"about",mine:"mine"};
+function ovNow(){var c=document.body.classList,a=document.getElementById("about"),m=document.getElementById("mine");
+  return c.contains("cgopen")?"conn":c.contains("lgopen")?"ledger":a&&!a.hidden?"about":m&&!m.hidden?"mine":""}
+function setHash(h,t,rep){if(h&&h!==GCLAST){GCLAST=h;gcCount("/"+h,t)}if(!h)GCLAST="";if(h&&t&&LASTRX.test(h)&&!(state.last&&state.last.h===h)){state.last={h:h,t:t,at:Date.now()};keep();}try{var u=h||location.pathname+location.search;if((location.hash||"")!==(h||"")){var hr=parseHash(h),hs={w:1,ov:(hr&&OVOF[hr.v])||ovNow()};
+    if(h&&!rep&&Date.now()-HROUTE>1500)history.pushState(hs,"",u);else history.replaceState(hs,"",u);}}catch(e){}document.title=t?t+" \u00b7 UAP Watcher":DOCT;}
 /* an entry's address names a view that holds it, so a shared link opens in the right place */
 function entryHash(v){if(v.k==="person")return "#/person/"+v.id;var m=v.m,id=v.id,has={tree:isTree,map:isPin,timeline:function(x){return !!TLById[x]}};
   if(!has[m]||!has[m](id))m=TLById[id]?"timeline":isPin(id)?"map":"tree";return "#/"+HVIEW[m]+"/"+id}
@@ -5563,7 +5570,18 @@ function routeTo(r){if(!routeOK(r))return false;
   if(r.v==="about"){openAbout();return true;}if(r.v==="mine"){openMine();return true;}
   if(r.v==="claim"){if(!CLAIMS.some(function(c){return c.id===r.id}))return false;openLedger(r.id);return true;}
   if(!r.id||!(TLById[r.id]||findItem(r.id)))return false;goTo(HMODE[r.v],r.id);return true;}
-window.addEventListener("hashchange",function(){routeTo(parseHash(location.hash))});
+window.addEventListener("hashchange",function(){if(Date.now()-HROUTE<300)return;routeTo(parseHash(location.hash))});
+window.addEventListener("popstate",function(e){HROUTE=Date.now();var tgt=location.hash,r=parseHash(tgt),ok=routeOK(r),c=document.body.classList,
+    ov=e.state&&e.state.ov!=null?e.state.ov:(ok&&OVOF[r.v])||"",Z=document.getElementById("quiz"),A=document.getElementById("about"),M=document.getElementById("mine");
+  if(Z&&!Z.hidden)closeQuiz();
+  if(ov!=="conn"&&c.contains("cgopen"))closeConnections(true);
+  if(ov!=="ledger"&&c.contains("lgopen"))closeLedger();
+  if(ov!=="about"&&A&&!A.hidden)closeAbout();
+  if(ov!=="mine"&&M&&!M.hidden)closeMine(true);
+  if(!ok||OVOF[r.v]){if(panel.classList.contains("open"))closePanel(true);}
+  else{if(ov==="ledger"&&!c.contains("lgopen"))openLedger();if(ov==="conn"&&!c.contains("cgopen"))openConnections();}
+  if(ok){if(r.v==="connections"&&!r.id&&c.contains("cgopen")){if(CGSEL)cgSelect(null);}else if(!(r.v==="claims"&&c.contains("lgopen")))routeTo(r);}
+  try{if((location.hash||"")!==(tgt||""))history.replaceState(e.state,"",tgt||location.pathname+location.search);}catch(x){}});
 function toast(msg){var t=document.getElementById("toast");if(!t){document.body.insertAdjacentHTML("beforeend",'<div id="toast" role="status" aria-live="polite"></div>');t=document.getElementById("toast");}
   t.textContent=msg;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},1800);}
 function copyLink(h){var u=location.href.split("#")[0]+h,ok=function(){toast("Link copied")},no=function(){
@@ -5670,8 +5688,10 @@ function open(id,editName){
   if(selId)focusItem(selId);
 }
 /* closing the panel on the drawn globe glides it back from beside the panel to the middle of the screen */
-function closePanel(silent){panel.classList.remove("min");document.body.classList.remove("pcollapsed");if(!silent){phist=[];pcur=null;pback=null;if(document.body.classList.contains("lgopen"))setHash("#/claims","Claims ledger");else if(document.body.classList.contains("cgopen"))setHash(CGSEL?"#/connections/"+CGSEL.id:"#/connections",CGSEL?CGSEL.t+" · Connections":"Connections");else setHash("");if(mode==="map"&&!SAT&&gW&&(gox||goy))gFly(gLat,gLon,k,gW/2,gH/2);}panel.classList.remove("open");document.body.classList.remove("dossier");selId=null;if(!silent)render();}
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(placing){document.getElementById("addpin").click();}else if(panel.classList.contains("open"))closePanel();}});
+function closePanel(silent){panel.classList.remove("min");document.body.classList.remove("pcollapsed");if(!silent){phist=[];pcur=null;pback=null;if(document.body.classList.contains("lgopen"))setHash("#/claims","Claims ledger",1);else if(document.body.classList.contains("cgopen"))setHash(CGSEL?"#/connections/"+CGSEL.id:"#/connections",CGSEL?CGSEL.t+" · Connections":"Connections",1);else setHash("","",1);if(mode==="map"&&!SAT&&gW&&(gox||goy))gFly(gLat,gLon,k,gW/2,gH/2);}panel.classList.remove("open");document.body.classList.remove("dossier");selId=null;if(!silent)render();}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(placing){document.getElementById("addpin").click();}else if(panel.classList.contains("open"))closePanel();
+  /* focus can drop back to the page (say, after the Connections card closes); Esc still closes the overlay on top */
+  else if(document.body.classList.contains("cgopen")){if(CGSEL)cgSelect(null);else closeConnections();}else if(document.body.classList.contains("lgopen"))closeLedger();}});
 
 var PEOPLE=[
 {id:"pp-brown",t:"T. Townsend Brown",a:"Thomas Townsend Brown, TT Brown",s:"Physicist and inventor, 1905 to 1985",d:["An American physicist who claimed that high-voltage capacitors produce a thrust he linked to gravity. It came to be called the Biefeld-Brown effect, a name Brown probably coined to present Denison University professor Paul Alfred Biefeld as his collaborator, though Denison has no record of their working together. Most physicists attribute the thrust to ion wind.","He worked for the Navy in the 1930s and during World War II, including research on minesweeping. In 1952 he proposed Project Winterhaven, a military program to develop electrogravitic propulsion, which was not adopted.","In 1956 he helped found NICAP, the leading civilian UFO group of its era, and was briefly its first director. His work is often cited in claims about secret antigravity research, but no such program has been confirmed."],
@@ -6360,9 +6380,9 @@ function myImport(d){if(!d||d.app!=="watcher"||typeof d.notes!=="object")return 
   if(d.last&&str(d.last.h)&&LASTRX.test(d.last.h)&&(!state.last||d.last.at>state.last.at))state.last={h:d.last.h,t:String(d.last.t||""),at:+d.last.at||Date.now()};
   return n;}
 function closeMine(quiet){var A=document.getElementById("mine");if(A)A.hidden=true;document.body.style.overflow="";
-  if(!quiet){if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t);else setHash("");}}
+  if(!quiet){if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else setHash("","",1);}}
 function closeAbout(){var A=document.getElementById("about");if(A)A.hidden=true;
-  if(document.body.classList.contains("lgopen"))setHash("#/claims","Claims ledger");else{document.body.style.overflow="";if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t);else setHash("");}}
+  if(document.body.classList.contains("lgopen"))setHash("#/claims","Claims ledger",1);else{document.body.style.overflow="";if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else setHash("","",1);}}
 /* ---- Connections: entries as dots, cross-links as lines, from the same links the panels use; laid out with a small force simulation on one canvas ---- */
 var CG=null,CGV={k:1,x:0,y:0},CGSEL=null,CGHOV=null,CGG=0,CGFIN=1,CGFOC=null,CGT0=0,CGHT=0,CGHWANT=null,CGOFF={},CGRAF=0,CGRUN=0;
 var CGONE={person:"Person",org:"Office or program",place:"Place",event:"Milestone",book:"Book",film:"Film or TV",claim:"Claim"};
@@ -6513,7 +6533,7 @@ function cgCenter(n,zoom){var c=document.getElementById("cgc");if(!c)return;var 
   var cx=w/2-(card&&!card.hidden&&w>760?150:0),cy=h/2;if(card&&!card.hidden&&w<=760){var ct=card.getBoundingClientRect().top-c.getBoundingClientRect().top;if(ct>40)cy=Math.min(h/2,ct/2);}var from={k:CGV.k,x:CGV.x,y:CGV.y},to={k:k,x:cx-n.x*k,y:cy-n.y*k};CGV.set=true;
   if(RM){CGV={k:to.k,x:to.x,y:to.y,set:true};cgDraw();return;}tween(500,function(t){var e=t*t*(3-2*t);CGV={k:from.k+(to.k-from.k)*e,x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,set:true};cgDraw();});}
 function cgSelect(n,center){var moved=n!==CGSEL;CGSEL=n;var card=document.getElementById("cgcard");if(moved)cgSetPath(null);
-  if(!n){CGHOOD=0;CGHSET=null;cgSetPath(null);card.hidden=true;setHash("#/connections","Connections");cgDraw();return;}
+  if(!n){CGHOOD=0;CGHSET=null;cgSetPath(null);card.hidden=true;setHash("#/connections","Connections",1);cgDraw();return;}
   cgHoodSet();
   var groups={};n.nb.forEach(function(m){(groups[m.type]=groups[m.type]||[]).push(m)});
   card.innerHTML='<div class="cgch"><span class="cgdot" style="background:var('+CGT[n.type][1]+')"></span><span class="eb">'+CGONE[n.type]+'</span><button class="sq" id="cgcx" aria-label="Close details">&times;</button></div>'+
@@ -6549,7 +6569,9 @@ function cgChips(){var box=document.getElementById("cgf"),cnt={};CG.nodes.forEac
     if(CGSEL&&CGOFF[CGSEL.type])cgSelect(null);cgChips();cgDraw();}});}
 function cgVV(){var O=document.getElementById("conn"),v=window.visualViewport;if(!O||!v)return;if(O.hidden||v.height>=window.innerHeight-1){O.style.top=O.style.height=O.style.bottom="";return;}O.style.top=v.offsetTop+"px";O.style.height=v.height+"px";O.style.bottom="auto";}
 if(window.visualViewport){visualViewport.addEventListener("resize",cgVV);visualViewport.addEventListener("scroll",cgVV);}
-function openConnections(focus){var O=document.getElementById("conn");
+/* an entry left open behind would sit on top of the overlay (entries opened from inside it are meant to), so it closes
+   quietly; Back brings it back */
+function openConnections(focus){var O=document.getElementById("conn");if(O&&O.hidden&&panel.classList.contains("open"))closePanel(true);
   if(!O){document.body.insertAdjacentHTML("beforeend",'<div id="conn" role="dialog" aria-modal="true" aria-labelledby="cgt" hidden>'+
       '<div class="cgbar"><div class="cgtl"><p class="eb">Connections</p><h2 id="cgt">How it all links together</h2></div>'+
       '<div class="cgsearch"><input id="cgq" type="search" placeholder="Find a person, place, program…" aria-label="Find an entry in the connections map" autocomplete="off" spellcheck="false"><div id="cgqr" role="listbox" hidden></div></div>'+
@@ -6580,7 +6602,7 @@ function cgMax(on){var O=document.getElementById("conn"),b=document.getElementBy
   else{var fe=d.fullscreenElement||d.webkitFullscreenElement;CGFS=false;if(fe){var ex=d.exitFullscreen||d.webkitExitFullscreen;try{var q=ex.call(d);if(q&&q.catch)q.catch(function(){})}catch(e){}}}
   if(!window.ResizeObserver)requestAnimationFrame(cgDraw);b.focus();}
 function closeConnections(quiet){var O=document.getElementById("conn");if(!O||O.hidden)return;cgMax(false);O.hidden=true;document.body.style.overflow="";document.body.classList.remove("cgopen");
-  if(!quiet){if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t);else setHash("");var b=document.getElementById("connBtn");if(b)b.focus();}}
+  if(!quiet){if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else setHash("","",1);var b=document.getElementById("connBtn");if(b)b.focus();}}
 function cgWire(){var c=document.getElementById("cgc"),tip=document.getElementById("cgtip"),pts={},drag=null,moved=0,pinch=null;
   var xy=function(e){var r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
   c.addEventListener("pointerdown",function(e){c.setPointerCapture(e.pointerId);pts[e.pointerId]=xy(e);var ks=Object.keys(pts);moved=0;
@@ -6619,7 +6641,7 @@ function cgWire(){var c=document.getElementById("cgc"),tip=document.getElementBy
 
 /* whether a claim is a dot in the Connections view (a few stand alone, with nothing to link to) */
 function cgHas(id){try{if(!CG)cgBuild();return !!CG.byId[id]}catch(e){return false}}
-function openLedger(focus){var L=document.getElementById("ledger");
+function openLedger(focus){var L=document.getElementById("ledger");if((!L||L.hidden)&&panel.classList.contains("open"))closePanel(true);
   if(!L){document.body.insertAdjacentHTML("beforeend",'<div id="ledger" role="dialog" aria-modal="true" aria-labelledby="lgt" hidden></div>');L=document.getElementById("ledger");
     L.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();closeLedger()}});
     L.addEventListener("scroll",lgFab,{passive:true});}
@@ -6685,7 +6707,7 @@ function lgFocus(L){L.classList.remove("snap");if(RM)return;L.classList.add("sna
   upd();}
 /* once the ledger's own header has scrolled away, a floating Top and Close pair appears in the corner */
 function lgFab(){var L=document.getElementById("ledger"),f=document.getElementById("lgfab");if(L&&f)f.classList.toggle("on",L.scrollTop>320)}
-function closeLedger(){var L=document.getElementById("ledger");if(L){L.hidden=true;document.body.style.overflow="";document.body.classList.remove("lgopen");}if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t);else setHash("");var b=document.getElementById("ledgerBtn");if(b)b.focus();}
+function closeLedger(){var L=document.getElementById("ledger");if(L){L.hidden=true;document.body.style.overflow="";document.body.classList.remove("lgopen");}if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else setHash("","",1);var b=document.getElementById("ledgerBtn");if(b)b.focus();}
 document.getElementById("ledgerBtn").onclick=function(){openLedger()};document.getElementById("connBtn").onclick=function(){openConnections()};["pointerenter","focus","touchstart"].forEach(function(t){document.getElementById("connBtn").addEventListener(t,function(){cgLoadPos()},{once:true,passive:true})});
 /* quiz: ten questions built each round from the ledger, timeline and map; every answer links to its entry */
 var QZ=null;
@@ -6819,7 +6841,7 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
   br.onclick=function(){boot=false;show()};br.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();boot=false;show()}};
   var seen=null;try{seen=sessionStorage.getItem("watcher-welcomed")||sessionStorage.getItem("uap-mode")}catch(e){}
   if(!seen&&!routeOK(parseHash(location.hash))){boot=true;W.classList.add("solid");show();switchTo("map");}})();
-if(location.hash&&!routeTo(parseHash(location.hash)))setHash("");
+HROUTE=Date.now();if(location.hash&&!routeTo(parseHash(location.hash)))setHash("");
 /* always open at the top, including back/forward cache restores */
 try{history.scrollRestoration="manual"}catch(e){}
 function toTop(){window.scrollTo(0,0);var w=document.getElementById("welcome");if(w)w.scrollTop=0;}
