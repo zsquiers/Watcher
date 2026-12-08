@@ -4488,29 +4488,18 @@ var TRUESC=(function(){try{return localStorage.getItem("watcher-truescale")==="o
 /* vertical exaggeration by zoom; True scale turns it off */
 function terrEx(z){if(TRUESC)return 1;return z<6?4:z<9?2.6:z<12?1.8:1.4}
 var DEM_URL="https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png",DEM_ATT='Terrain &copy; <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen / AWS Terrain Tiles</a>';
-/* 3D pyramids, as stacks of shrinking flat layers (MapLibre only extrudes flat tops). Rows: name, lat, lon, rotation (deg from north), color, profile: ["slope", w, d, h] | ["bent", base, [h, half-width]...] | ["tiers", [w, d, bottom, top]...] */
-var PYR=[["Khufu",29.97917,31.13417,0,"#D8C397",["slope",230.3,230.3,138.5]],
-  ["Khafre",29.97611,31.13083,0,"#D5BF92",["slope",215.3,215.3,136.4]],
-  ["Menkaure",29.97250,31.12806,0,"#CDB58A",["slope",102.2,104.6,65]],
-  ["Red Pyramid",29.80861,31.20611,0,"#C99A78",["slope",220,220,105]],
-  ["Bent Pyramid",29.79028,31.20972,0,"#D3BE96",["bent",188.6,[[0,94.3],[47,60.8],[101.1,0]]]],
-  ["Djoser",29.87111,31.21639,0,"#D6C39E",["tiers",[[121,109,0,10.5],[107,95,10.5,21],[93,81,21,31.5],[79,67,31.5,42],[65,53,42,52.5],[51,39,52.5,62.5]]]],
-  ["Pyramid of the Sun",19.69250,-98.84389,15.5,"#9C9081",["tiers",[[223,223,0,20],[186,186,20,37],[150,150,37,50],[112,112,50,60],[64,64,60,65]]]],
-  ["Pyramid of the Moon",19.69972,-98.84472,15.5,"#9A8E80",["tiers",[[147,130,0,14],[118,104,14,26],[90,80,26,35],[60,54,35,43]]]],
-  ["El Castillo",20.68285,-88.56858,21,"#CFC6B0",["tiers",[[55.3,55.3,0,2.7],[51.3,51.3,2.7,5.4],[47.3,47.3,5.4,8.1],[43.3,43.3,8.1,10.8],[39.3,39.3,10.8,13.5],[35.3,35.3,13.5,16.2],[31.3,31.3,16.2,18.9],[27.3,27.3,18.9,21.6],[23.3,23.3,21.6,24],[13,13,24,30]]]],
-  ["Monks Mound",38.66028,-90.06222,0,"#7E9455",["tiers",[[291,236,0,12],[240,192,12,20],[170,150,20,28],[62,52,28,30.5]]]]];
-function pyrFC(){var F=[];
-  PYR.forEach(function(P){var lat=P[1],lon=P[2],th=P[3]*DEG,ct=Math.cos(th),st=Math.sin(th),my=1/111320,mx=1/(111320*Math.cos(lat*DEG)),pr=P[5],slabs=[];
-    /* each layer is one square around the same center, so on hilly terrain every layer sits at the same ground height */
-    function pt(x0,y0){var x=x0*ct+y0*st,y=-x0*st+y0*ct;return [lon+x*mx,lat+y*my]}
-    function sq(w,d,z0,z1){var hw=w/2,hd=d/2;
-      slabs.push({type:"Feature",properties:{b:z0,h:z1,c:P[4]},geometry:{type:"Polygon",coordinates:[[pt(-hw,hd),pt(hw,hd),pt(hw,-hd),pt(-hw,-hd),pt(-hw,hd)]]}});}
-    if(pr[0]==="slope"){var N=70;for(var i=0;i<N;i++){var f=(i+0.5)/N;sq(pr[1]*(1-f),pr[2]*(1-f),pr[3]*i/N,pr[3]*(i+1)/N);}}
-    else if(pr[0]==="bent"){var pts=pr[2],top=pts[pts.length-1][0],M=70;
-      for(var j=0;j<M;j++){var z=(j+0.5)/M*top,k2=0;while(pts[k2+1][0]<z)k2++;var a=pts[k2],b2=pts[k2+1],hw=a[1]+(b2[1]-a[1])*(z-a[0])/(b2[0]-a[0]);sq(hw*2,hw*2,top*j/M,top*(j+1)/M);}}
-    else pr[1].forEach(function(t){sq(t[0],t[1],t[2],t[3])});
-    F=F.concat(slabs);});
-  return {type:"FeatureCollection",features:F}}
+/* pyramids and great mounds: OpenStreetMap draws some of them as flat-topped boxes, so 3D buildings are left out within
+   this many meters of each (name, lat, lon, radius in meters) */
+var MONU=[["Khufu",29.97917,31.13417,188],
+  ["Khafre",29.97611,31.13083,176],
+  ["Menkaure",29.97250,31.12806,93],
+  ["Red Pyramid",29.80861,31.20611,180],
+  ["Bent Pyramid",29.79028,31.20972,156],
+  ["Djoser",29.87111,31.21639,106],
+  ["Pyramid of the Sun",19.69250,-98.84389,182],
+  ["Pyramid of the Moon",19.69972,-98.84472,125],
+  ["El Castillo",20.68285,-88.56858,56],
+  ["Monks Mound",38.66028,-90.06222,233]];
 function setTerrain(on){TERR=on;document.body.classList.toggle("terr3d",on);document.getElementById("terr").setAttribute("aria-pressed",on);try{localStorage.setItem("watcher-terrain",on?"on":"off")}catch(e){}
   if(on&&!SAT){setSat(true);return;}
   if(!satMap||!satReady)return;
@@ -4525,16 +4514,13 @@ function setTerrain(on){TERR=on;document.body.classList.toggle("terr3d",on);docu
       satMap.addLayer({id:"bldg",type:"fill-extrusion",source:"ofm","source-layer":"building",minzoom:14,
         paint:{"fill-extrusion-color":"#DCD6C8","fill-extrusion-height":["coalesce",["get","render_height"],8],"fill-extrusion-base":["coalesce",["get","render_min_height"],0],
           "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],14,0,15,0.92],"fill-extrusion-vertical-gradient":true},
-        /* leave out OpenStreetMap's flat-topped boxes where a pyramid model stands */
-        filter:["all"].concat(PYR.map(function(P){var pr=P[5],w=pr[0]==="slope"?Math.max(pr[1],pr[2]):pr[0]==="bent"?pr[1]:Math.max(pr[1][0][0],pr[1][0][1]);return [">",["distance",{type:"Point",coordinates:[P[2],P[1]]}],w*0.75+15]}))},"ref");
-      satMap.addSource("pyr",{type:"geojson",data:pyrFC()});
-      satMap.addLayer({id:"pyr",type:"fill-extrusion",source:"pyr",minzoom:12,paint:{"fill-extrusion-color":["get","c"],"fill-extrusion-base":["get","b"],"fill-extrusion-height":["get","h"],
-        "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],12,0,13,1],"fill-extrusion-vertical-gradient":false}},"ref");
+        /* leave out OpenStreetMap's flat-topped boxes on the pyramids and great mounds */
+        filter:["all"].concat(MONU.map(function(P){return [">",["distance",{type:"Point",coordinates:[P[2],P[1]]}],P[3]]}))},"ref");
       satMap.on("zoomend",function(){if(TERR&&satMap.getTerrain())satMap.setTerrain({source:"dem",exaggeration:terrEx(satMap.getZoom())})});}
-    satMap.setLayoutProperty("hillshade","visibility","visible");satMap.setLayoutProperty("bldg","visibility","visible");satMap.setLayoutProperty("pyr","visibility","visible");
+    satMap.setLayoutProperty("hillshade","visibility","visible");satMap.setLayoutProperty("bldg","visibility","visible");
     satMap.setTerrain({source:"dem",exaggeration:terrEx(satMap.getZoom())});
     var z=satMap.getZoom();satMap.easeTo({pitch:Math.max(satMap.getPitch(),60),zoom:z<6.5?6.5:z,duration:RM?0:1400});}
-  else{satMap.setTerrain(null);if(satMap.getLayer("hillshade")){satMap.setLayoutProperty("hillshade","visibility","none");satMap.setLayoutProperty("bldg","visibility","none");satMap.setLayoutProperty("pyr","visibility","none");}satMap.easeTo({pitch:0,duration:RM?0:800});}}
+  else{satMap.setTerrain(null);if(satMap.getLayer("hillshade")){satMap.setLayoutProperty("hillshade","visibility","none");satMap.setLayoutProperty("bldg","visibility","none");}satMap.easeTo({pitch:0,duration:RM?0:800});}}
 /* compass: the needle points north as the map turns; click to face north again (keeps any 3D tilt) */
 function compassUpdate(){var c=document.getElementById("compass");document.getElementById("cneedle").style.transform="rotate("+(SAT&&satMap?-satMap.getBearing():0)+"deg)";
   c.title=SAT?"Click to turn north up and level the view":"North is always up on this map";}
