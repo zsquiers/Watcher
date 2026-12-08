@@ -4281,7 +4281,9 @@ function kFromScale(sc){var P=1+1.5*gH/sc;return sc*Math.sqrt((P-1)/(P+1))/(Math
 function satMatch(){gSetProj();var target=gS,z=kToZ(k);
   for(var i=0;i<6;i++){satMap.jumpTo({center:[gLon,gLat],zoom:z,padding:{top:0,bottom:0,left:0,right:0}});var r=satScale();if(!r||Math.abs(r/target-1)<1e-4)break;
     z=Math.max(satMap.getMinZoom(),Math.min(satMap.getMaxZoom(),z+Math.log2(target/r)));}
-  if(gox||goy)satMap.panBy([-gox,-goy],{duration:0});}
+  if(gox||goy)satMap.panBy([-gox,-goy],{duration:0});
+  /* the opening view uses the same zoom as Fit, so the whole globe shows */
+  if(HOMEFIT){HOMEFIT=false;satMap.jumpTo({zoom:kToZ(1)});}}
 /* the sun: where it is overhead right now (a standard low-precision solar formula, good to a fraction of a degree) */
 /* the Moon: a standard low-precision formula (good to about a degree) for its place in the sky and its phase */
 function moonPos(t){var d=t/864e5-10957.5,R=DEG,L=218.316+13.176396*d,M=(134.963+13.064993*d)*R,F=(93.272+13.22935*d)*R,
@@ -5429,8 +5431,9 @@ function homeTL(){var r=vpR();if(!r.width){fit();return;}var small=r.width<640;
   ty=tlTop();apply();}
 /* the map opens on North America, where most of the pins are, close enough that the US fills the view */
 /* the map opens on the whole globe (the Fit view), turned to North America */
-function homeMap(){cancelAnimationFrame(gAnim);gLon=-93;gLat=36;k=1;gox=0;goy=0;
-  if(SAT&&satMap)satMap.jumpTo({center:[gLon,gLat],zoom:kToZ(k),bearing:0,pitch:satMap.getPitch()});apply();}
+var HOMEFIT=false;
+function homeMap(){cancelAnimationFrame(gAnim);gSize();HOMEFIT=true;gLon=-93;gLat=36;k=1;gox=0;goy=0;
+  if(SAT&&satMap){HOMEFIT=false;satMap.jumpTo({center:[gLon,gLat],zoom:kToZ(k),bearing:0,pitch:satMap.getPitch()});}apply();}
 function pw(r){return Math.min(r.width,panel.offsetWidth||380)}
 function focusAt(x,y,minK){var r=vpR();var wide=r.width>640;
   var cx=wide?(r.width-pw(r))/2:r.width/2,cy=wide?r.height/2:r.height*0.2;
