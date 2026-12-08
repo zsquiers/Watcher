@@ -4488,29 +4488,18 @@ var TRUESC=(function(){try{return localStorage.getItem("watcher-truescale")==="o
 /* vertical exaggeration by zoom; True scale turns it off */
 function terrEx(z){if(TRUESC)return 1;return z<6?4:z<9?2.6:z<12?1.8:1.4}
 var DEM_URL="https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png",DEM_ATT='Terrain &copy; <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen / AWS Terrain Tiles</a>';
-/* 3D pyramids, as stacks of shrinking flat layers (MapLibre only extrudes flat tops). Rows: name, lat, lon, rotation (deg from north), color, profile: ["slope", w, d, h] | ["bent", base, [h, half-width]...] | ["tiers", [w, d, bottom, top]...] */
-var PYR=[["Khufu",29.97917,31.13417,0,"#D8C397",["slope",230.3,230.3,138.5]],
-  ["Khafre",29.97611,31.13083,0,"#D5BF92",["slope",215.3,215.3,136.4]],
-  ["Menkaure",29.97250,31.12806,0,"#CDB58A",["slope",102.2,104.6,65]],
-  ["Red Pyramid",29.80861,31.20611,0,"#C99A78",["slope",220,220,105]],
-  ["Bent Pyramid",29.79028,31.20972,0,"#D3BE96",["bent",188.6,[[0,94.3],[47,60.8],[101.1,0]]]],
-  ["Djoser",29.87111,31.21639,0,"#D6C39E",["tiers",[[121,109,0,10.5],[107,95,10.5,21],[93,81,21,31.5],[79,67,31.5,42],[65,53,42,52.5],[51,39,52.5,62.5]]]],
-  ["Pyramid of the Sun",19.69250,-98.84389,15.5,"#9C9081",["tiers",[[223,223,0,20],[186,186,20,37],[150,150,37,50],[112,112,50,60],[64,64,60,65]]]],
-  ["Pyramid of the Moon",19.69972,-98.84472,15.5,"#9A8E80",["tiers",[[147,130,0,14],[118,104,14,26],[90,80,26,35],[60,54,35,43]]]],
-  ["El Castillo",20.68285,-88.56858,21,"#CFC6B0",["tiers",[[55.3,55.3,0,2.7],[51.3,51.3,2.7,5.4],[47.3,47.3,5.4,8.1],[43.3,43.3,8.1,10.8],[39.3,39.3,10.8,13.5],[35.3,35.3,13.5,16.2],[31.3,31.3,16.2,18.9],[27.3,27.3,18.9,21.6],[23.3,23.3,21.6,24],[13,13,24,30]]]],
-  ["Monks Mound",38.66028,-90.06222,0,"#7E9455",["tiers",[[291,236,0,12],[240,192,12,20],[170,150,20,28],[62,52,28,30.5]]]]];
-function pyrFC(){var F=[];
-  PYR.forEach(function(P){var lat=P[1],lon=P[2],th=P[3]*DEG,ct=Math.cos(th),st=Math.sin(th),my=1/111320,mx=1/(111320*Math.cos(lat*DEG)),pr=P[5],slabs=[];
-    /* each layer is one square around the same center, so on hilly terrain every layer sits at the same ground height */
-    function pt(x0,y0){var x=x0*ct+y0*st,y=-x0*st+y0*ct;return [lon+x*mx,lat+y*my]}
-    function sq(w,d,z0,z1){var hw=w/2,hd=d/2;
-      slabs.push({type:"Feature",properties:{b:z0,h:z1,c:P[4]},geometry:{type:"Polygon",coordinates:[[pt(-hw,hd),pt(hw,hd),pt(hw,-hd),pt(-hw,-hd),pt(-hw,hd)]]}});}
-    if(pr[0]==="slope"){var N=70;for(var i=0;i<N;i++){var f=(i+0.5)/N;sq(pr[1]*(1-f),pr[2]*(1-f),pr[3]*i/N,pr[3]*(i+1)/N);}}
-    else if(pr[0]==="bent"){var pts=pr[2],top=pts[pts.length-1][0],M=70;
-      for(var j=0;j<M;j++){var z=(j+0.5)/M*top,k2=0;while(pts[k2+1][0]<z)k2++;var a=pts[k2],b2=pts[k2+1],hw=a[1]+(b2[1]-a[1])*(z-a[0])/(b2[0]-a[0]);sq(hw*2,hw*2,top*j/M,top*(j+1)/M);}}
-    else pr[1].forEach(function(t){sq(t[0],t[1],t[2],t[3])});
-    F=F.concat(slabs);});
-  return {type:"FeatureCollection",features:F}}
+/* pyramids and great mounds: OpenStreetMap draws some of them as flat-topped boxes, so 3D buildings are left out within
+   this many meters of each (name, lat, lon, radius in meters) */
+var MONU=[["Khufu",29.97917,31.13417,188],
+  ["Khafre",29.97611,31.13083,176],
+  ["Menkaure",29.97250,31.12806,93],
+  ["Red Pyramid",29.80861,31.20611,180],
+  ["Bent Pyramid",29.79028,31.20972,156],
+  ["Djoser",29.87111,31.21639,106],
+  ["Pyramid of the Sun",19.69250,-98.84389,182],
+  ["Pyramid of the Moon",19.69972,-98.84472,125],
+  ["El Castillo",20.68285,-88.56858,56],
+  ["Monks Mound",38.66028,-90.06222,233]];
 function setTerrain(on){TERR=on;document.body.classList.toggle("terr3d",on);document.getElementById("terr").setAttribute("aria-pressed",on);try{localStorage.setItem("watcher-terrain",on?"on":"off")}catch(e){}
   if(on&&!SAT){setSat(true);return;}
   if(!satMap||!satReady)return;
@@ -4525,16 +4514,13 @@ function setTerrain(on){TERR=on;document.body.classList.toggle("terr3d",on);docu
       satMap.addLayer({id:"bldg",type:"fill-extrusion",source:"ofm","source-layer":"building",minzoom:14,
         paint:{"fill-extrusion-color":"#DCD6C8","fill-extrusion-height":["coalesce",["get","render_height"],8],"fill-extrusion-base":["coalesce",["get","render_min_height"],0],
           "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],14,0,15,0.92],"fill-extrusion-vertical-gradient":true},
-        /* leave out OpenStreetMap's flat-topped boxes where a pyramid model stands */
-        filter:["all"].concat(PYR.map(function(P){var pr=P[5],w=pr[0]==="slope"?Math.max(pr[1],pr[2]):pr[0]==="bent"?pr[1]:Math.max(pr[1][0][0],pr[1][0][1]);return [">",["distance",{type:"Point",coordinates:[P[2],P[1]]}],w*0.75+15]}))},"ref");
-      satMap.addSource("pyr",{type:"geojson",data:pyrFC()});
-      satMap.addLayer({id:"pyr",type:"fill-extrusion",source:"pyr",minzoom:12,paint:{"fill-extrusion-color":["get","c"],"fill-extrusion-base":["get","b"],"fill-extrusion-height":["get","h"],
-        "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],12,0,13,1],"fill-extrusion-vertical-gradient":false}},"ref");
+        /* leave out OpenStreetMap's flat-topped boxes on the pyramids and great mounds */
+        filter:["all"].concat(MONU.map(function(P){return [">",["distance",{type:"Point",coordinates:[P[2],P[1]]}],P[3]]}))},"ref");
       satMap.on("zoomend",function(){if(TERR&&satMap.getTerrain())satMap.setTerrain({source:"dem",exaggeration:terrEx(satMap.getZoom())})});}
-    satMap.setLayoutProperty("hillshade","visibility","visible");satMap.setLayoutProperty("bldg","visibility","visible");satMap.setLayoutProperty("pyr","visibility","visible");
+    satMap.setLayoutProperty("hillshade","visibility","visible");satMap.setLayoutProperty("bldg","visibility","visible");
     satMap.setTerrain({source:"dem",exaggeration:terrEx(satMap.getZoom())});
     var z=satMap.getZoom();satMap.easeTo({pitch:Math.max(satMap.getPitch(),60),zoom:z<6.5?6.5:z,duration:RM?0:1400});}
-  else{satMap.setTerrain(null);if(satMap.getLayer("hillshade")){satMap.setLayoutProperty("hillshade","visibility","none");satMap.setLayoutProperty("bldg","visibility","none");satMap.setLayoutProperty("pyr","visibility","none");}satMap.easeTo({pitch:0,duration:RM?0:800});}}
+  else{satMap.setTerrain(null);if(satMap.getLayer("hillshade")){satMap.setLayoutProperty("hillshade","visibility","none");satMap.setLayoutProperty("bldg","visibility","none");}satMap.easeTo({pitch:0,duration:RM?0:800});}}
 /* compass: the needle points north as the map turns; click to face north again (keeps any 3D tilt) */
 function compassUpdate(){var c=document.getElementById("compass");document.getElementById("cneedle").style.transform="rotate("+(SAT&&satMap?-satMap.getBearing():0)+"deg)";
   c.title=SAT?"Click to turn north up and level the view":"North is always up on this map";}
@@ -4683,13 +4669,13 @@ function gZoom(f,cx,cy){var a=gInv(cx,cy);k=Math.min(KMAX,Math.max(KMIN,k*f));
   if(a)for(var i=0;i<3;i++){var b=gInv(cx,cy);if(!b)break;gLon=gWrap(gLon+gWrap(a[0]-b[0]));gLat=gClampLat(gLat+a[1]-b[1]);}
   gQueue();}
 /* fly to a point: it ends up at screen point (sx,sy); long hops pull back first, like a globe app */
-function gFly(lat,lon,k1,sx,sy){cancelAnimationFrame(gAnim);var s={lon:gLon,lat:gLat,k:k,ox:gox,oy:goy},e={lon:lon,lat:gClampLat(lat),k:k1,ox:sx-gW/2,oy:sy-gH/2};
+function gFly(lat,lon,k1,sx,sy,dur,ease){cancelAnimationFrame(gAnim);var s={lon:gLon,lat:gLat,k:k,ox:gox,oy:goy},e={lon:lon,lat:gClampLat(lat),k:k1,ox:sx-gW/2,oy:sy-gH/2};
   var dLon=gWrap(e.lon-s.lon),far=Math.hypot(dLon,e.lat-s.lat)>20,km=Math.min(s.k,e.k,1.1);
-  function set(t){var u=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;gLon=gWrap(s.lon+dLon*u);gLat=s.lat+(e.lat-s.lat)*u;gox=s.ox+(e.ox-s.ox)*u;goy=s.oy+(e.oy-s.oy)*u;
+  function set(t){var u=ease?ease(t):t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;gLon=gWrap(s.lon+dLon*u);gLat=s.lat+(e.lat-s.lat)*u;gox=s.ox+(e.ox-s.ox)*u;goy=s.oy+(e.oy-s.oy)*u;
     if(far)k=t<0.5?Math.exp(Math.log(s.k)+(Math.log(km)-Math.log(s.k))*(u*2)):Math.exp(Math.log(km)+(Math.log(e.k)-Math.log(km))*(u*2-1));
     else k=Math.exp(Math.log(s.k)+(Math.log(e.k)-Math.log(s.k))*u);
     if(t>=1){k=e.k;}gQueue();}
-  if(RM){set(1);return;}var t0=performance.now(),dur=far?1400:700;
+  if(RM){set(1);return;}var t0=performance.now();dur=dur||(far?1400:700);
   (function step(){var t=Math.min(1,(performance.now()-t0)/dur);set(t);if(t<1)gAnim=requestAnimationFrame(step);})();}
 /* the Moon: a WebGL globe from NASA's LRO color map; the trip starts from the Moon's real place and phase in the sky */
 var BODY="earth",FLYING=false,MOONHIDE=false,SKYMOON=null,MOONT=null,MGL=null,mc=null,fc=null,fx=null,SNAP=null,EARTHA=null,BODYRET=null,SKYB={lon:0,lat:0},MOONUP=false,SKYFIX=null,TRIP=false,TRIPM=null;
@@ -4805,7 +4791,9 @@ function earthSnap(){return new Promise(function(res){
   gSetProj();var cv=document.createElement("canvas"),r=gR*1.25*gDpr;cv.width=gc.width;cv.height=gc.height;var c=cv.getContext("2d");c.beginPath();c.arc(gcx*gDpr,gcy*gDpr,r,0,6.2832);c.clip();c.drawImage(gc,0,0);res(cv);})}
 /* one frame of the trip: t runs 0 at Earth to 1 at the Moon */
 /* the stars hold still for the whole trip: the sky stays as it was when the trip began */
-function flyFrame(t,F){var u=t*t*(3-2*t),c=gx,M=F.M;MOONHIDE=true;
+/* on the way back the trip doesn't slow to a stop at Earth: it arrives still moving and the zoom in to the
+   starting view carries on from there, easing out */
+function flyFrame(t,F){var u=F.back?t*(2-t):t*t*(3-2*t),c=gx,M=F.M;MOONHIDE=true;
   c.setTransform(1,0,0,1,0,0);c.fillStyle="#040812";c.fillRect(0,0,gc.width,gc.height);
   c.setTransform(gDpr,0,0,gDpr,0,0);drawSky(c,F.sk.lon,F.sk.lat);
   c.setTransform(1,0,0,1,0,0);
@@ -4852,7 +4840,7 @@ function toEarth(then){FLYING=true;var btn=document.getElementById("goMoon");btn
   wait(RM?0:800).then(function(){cancelAnimationFrame(gAnim);
     var ea=EARTHA||{lon:gLon,lat:gLat,k:0.62,ox:0,oy:0},sk=Math.min(gW,gH)*0.42;
     var Eo=[gW/2+(ea.ox||0),gH/2+(ea.oy||0)],mz=TGT==="mars";
-    var F={r0:mz?0.9:0,M:TRIPM||[gW*0.2,gH*0.3],E:Eo,snap:SNAP,sk:SKYB,C:C,R1:sk*k,ER:sk*(ea.k||0.62)};
+    var F={back:true,r0:mz?0.9:0,M:TRIPM||[gW*0.2,gH*0.3],E:Eo,snap:SNAP,sk:SKYB,C:C,R1:sk*k,ER:sk*(ea.k||0.62)};
     renderMap();document.body.classList.add("travel");TRIP=true;
     return tween(2200,function(t){flyFrame(1-t,F)});}).then(function(){TRIP=false;
     var ea=EARTHA||{lon:gLon,lat:gLat,k:0.62,ox:0,oy:0},ret=BODYRET||{sat:false,lon:ea.lon,lat:ea.lat,k:1,ox:0,oy:0};
@@ -4861,9 +4849,9 @@ function toEarth(then){FLYING=true;var btn=document.getElementById("goMoon");btn
     if(selId&&(function(q){return q&&q.body})(pinAll().find(function(x){return x.id===selId})))closePanel();
     bodyUI();renderMap();
     if(ret.sat){document.body.classList.add("satwait");setSat(true);var finDone=false,fin=function(){if(finDone)return;finDone=true;document.body.classList.remove("satwait");setTimeout(function(){FLYING=false;document.body.classList.remove("travel");fx.clearRect(0,0,fc.width,fc.height);gQueue();
-          satMap.once("moveend",function(){SKYFIX=null;gQueue();});satMap.easeTo({center:[ret.lon,ret.lat],zoom:ret.z,pitch:ret.pitch,bearing:ret.bearing,duration:RM?0:1300});if(then)then();},RM?0:260);btn.disabled=false;};
-      var tries=0;(function chk(){if(SAT&&satMap&&satReady){satMap.once("idle",fin);satMap.triggerRepaint();setTimeout(fin,2500);}else if(tries++<40)setTimeout(chk,150);else fin();})();}
-    else{FLYING=false;document.body.classList.remove("travel");fx.clearRect(0,0,fc.width,fc.height);btn.disabled=false;gQueue();gFly(ret.lat,ret.lon,ret.k,gW/2+ret.ox,gH/2+ret.oy);setTimeout(function(){SKYFIX=null;gQueue();},RM?0:1500);if(then)then();}});}
+          satMap.once("moveend",function(){SKYFIX=null;gQueue();});satMap.easeTo({center:[ret.lon,ret.lat],zoom:ret.z,pitch:ret.pitch,bearing:ret.bearing,duration:RM?0:2000,easing:function(x){return 1-Math.pow(1-x,3)}});if(then)then();},0);btn.disabled=false;};
+      var tries=0;(function chk(){if(SAT&&satMap&&satReady){satMap.once("idle",fin);satMap.triggerRepaint();setTimeout(fin,500);}else if(tries++<40)setTimeout(chk,150);else fin();})();}
+    else{FLYING=false;document.body.classList.remove("travel");fx.clearRect(0,0,fc.width,fc.height);btn.disabled=false;gQueue();gFly(ret.lat,ret.lon,ret.k,gW/2+ret.ox,gH/2+ret.oy,2000,function(x){return 1-Math.pow(1-x,3)});setTimeout(function(){SKYFIX=null;gQueue();},RM?0:2000);if(then)then();}});}
 gInit();
 
 var TL_START=1940,TL_END=2027,YW=58,TX0=90,NOWY=2026.7,TL_SEGS=[[1940,2027]],TL_GAPW=2*58;
