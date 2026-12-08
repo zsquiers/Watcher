@@ -4317,7 +4317,8 @@ function nightDraw(){if(!satMap||!satReady)return;var s=sunPos(Date.now()),sd=Ma
 /* with Day and night off, light the atmosphere evenly from the viewer's side (MapLibre's default) instead of the real sun */
 /* far out the real sun lights the atmosphere; close in, a light behind the viewer avoids a sunset tint when the sun is low */
 var satLightMode="";function satLightSync(){if(!satMap||!satReady)return;var m=satMap.getZoom()<5.5?"sun":"view";if(m!==satLightMode){satLightMode=m;satMap.setLight(satLight());}}
-function satLight(){if(satMap&&satMap.getZoom()>=5.5)return {anchor:"viewport",position:[1.15,180,10],color:"#DDE9FF",intensity:0.4};return NIGHT?sunLight(new Date()):{anchor:"viewport",position:[1.15,210,30],color:"#FFFFFF",intensity:0.4}}
+/* close in, a sun fixed to the map from the southwest and 40 degrees up, so each side of a building takes its own shade */
+function satLight(){if(satMap&&satMap.getZoom()>=5.5)return {anchor:"map",position:[1.15,210,40],color:"#FFF8EC",intensity:0.45};return NIGHT?sunLight(new Date()):{anchor:"viewport",position:[1.15,210,30],color:"#FFFFFF",intensity:0.4}}
 /* clouds: latest NASA VIIRS true color (GIBS), keeping only bright colorless pixels; fades out on zoom */
 var CLOUDS=false,cloudBusy=false;
 function cloudsWanted(){try{return localStorage.getItem("watcher-clouds")!=="off"}catch(e){return true}}
@@ -4512,8 +4513,10 @@ function setTerrain(on){TERR=on;document.body.classList.toggle("terr3d",on);docu
       /* 3D buildings from OpenStreetMap (via OpenFreeMap), only close in */
       satMap.addSource("ofm",{type:"vector",url:"https://tiles.openfreemap.org/planet"});
       satMap.addLayer({id:"bldg",type:"fill-extrusion",source:"ofm","source-layer":"building",minzoom:14,
-        paint:{"fill-extrusion-color":"#DCD6C8","fill-extrusion-height":["coalesce",["get","render_height"],8],"fill-extrusion-base":["coalesce",["get","render_min_height"],0],
-          "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],14,0,15,0.92],"fill-extrusion-vertical-gradient":true},
+        /* solid, in light stone tones that cool slightly with height, so streets of low buildings and towers read apart */
+        paint:{"fill-extrusion-color":["interpolate",["linear"],["coalesce",["get","render_height"],8],0,"#E4E0D8",25,"#D9D6D0",80,"#CCCDCD",200,"#BAC2CC"],
+          "fill-extrusion-height":["coalesce",["get","render_height"],8],"fill-extrusion-base":["coalesce",["get","render_min_height"],0],
+          "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],14,0,15,1],"fill-extrusion-vertical-gradient":true},
         /* leave out OpenStreetMap's flat-topped boxes on the pyramids and great mounds */
         filter:["all"].concat(MONU.map(function(P){return [">",["distance",{type:"Point",coordinates:[P[2],P[1]]}],P[3]]}))},"ref");
       satMap.on("zoomend",function(){if(TERR&&satMap.getTerrain())satMap.setTerrain({source:"dem",exaggeration:terrEx(satMap.getZoom())})});}
