@@ -29,7 +29,7 @@ A static site with no build step and no server. GitHub Pages serves the `main` b
 | `ISSUES.md` | Open and closed issues |
 | `docs/audits/` | Dated audit reports |
 
-Loaded from other services at runtime: MapLibre GL 5.24.0 (jsDelivr, with an integrity check), Google Fonts, map tiles (Esri imagery and labels, OpenFreeMap street map, AWS terrain, NASA GIBS clouds and night lights). If they're unavailable, the site still works with its built-in drawn globe.
+Loaded from other services at runtime: MapLibre GL 5.24.0 (jsDelivr, with an integrity check), Google Fonts, map tiles (Esri imagery and labels, OpenFreeMap street map, AWS terrain, NASA GIBS clouds and night lights, Open-Meteo cloud cover over dark polar regions). If they're unavailable, the site still works with its built-in drawn globe.
 
 ## Running it locally
 
@@ -72,7 +72,7 @@ node tools/build-pages.mjs
 
 ## Credits
 
-Satellite imagery and place labels © Esri, Maxar, Earthstar Geographics and the GIS User Community. Street map © OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Terrain: Mapzen / AWS Terrain Tiles. Clouds and night lights: NASA GIBS. Fonts: Barlow, Barlow Condensed and Cormorant Garamond (SIL Open Font License). Sources for each entry are listed in its details panel.
+Satellite imagery and place labels © Esri, Maxar, Earthstar Geographics and the GIS User Community. Street map © OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Terrain: Mapzen / AWS Terrain Tiles. Clouds and night lights: NASA GIBS. Weather-model cloud cover over dark polar regions: Open-Meteo (CC BY 4.0). Fonts: Barlow, Barlow Condensed and Cormorant Garamond (SIL Open Font License). Sources for each entry are listed in its details panel.
 
 Images, agency seals, map data and bundled code are credited with their sources and licenses in `CREDITS.md`. The source of the town outlines and names is still unconfirmed (see `ISSUES.md`).
 
