@@ -458,6 +458,8 @@ header>.tb{min-height:36px}
 .pb .facts{font-size:15.5px;line-height:1.6;max-width:none}
 .pb .facts p{margin:0 0 12px}
 .kf{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:4px 0 18px;padding:12px 14px;border:1px solid var(--hair);border-radius:10px;background:var(--card);font-size:14px}
+.sech{margin:18px 0 6px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:var(--ink2)}
+.sech:first-child{margin-top:4px}
 .kf dt{color:var(--ink2);font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:500;letter-spacing:.05em;text-transform:uppercase;font-size:12.5px;padding-top:2px}
 .kf dd{margin:0}
 sup.cn{line-height:0;font-size:11px;margin-left:1px}
@@ -2152,6 +2154,11 @@ var SRC={
 "medium-baltic":["The Baltic Sea Anomaly","Ancient Nerds (Medium)","","https://medium.com/@ancientnerdsdao/the-baltic-sea-anomaly-ac435332954a","news"]};
 var STYPE={doc:"Official document",news:"News or analysis",ref:"Reference",arch:"Archive",pub:"Publisher listing",book:"Book",web:"Website"};
 /* citations: entry id -> [[paragraph, a phrase in the claim, "source keys"]]; the number goes at the end of that sentence */
+/* fuller write-ups: MORE adds paragraphs after an entry's own text (cited in CITE by their running paragraph number), shown under the
+   headings "What happened", "What was claimed" and "What's known now"; KF adds rows to the entry's key facts table */
+var MORE={};
+var KF={};
+var SECH=["What happened","What was claimed","What\u2019s known now"];
 var CITE={
 "congress":[[0,"Creates and funds","aaro-wiki"],[1,"FY2022 NDAA","aaro-memo aaro-wiki"]],
 "armed":[[0,"Write the NDAA","aaro-wiki"]],
@@ -4036,7 +4043,7 @@ function citeBlock(id,paras,pre){pre=pre||"src-";var C=CITE[id]||[],ord=[],num={
     ins.sort(function(x,y){return x[0]-y[0]});var h="",last=0;
     ins.forEach(function(x){h+=esc(t.slice(last,x[0]));last=x[0];var ns=x[1].filter(function(k){return SRC[k]}).map(function(k){if(!num[k]){ord.push(k);num[k]=ord.length;}return num[k]}).sort(function(a,b){return a-b});
       h+='<sup class="cn">'+ns.map(function(n){return '<a href="#'+pre+n+'" data-ref="'+pre+n+'" aria-label="Source '+n+'">'+n+'</a>'}).join("")+'</sup>';});
-    return '<p>'+h+esc(t.slice(last))+'</p>';});var paraHtml=html;html=html.join("");
+    return (MORE[id]&&SECH[pi]?'<h4 class="sech">'+SECH[pi]+'</h4>':'')+'<p>'+h+esc(t.slice(last))+'</p>';});var paraHtml=html;html=html.join("");
   var src=ord.length?'<h3>Sources</h3><ol class="srcs">'+ord.map(function(k,i){var S=SRC[k];return '<li id="'+pre+(i+1)+'"><span class="sty '+S[4]+'">'+(STYPE[S[4]]||"Source")+'</span><a href="'+esc(S[3])+'" target="_blank" rel="noopener noreferrer">'+esc(S[0])+' <span aria-hidden="true">&#8599;</span></a><span class="spb">'+esc(S[1]+(S[2]?", "+S[2]:""))+'</span></li>'}).join("")+'</ol>'
     :'<h3>Sources</h3><p class="nocite">Claim-by-claim citations haven’t been added to this entry yet. The links below are general references to start from.</p>';
   var chip=ord.length?'<span class="pill cited">'+ord.length+(ord.length===1?" source":" sources")+' cited</span> ':'<span class="pill pend">Citations pending</span> ';
@@ -5729,10 +5736,10 @@ function open(id,editName){
   if(n.c)pill+='<span class="pill'+(n.c==="uap"?" a":"")+'">'+CATS[n.c]+'</span> '+(n.u?'<span class="pill a">UAP history</span>':'');
   if(n.custom==="tree")pill+='<span class="pill">Added by you</span>';
   if(isTree(cid)){var rt=rootOf(cid);if(rt&&rt.cn)pill='<span class="pill ctry">'+(FLAGS[rt.id]?'<img class="pflag" src="'+FLAGS[rt.id]+'" alt="" aria-hidden="true">':'')+esc(rt.cn)+'</span> '+pill;}
-  var d=(Array.isArray(n.d)?n.d:[n.d]).filter(Boolean),cb=citeBlock(cid,d);
+  var d=(Array.isArray(n.d)?n.d:[n.d]).filter(Boolean).concat(MORE[cid]||[]),cb=citeBlock(cid,d);
   var eb=isPin(cid)?"Place":isTree(cid)?(n.k==="secret"?"Secret program":n.k==="closed"?"Closed program":n.k==="active"?"Active office":"Organization"):tl?(tl.kind==="book"?"Book":tl.kind==="film"?(FILMX[tl.id]&&FILMX[tl.id].fmt||"Film or TV"):tl.own?"Milestone":"Event")+" \u00b7 "+(tl.yr||""):"";
   var par=isTree(cid)&&n.p?findItem(n.p):null,kf=isTree(cid)?kfHtml([["Part of",par&&par.t],["Status",n.st],["Assessment",n.v]]):isPin(cid)?kfHtml([["Where",n.s],["Coordinates",fmtLL(n.lat,n.lon)],["Type",CATS[n.c]]]):
-    kfHtml([["Year",tl&&tl.yr?String(tl.yr):""],["Office",tl&&tl.tid&&findItem(tl.tid)?findItem(tl.tid).t:""],["Place",tl&&tl.pid&&findItem(tl.pid)?findItem(tl.pid).t:""],["By",(n.au||[]).map(function(a){return PBy[a]?PBy[a].t:/^pp-/.test(a)?"":a}).filter(Boolean).join(", ")]]);
+    kfHtml([["Year",tl&&tl.yr?String(tl.yr):""],["Office",tl&&tl.tid&&findItem(tl.tid)?findItem(tl.tid).t:""],["Place",tl&&tl.pid&&findItem(tl.pid)?findItem(tl.pid).t:""],["By",(n.au||[]).map(function(a){return PBy[a]?PBy[a].t:/^pp-/.test(a)?"":a}).filter(Boolean).join(", ")]]);if(KF[cid]){var kx=kfHtml(KF[cid]);kf=kf?kf.replace(/<\/dl>$/,kx.replace(/^<dl class="kf">/,"")):kx;};
   var edit=n.custom?'<h3>Name and description</h3><input id="en" maxlength="60" value="'+esc(n.t)+'" aria-label="Name"><input id="es" maxlength="60" style="margin-top:8px" value="'+esc(n.s||"")+'" placeholder="Short description (optional)" aria-label="Description"><div class="err" id="ee"></div><div class="row"><button id="eb">Save name</button></div>':'';
   var branch=!isTree(n.id)||n.custom==="pin"||n.c?'':'<h3>Add a branch under this box</h3><input id="cn" placeholder="Name, such as Senate Intelligence Committee" maxlength="60"><input id="cs" placeholder="Short description (optional)" maxlength="60" style="margin-top:8px"><div class="err" id="ce"></div><div class="row"><button id="ca">Add branch</button></div>';
   panel.innerHTML='<div class="ph">'+logoImg(n.own?n:(tl&&tl.tid?{id:tl.tid}:n),"plg")+'<div style="flex:1">'+(eb?'<p class="eb">'+esc(eb)+'</p>':'')+'<h2>'+esc(n.t)+'</h2>'+(n.s&&!isPin(cid)&&!(tl&&n.s===String(tl.yr))?'<p>'+esc(n.s)+'</p>':'')+'</div>'+backBtn()+linkBtn()+wideBtn()+minBtn(n.t)+'<button class="sq" id="pc" aria-label="Close details">&times;</button></div>'+
@@ -6279,7 +6286,7 @@ function lTitle(l){if(l[0]==="timeline"){var e=TLById[l[1]];return e?(e.type==="
 function openPerson(id){var p=PBy[id];if(!p)return;var hsc=histNote({k:"person",id:id,m:mode,t:p.t});selId=null;render();
   var conn=p.L.filter(function(l){return l[0]==="timeline"?TLById[l[1]]:findItem(l[1])}).map(function(l){
     return '<button class="conn" data-go="'+l[0]+'" data-id="'+l[1]+'"><span class="cv">'+VNAME[l[0]]+'</span><span class="ct">'+esc(lTitle(l))+'</span><span class="cw">'+esc(l[2])+'</span></button>'}).join("");
-  var cb=citeBlock(id,p.d);
+  var cb=citeBlock(id,p.d.concat(MORE[id]||[]));
   var ph=PHOTO[id];
   panel.innerHTML='<div class="ph">'+(ph?'<img class="pphoto" tabindex="0" role="button" title="Enlarge" src="img/people/'+id+'.'+ph[0]+'" alt="'+esc(p.t)+'" width="64" height="64" decoding="async" onerror="this.remove()">':'')+'<div style="flex:1"><p class="eb">'+(p.kind?"Reported being":"Person")+'</p><h2>'+esc(p.t)+'</h2><p>'+esc(p.s)+'</p></div>'+backBtn()+linkBtn()+wideBtn()+minBtn(p.t)+'<button class="sq" id="pc" aria-label="Close details">&times;</button></div>'+
   '<div class="pb">'+(ph?'<p class="pcred">Photo: '+esc(ph[1])+', <a href="'+esc(ph[3])+'" target="_blank" rel="noopener">'+esc(ph[2])+'</a>, via Wikimedia Commons</p>':'')+cb.chip+'<div class="facts" style="margin-top:6px">'+cb.html+'</div>'+
