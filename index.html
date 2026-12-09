@@ -4371,19 +4371,31 @@ function irKelvin(s){for(var j=1;j<IRK.length;j++)if(s<=IRK[j][0]){var a=IRK[j-1
 function cloudIR(path,abort,d,raw,W,H){var G="https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/",dy=function(k){return new Date(Date.now()-k*864e5).toISOString().slice(0,10)},
     srcs=[[0,"VIIRS_NOAA20"],[0,"VIIRS_SNPP"],[1,"VIIRS_NOAA20"],[1,"VIIRS_SNPP"]].map(function(e){return G+e[1]+"_Brightness_Temp_BandI5_Night/default/"+dy(e[0])+"/GoogleMapsCompatible_Level9/"+path.replace(/\.jpg$/,".png")});
   return Promise.all(srcs.map(function(u){return cloudFetch(u,abort).catch(function(e){if(e&&e.name==="AbortError")throw e;return null})})).then(function(ims){
-    var t=document.createElement("canvas");t.width=W;t.height=H;var tc=t.getContext("2d",{willReadFrequently:true});
+    var t=document.createElement("canvas");t.width=W;t.height=H;var tc=t.getContext("2d",{willReadFrequently:true}),N=W*H,T=new Float32Array(N),q,k;
+    /* first the temperature of each dark pixel, newest pass first */
     ims.forEach(function(im){if(!im)return;tc.clearRect(0,0,W,H);tc.drawImage(im,0,0,W,H);var o=tc.getImageData(0,0,W,H).data;
-      for(var q=0;q<d.length;q+=4){if(raw[q]+raw[q+1]+raw[q+2]>12||o[q+3]<200)continue;
-        var T=irKelvin(o[q]+o[q+1]+o[q+2]),a=Math.max(0,Math.min(1,(250-T)/26));a=Math.pow(a,1.5);
-        d[q]=d[q+1]=226;d[q+2]=232;d[q+3]=Math.round(a*190);raw[q]=raw[q+1]=raw[q+2]=128;}});
-    t.width=t.height=0;});}
+      for(k=0;k<N;k++){q=k*4;if(T[k]||raw[q]+raw[q+1]+raw[q+2]>12||o[q+3]<200)continue;T[k]=irKelvin(o[q]+o[q+1]+o[q+2]);}});
+    t.width=t.height=0;
+    /* in polar winter the ground is as cold as many clouds, so cloud is judged against its surroundings: each block's typical
+       clear surface is the warmer end of its temperatures, smoothed over neighbouring blocks, and pixels well below it are cloud */
+    var B=32,bw=Math.ceil(W/B),bh=Math.ceil(H/B),R=new Float32Array(bw*bh),x,y,bx,by;
+    for(by=0;by<bh;by++)for(bx=0;bx<bw;bx++){var v=[];for(y=by*B;y<Math.min(H,by*B+B);y+=2)for(x=bx*B;x<Math.min(W,bx*B+B);x+=2){var tv=T[y*W+x];if(tv)v.push(tv)}
+      if(v.length){v.sort(function(a,b){return a-b});R[by*bw+bx]=v[Math.floor(v.length*0.8)]}}
+    var R2=new Float32Array(bw*bh);for(by=0;by<bh;by++)for(bx=0;bx<bw;bx++){var sum=0,n=0;for(var j=-1;j<=1;j++)for(var i=-1;i<=1;i++){var X=bx+i,Y=by+j;if(X>=0&&Y>=0&&X<bw&&Y<bh&&R[Y*bw+X]){sum+=R[Y*bw+X];n++}}R2[by*bw+bx]=n?sum/n:0}
+    /* the reference is blended smoothly between block centres, so no block edges show */
+    function refAt(x,y){var fx=Math.max(0,Math.min(bw-1,x/B-0.5)),fy=Math.max(0,Math.min(bh-1,y/B-0.5)),x0=fx|0,y0=fy|0,x1=Math.min(bw-1,x0+1),y1=Math.min(bh-1,y0+1),ux=fx-x0,uy=fy-y0,
+      c=[[R2[y0*bw+x0],(1-ux)*(1-uy)],[R2[y0*bw+x1],ux*(1-uy)],[R2[y1*bw+x0],(1-ux)*uy],[R2[y1*bw+x1],ux*uy]],sv=0,sw=0;
+      for(var m=0;m<4;m++)if(c[m][0]){sv+=c[m][0]*c[m][1];sw+=c[m][1]}return sw?sv/sw:0}
+    for(y=0;y<H;y++)for(x=0;x<W;x++){k=y*W+x;if(!T[k])continue;var ref=refAt(x,y)||T[k];
+      var a=Math.max(0,Math.min(1,(ref-T[k]-2)/16)),c=Math.max(0,Math.min(1,(232-T[k])/14));a=Math.pow(Math.max(a,c),1.25);
+      q=k*4;d[q]=d[q+1]=226;d[q+2]=232;d[q+3]=Math.round(a*200);raw[q]=raw[q+1]=raw[q+2]=128;}});}
 /* NASA posts each day in passes and leaves black where data is missing; tiles are patched from the other satellite and the previous day */
 var cloudSrcs=[];
 function cloudFetch(u,abort){return fetch(u,{signal:abort&&abort.signal}).then(function(r){if(!r.ok)throw new Error("tile "+r.status);return r.blob()})
   .then(function(b){return createImageBitmap(b)})}
 /* finished cloud tiles are cached for a few hours; the cache key changes every 6 hours and with each new NASA day */
 var CLOUDKEY="";
-function cloudCacheKey(path){return "https://uapwatcher.net/__clouds/ir1-"+CLOUDKEY+"/"+path.replace(/\.jpg$/,".png")}
+function cloudCacheKey(path){return "https://uapwatcher.net/__clouds/ir2-"+CLOUDKEY+"/"+path.replace(/\.jpg$/,".png")}
 function cloudTile(params,abort){var m=params.url.match(/clouds:\/\/(\d+)\/(\d+)\/(\d+)/),path=m[1]+"/"+m[2]+"/"+m[3]+".jpg",cv=document.createElement("canvas"),cx,img,i=0,cache=null;
   function gaps(d){var n=0;for(var k=0;k<d.length;k+=4)if(d[k]+d[k+1]+d[k+2]<=12)n++;return n/(d.length/4)}
   /* the first image becomes the tile, later ones fill its gaps (mask widened 2px to hide pass seams) */
@@ -4429,7 +4441,7 @@ function cloudsLoad(){if(cloudBusy)return;cloudBusy=true;
   /* newest first, VIIRS only: MODIS posts sooner but its ocean sun glare reads as false cloud */
   cloudSources().then(function(srcs){cloudSrcs=srcs;cloudBusy=false;
     if(cloudSrcs.length){var nw=new Date();CLOUDKEY=nw.toISOString().slice(0,10)+"-"+Math.floor(nw.getUTCHours()/6);
-      if(window.caches)caches.open("watcher-clouds").then(function(c){return c.keys().then(function(ks){ks.forEach(function(r){if(r.url.indexOf("/ir1-"+CLOUDKEY+"/")<0)c.delete(r)})})}).catch(function(){});}
+      if(window.caches)caches.open("watcher-clouds").then(function(c){return c.keys().then(function(ks){ks.forEach(function(r){if(r.url.indexOf("/ir2-"+CLOUDKEY+"/")<0)c.delete(r)})})}).catch(function(){});}
     if(!cloudSrcs.length){hint.textContent="Couldn't load cloud imagery from NASA right now.";return;}
     if(!satMap)return;
     if(!window.__cloudProto){maplibregl.addProtocol("clouds",cloudTile);window.__cloudProto=true;}
