@@ -40,6 +40,7 @@ function literal(name, after = "var " + name + "=") {
   }
   return vm.runInNewContext("(" + app.slice(j, k + 1) + ")", {NOWY: 2100});
 }
+const MORE = literal("MORE") || {}, KF = literal("KF") || {};
 const SRC = literal("SRC") || {}, CITE = literal("CITE") || {}, CLAIMS = literal("CLAIMS") || [], CLST = literal("CLST") || {};
 const BASE = literal("BASE") || [], TLM = literal("TLM") || [], TLBK = literal("TLBK") || [];
 const PEOPLE = (literal("PEOPLE") || []).concat(literal("PEOPLE+", "PEOPLE=PEOPLE.concat(") || []);
@@ -82,6 +83,7 @@ const SECTIONS = {
 };
 const entries = [], byId = new Map();
 function addEntry(e) {
+  if (MORE[e.id]) e.d = paras(e.d).concat(MORE[e.id]);
   const used = new Set(entries.filter(x => x.sec === e.sec).map(x => x.slug));
   let slug = slugify(e.title), n = 2;
   while (used.has(slug)) slug = slugify(e.title) + "-" + n++;
@@ -235,7 +237,8 @@ ${body}
 function entryPage(e) {
   const url = SITE + e.path, ci = cited(e), img = image(e), meta = metaLine(e);
   const status = e.sec === "claims" ? `<p class="status st-${esc(e.raw.st)}"><strong>${esc((CLST[e.raw.st] || [e.raw.st])[0])}</strong> · ${esc((CLST[e.raw.st] || ["", ""])[1])}</p>` : "";
-  const heads = e.sec === "claims" ? ["The claim", "The official record"] : null;
+  const heads = e.sec === "claims" ? ["The claim", "The official record"] : MORE[e.id] ? ["What happened", "What was claimed", "What’s known now"] : null;
+  const kf = KF[e.id] ? `<dl class="kf">${KF[e.id].map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>` : "";
   const fig = img ? `<figure class="${img.portrait ? "portrait" : "banner"}"><img src="../../${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy"><figcaption>${esc(img.credit)}${img.url ? ` (<a href="${esc(img.url)}" rel="noopener">source</a>)` : ""}</figcaption></figure>` : "";
   const sec = SECTIONS[e.sec];
   const body = `<p class="crumb"><a href="../../browse/">Browse</a> › <a href="../">${esc(sec.title)}</a></p>
@@ -246,6 +249,7 @@ ${meta ? `<p class="meta">${esc(meta)}</p>` : ""}
 ${e.sec === "books" && (e.raw[3] || []).length ? `<p class="by">By ${(e.raw[3] || []).map(a => { const t = authorPage(a); return t ? `<a href="../../${t.path}">${esc(t.title)}</a>` : esc(a); }).join(", ")}</p>` : ""}
 ${status}
 ${fig}
+${kf}
 ${bodyParas(e, ci, heads)}
 <p class="open"><a class="btn" href="../../${e.hash}">Open in the interactive Watcher</a></p>
 ${related(e)}
@@ -316,7 +320,7 @@ a{color:var(--link)}
 main{max-width:760px;margin:0 auto;padding:22px 20px 40px}
 h1{font:600 2.1rem/1.15 "Cormorant Garamond",Georgia,serif;margin:6px 0 6px}
 h2{font-size:1.05rem;margin:28px 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
-.sub{color:var(--ink2);margin:0 0 6px;font-size:1.05rem}.by{margin:0 0 12px;font-size:1.05rem}.meta{color:var(--ink2);font-size:.95rem;margin:0 0 14px}
+.sub{color:var(--ink2);margin:0 0 6px;font-size:1.05rem}.kf{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:4px 0 18px;padding:12px 14px;border:1px solid #d9dee3;border-radius:10px;font-size:.95rem}.kf dt{color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;padding-top:2px}.kf dd{margin:0}.by{margin:0 0 12px;font-size:1.05rem}.meta{color:var(--ink2);font-size:.95rem;margin:0 0 14px}
 .crumb{font-size:.9rem;color:var(--ink2);margin:0}
 .status{border-left:4px solid var(--amber);padding:6px 12px;background:var(--card);border-radius:4px}
 figure{margin:16px 0}figure img{max-width:100%;height:auto;border-radius:6px;display:block}

@@ -70,7 +70,7 @@ function dupKeys(name) {
   }
 }
 for (const t of ["SRC", "CITE", "IMG", "PHOTO", "LINKS", "PALIAS"]) dupKeys(t);
-const SRC = literal("SRC") || {}, CITE = literal("CITE") || {}, CLAIMS = literal("CLAIMS") || [], CLST = literal("CLST") || {};
+const SRC = literal("SRC") || {}, CITE = literal("CITE") || {}, MORE = literal("MORE") || {}, KF = literal("KF") || {}, CLAIMS = literal("CLAIMS") || [], CLST = literal("CLST") || {};
 const BASE = literal("BASE") || [], TLM = literal("TLM") || [], TLE = literal("TLE") || [], TLP = literal("TLP") || [], TLBK = literal("TLBK") || [];
 const PEOPLE = (literal("PEOPLE") || []).concat(literal("PEOPLE+", "PEOPLE=PEOPLE.concat(") || []);
 const pins = mapdata.pins || [];
@@ -101,6 +101,15 @@ const text = {};
 CLAIMS.forEach(c => text[c.id] = [c.c, c.r]); PEOPLE.forEach(p => text[p.id] = p.d); pins.forEach(p => text[p.id] = [p.d]);
 TLM.forEach(m => text[m[0]] = [m[5]]); TLBK.forEach(b => text["tl-b-" + b[0]] = [b[4]]);
 BASE.forEach(n => text[n.id] = Array.isArray(n.d) ? n.d : [n.d]);
+for (const [id, list] of Object.entries(MORE)) {
+  if (!text[id]) { err(`MORE has paragraphs for unknown entry ${id}`); continue; }
+  if (!Array.isArray(list) || list.some(t => typeof t !== "string" || !t)) err(`MORE.${id} must be a list of paragraphs`);
+  else text[id] = text[id].concat(list);
+}
+for (const [id, rows] of Object.entries(KF)) {
+  if (!text[id]) err(`KF has key facts for unknown entry ${id}`);
+  if (!Array.isArray(rows) || rows.some(r => !Array.isArray(r) || r.length !== 2 || !r[0] || !r[1])) err(`KF.${id} must be a list of [label, value] rows`);
+}
 const used = new Set();
 for (const [id, list] of Object.entries(CITE)) {
   if (!ids.has(id)) { err(`citations for unknown entry ${id}`); continue; }
