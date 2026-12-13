@@ -4396,16 +4396,18 @@ function nightLightsLoad(i){if(i>=BM_URLS.length)return;var Z=3,N=8,T=NW/N,cv=do
     im.onload=function(){cx.drawImage(im,x*T,y*T,T,T);done()};im.onerror=function(){bad=true;done()};im.src=BM_URLS[i]+Z+"/"+y+"/"+x+(i?".jpg":".png");})(x,y);
   function done(){if(--left)return;if(bad){nightLightsLoad(i+1);return;}
     try{nightLights=cx.getImageData(0,0,NW,NW).data;nightDraw();}catch(e){nightLightsLoad(i+1)}}}
+/* weight of the night layer by latitude: it hands over to the polar cap layer between 84.3 and 84.6 degrees */
+function nightPoleW(la){var t=(84.6-Math.abs(la))/0.3;return t>=1?1:t<=0?0:t*t*(3-2*t)}
 function nightDraw(){if(!satMap||!satReady)return;var s=sunPos(Date.now()),sd=Math.sin(s.lat*DEG),cd=Math.cos(s.lat*DEG),cv=document.createElement("canvas");cv.width=cv.height=NW;
   var cx=cv.getContext("2d"),img=cx.createImageData(NW,NW),o=img.data,L=nightLights,cl=new Float32Array(NW);
   for(var x=0;x<NW;x++)cl[x]=Math.cos(((x+0.5)/NW*360-180-s.lon)*DEG);
-  for(var y=0;y<NW;y++){var ph=Math.atan(Math.sinh(Math.PI*(1-2*(y+0.5)/NW))),a1=Math.sin(ph)*sd,b1=Math.cos(ph)*cd;
-    for(x=0;x<NW;x++){var el=a1+b1*cl[x],f=(0.06-el)/0.26;if(f<=0)continue;if(f>1)f=1;f=f*f*(3-2*f);
+  for(var y=0;y<NW;y++){var ph=Math.atan(Math.sinh(Math.PI*(1-2*(y+0.5)/NW))),a1=Math.sin(ph)*sd,b1=Math.cos(ph)*cd,pw=nightPoleW(ph/DEG);if(pw<=0)continue;
+    for(x=0;x<NW;x++){var el=a1+b1*cl[x],f=(0.06-el)/0.26;if(f<=0)continue;if(f>1)f=1;f=f*f*(3-2*f)*pw;
       var i=(y*NW+x)*4,a=0.72*f,lf=0;if(L){lf=Math.min(1,(L[i]*0.3+L[i+1]*0.59+L[i+2]*0.11)/255*1.6)*f;}
       var A=a+(1-a)*lf,k=lf/A,m=a*(1-lf)/A;
       o[i]=m*4+k*255;o[i+1]=m*7+k*214;o[i+2]=m*18+k*150;o[i+3]=A*255;}}
   cx.putImageData(img,0,0);var url=cv.toDataURL("image/png"),src=satMap.getSource("night");
-  if(src)src.updateImage({url:url,coordinates:NIGHT_BOX});
+  polarRefresh();if(src)src.updateImage({url:url,coordinates:NIGHT_BOX});
   else{satMap.addSource("night",{type:"image",url:url,coordinates:NIGHT_BOX});
     satMap.addLayer({id:"night",type:"raster",source:"night",layout:{visibility:NIGHT?"visible":"none"},paint:{"raster-fade-duration":0,"raster-opacity":["interpolate",["linear"],["zoom"],3.5,1,6.5,0]}},"ref");}
   satMap.setLight(satLight());}
@@ -4429,24 +4431,27 @@ function cloudFeather(d,W,H,src,z){var R=Math.max(8,Math.min(64,4.3*Math.pow(2,z
   for(y=0;y<h;y++)for(x=0;x<w;x++){k=y*w+x;var v=D[k];if(x>0)v=Math.min(v,D[k-1]+1);if(y>0){v=Math.min(v,D[k-w]+1);if(x>0)v=Math.min(v,D[k-w-1]+1.41);if(x<w-1)v=Math.min(v,D[k-w+1]+1.41)}D[k]=v}
   for(y=h-1;y>=0;y--)for(x=w-1;x>=0;x--){k=y*w+x;var u=D[k];if(x<w-1)u=Math.min(u,D[k+1]+1);if(y<h-1){u=Math.min(u,D[k+w]+1);if(x<w-1)u=Math.min(u,D[k+w+1]+1.41);if(x>0)u=Math.min(u,D[k+w-1]+1.41)}D[k]=u}
   for(y=0;y<H;y++)for(x=0;x<W;x++){var e=D[((y/B)|0)*w+((x/B)|0)]*B;if(e<R){var t=e/R;k=(y*W+x)*4;d[k+3]=Math.round(d[k+3]*t*t*(3-2*t))}}}
-/* where the daylight images are black (polar night, mostly the Arctic or Antarctic winter), clouds come from the same
-   satellites' night infrared pass instead: colder cloud tops read as thicker cloud. Brightness in NASA's color scale for
-   this layer rises with temperature, so the sum of a pixel's red, green and blue maps back to kelvin */
-var IRK=[[0,180],[212,200],[261,210],[305,220],[348,230],[393,240],[420,250],[441,260],[461,270],[765,340]];
-function irKelvin(s){for(var j=1;j<IRK.length;j++)if(s<=IRK[j][0]){var a=IRK[j-1],b=IRK[j];return a[1]+(b[1]-a[1])*(s-a[0])/(b[0]-a[0])}return 340}
-/* weather-model cloud cover (Open-Meteo, the current hour) on a 4 x 8 degree grid poleward of 46 degrees: fetched at most once an
-   hour per hemisphere and only when a tile there has dark gaps. Where the infrared shows little (winter cloud over ice), it
-   fills in the overcast the model says is there */
-var CCG={},CCR=11,CCC=45;
+/* where the daylight images are black (polar night: the Arctic or Antarctic winter) there are no photos to take clouds from, so
+   cloud there comes from weather-model cloud cover (Open-Meteo, the current hour) on a 4 x 8 degree grid poleward of 46 degrees,
+   fetched at most once an hour per hemisphere and only when a tile there has dark gaps. Night infrared was tried and dropped:
+   at globe scale it arrives as square patches from passes hours apart, which showed as blocks */
+var CCG={},CCR=11,CCC=45,ccMiss={},ccTries={},cloudRev=0;
 function ccGrid(north){if(CCG[north])return CCG[north];var la=[],lo=[],i,j,key="watcher-cc-"+(north?"n":"s"),hr=new Date().toISOString().slice(0,13);
   try{var c=JSON.parse(sessionStorage.getItem(key)||"null");if(c&&c.h===hr&&c.v)return CCG[north]=Promise.resolve(c.v);}catch(e){}
   for(i=0;i<CCR;i++)for(j=0;j<CCC;j++){la.push((north?1:-1)*(46+4*i));lo.push(-176+8*j);}
   return CCG[north]=fetch("https://api.open-meteo.com/v1/forecast?latitude="+la.join(",")+"&longitude="+lo.join(",")+"&current=cloud_cover&timezone=GMT")
     .then(function(r){if(!r.ok)throw new Error("cloud cover "+r.status);return r.json()})
-    .then(function(d){var v=d.map(function(x){return x.current&&x.current.cloud_cover!=null?x.current.cloud_cover/100:0});try{sessionStorage.setItem(key,JSON.stringify({h:hr,v:v}))}catch(e){}return v})
-    .catch(function(){var p0=CCG[north];setTimeout(function(){if(CCG[north]===p0)CCG[north]=null},3e5);return null});}
-/* cover (0 to 1) at a point, blended between grid points; -1 equatorward of the grid */
-function ccAt(v,lat,lon){var fy=(Math.abs(lat)-46)/4;if(fy<-0.5)return -1;fy=Math.max(0,Math.min(CCR-1,fy));
+    .then(function(d){var v=d.map(function(x){return x.current&&x.current.cloud_cover!=null?x.current.cloud_cover/100:0});try{sessionStorage.setItem(key,JSON.stringify({h:hr,v:v}))}catch(e){}
+      /* tiles drawn while the model was unavailable are redrawn, so the dark area doesn't end up half filled */
+      if(ccMiss[north]){ccMiss[north]=0;cloudRefresh();}return v})
+    /* on failure, retry a few times five minutes apart */
+    .catch(function(){var p0=CCG[north];ccTries[north]=(ccTries[north]||0)+1;setTimeout(function(){if(CCG[north]===p0){CCG[north]=null;if(ccTries[north]<4)ccGrid(north)}},3e5);return null});}
+function cloudRefresh(){var src=satMap&&satMap.getSource("clouds");if(src&&src.setTiles)src.setTiles(["clouds://{z}/{y}/{x}?r="+(++cloudRev)])}
+/* cover (0 to 1) at a point, blended between grid points; -1 equatorward of the grid. Toward the pole the 8-degree columns crowd
+   together, so neighbouring columns are averaged in over about the grid's north-south spacing (else the cover streaks toward the pole) */
+function ccAt(v,lat,lon){var K=Math.min(8,Math.floor(0.5/Math.max(0.06,Math.cos(lat*DEG))-0.5));if(K<1)return ccAt1(v,lat,lon);
+  var sv=0,sw=0;for(var j=-K;j<=K;j++){var w=K+1-Math.abs(j),c=ccAt1(v,lat,lon+8*j);if(c<0)return c;sv+=c*w;sw+=w}return sv/sw}
+function ccAt1(v,lat,lon){var fy=(Math.abs(lat)-46)/4;if(fy<-0.5)return -1;fy=Math.max(0,Math.min(CCR-1,fy));
   var fx=((lon+176)/8%CCC+CCC)%CCC,x0=fx|0,x1=(x0+1)%CCC,ux=fx-x0,y0=fy|0,y1=Math.min(CCR-1,y0+1),uy=fy-y0,g=function(y,x){return v[y*CCC+x]};
   return (g(y0,x0)*(1-ux)+g(y0,x1)*ux)*(1-uy)+(g(y1,x0)*(1-ux)+g(y1,x1)*ux)*uy}
 /* the model grid is coarse, so its cover is broken up with soft fixed noise (tied to latitude and longitude, so it doesn't jump
@@ -4454,43 +4459,28 @@ function ccAt(v,lat,lon){var fy=(Math.abs(lat)-46)/4;if(fy<-0.5)return -1;fy=Mat
 function ccHash(x,y){var h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
 function ccNoise(x,y){var x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy),
     a=ccHash(x0,y0),b=ccHash(x0+1,y0),c=ccHash(x0,y0+1),e=ccHash(x0+1,y0+1);return (a*(1-ux)+b*ux)*(1-uy)+(c*(1-ux)+e*ux)*uy}
-function ccTex(lat,lon){var k=Math.cos(lat*DEG),x=lon*k/2.2,y=lat/2.2;return 0.5*ccNoise(x,y)+0.3*ccNoise(x*2.3+17,y*2.3+5)+0.2*ccNoise(x*5.1+3,y*5.1+41)}
-function cloudIR(path,abort,d,raw,W,H){var G="https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/",dy=function(k){return new Date(Date.now()-k*864e5).toISOString().slice(0,10)},
-    srcs=[[0,"VIIRS_NOAA20"],[0,"VIIRS_SNPP"],[1,"VIIRS_NOAA20"],[1,"VIIRS_SNPP"]].map(function(e){return G+e[1]+"_Brightness_Temp_BandI5_Night/default/"+dy(e[0])+"/GoogleMapsCompatible_Level9/"+path.replace(/\.jpg$/,".png")});
-  var pz=path.split("/"),Z=+pz[0],TY=+pz[1],TX=parseInt(pz[2],10),n2=Math.pow(2,Z),north=TY<n2/2,
+/* noise coordinates centred on the pole (distance from it in degrees, turned by longitude), so the texture has the same scale in every direction */
+function ccTex(lat,lon){var r=(90-Math.abs(lat))/2.2,x=r*Math.cos(lon*DEG),y=r*Math.sin(lon*DEG);return 0.5*ccNoise(x,y)+0.3*ccNoise(x*2.3+17,y*2.3+5)+0.2*ccNoise(x*5.1+3,y*5.1+41)}
+/* fills the tile's dark gaps from the model; resolves false when the model was needed but couldn't be loaded (the tile isn't cached then) */
+function cloudDark(path,d,raw,W,H){var pz=path.split("/"),Z=+pz[0],TY=+pz[1],TX=parseInt(pz[2],10),n2=Math.pow(2,Z),north=TY<n2/2,
     edge=function(yy){return Math.atan(Math.sinh(Math.PI*(1-2*yy/n2)))*180/Math.PI},near=Math.max(Math.abs(edge(TY)),Math.abs(edge(TY+1)));
-  return Promise.all([Promise.all(srcs.map(function(u){return cloudFetch(u,abort).catch(function(e){if(e&&e.name==="AbortError")throw e;return null})})),
-      near>=44?ccGrid(north):null]).then(function(rs){var ims=rs[0],cc=rs[1],gap=new Uint8Array(W*H);
-    var t=document.createElement("canvas");t.width=W;t.height=H;var tc=t.getContext("2d",{willReadFrequently:true}),N=W*H,T=new Float32Array(N),q,k;
-    for(k=0;k<N;k++){q=k*4;if(raw[q]+raw[q+1]+raw[q+2]<=12)gap[k]=1;}
-    /* first the temperature of each dark pixel, newest pass first */
-    ims.forEach(function(im){if(!im)return;tc.clearRect(0,0,W,H);tc.drawImage(im,0,0,W,H);var o=tc.getImageData(0,0,W,H).data;
-      for(k=0;k<N;k++){q=k*4;if(T[k]||raw[q]+raw[q+1]+raw[q+2]>12||o[q+3]<200)continue;T[k]=irKelvin(o[q]+o[q+1]+o[q+2]);}});
-    t.width=t.height=0;
-    /* in polar winter the ground is as cold as many clouds, so cloud is judged against its surroundings: each block's typical
-       clear surface is the warmer end of its temperatures, smoothed over neighbouring blocks, and pixels well below it are cloud */
-    var B=32,bw=Math.ceil(W/B),bh=Math.ceil(H/B),R=new Float32Array(bw*bh),x,y,bx,by;
-    for(by=0;by<bh;by++)for(bx=0;bx<bw;bx++){var v=[];for(y=by*B;y<Math.min(H,by*B+B);y+=2)for(x=bx*B;x<Math.min(W,bx*B+B);x+=2){var tv=T[y*W+x];if(tv)v.push(tv)}
-      if(v.length){v.sort(function(a,b){return a-b});R[by*bw+bx]=v[Math.floor(v.length*0.8)]}}
-    var R2=new Float32Array(bw*bh);for(by=0;by<bh;by++)for(bx=0;bx<bw;bx++){var sum=0,n=0;for(var j=-1;j<=1;j++)for(var i=-1;i<=1;i++){var X=bx+i,Y=by+j;if(X>=0&&Y>=0&&X<bw&&Y<bh&&R[Y*bw+X]){sum+=R[Y*bw+X];n++}}R2[by*bw+bx]=n?sum/n:0}
-    /* the reference is blended smoothly between block centres, so no block edges show */
-    function refAt(x,y){var fx=Math.max(0,Math.min(bw-1,x/B-0.5)),fy=Math.max(0,Math.min(bh-1,y/B-0.5)),x0=fx|0,y0=fy|0,x1=Math.min(bw-1,x0+1),y1=Math.min(bh-1,y0+1),ux=fx-x0,uy=fy-y0,
-      c=[[R2[y0*bw+x0],(1-ux)*(1-uy)],[R2[y0*bw+x1],ux*(1-uy)],[R2[y1*bw+x0],(1-ux)*uy],[R2[y1*bw+x1],ux*uy]],sv=0,sw=0;
-      for(var m=0;m<4;m++)if(c[m][0]){sv+=c[m][0]*c[m][1];sw+=c[m][1]}return sw?sv/sw:0}
-    for(y=0;y<H;y++){var lat=edge(TY+(y+0.5)/H);for(x=0;x<W;x++){k=y*W+x;if(!gap[k])continue;var a=0;
-      if(T[k]){var ref=refAt(x,y)||T[k],ai=Math.max(0,Math.min(1,(ref-T[k]-2)/16)),c=Math.max(0,Math.min(1,(232-T[k])/14));a=Math.pow(Math.max(ai,c),1.25);}
-      /* the model's cover sets a floor, so overcast shows even where the infrared can't tell cloud from ice */
-      if(cc){var cv=ccAt(cc,lat,(TX+(x+0.5)/W)/n2*360-180);if(cv>=0){var lon=(TX+(x+0.5)/W)/n2*360-180,tx=ccTex(lat,lon),mf=Math.max(0,Math.min(1,(cv-0.15)/0.85));mf=mf*mf*(3-2*mf);
-        a=Math.max(a,mf*Math.max(0,Math.min(1,0.25+1.1*tx))*0.78);}}
-      if(!T[k]&&!(cc&&a>0))continue;
-      q=k*4;d[q]=d[q+1]=226;d[q+2]=232;d[q+3]=Math.round(a*200);raw[q]=raw[q+1]=raw[q+2]=128;}}});}
+  if(near<44)return Promise.resolve(true);
+  return ccGrid(north).then(function(cc){if(!cc){ccMiss[north]=1;return false}
+    for(var y=0;y<H;y++){var lat=edge(TY+(y+0.5)/H);for(var x=0;x<W;x++){var k=y*W+x,q=k*4;if(raw[q]+raw[q+1]+raw[q+2]>12)continue;
+      var lon=(TX+(x+0.5)/W)/n2*360-180,cv=ccAt(cc,lat,lon);if(cv<0)continue;
+      var mf=Math.max(0,Math.min(1,(cv-0.15)/0.85));mf=mf*mf*(3-2*mf);var a=mf*Math.max(0,Math.min(1,0.25+1.1*ccTex(lat,lon)))*0.78;
+      d[q]=d[q+1]=226;d[q+2]=232;d[q+3]=Math.round(a*200);raw[q]=raw[q+1]=raw[q+2]=128;}}return true});}
+/* the globe stretches each layer's last row (85 degrees) over the pole, so clouds fade out just before it instead of streaking across the cap */
+function cloudPoleFade(d,W,H,path){var pz=path.split("/"),Z=+pz[0],TY=+pz[1],n2=Math.pow(2,Z);if(TY!==0&&TY!==n2-1)return;
+  for(var y=0;y<H;y++){var la=Math.abs(Math.atan(Math.sinh(Math.PI*(1-2*(TY+(y+0.5)/H)/n2)))*180/Math.PI),t=(84.6-la)/2.4;if(t>=1)continue;t=Math.max(0,t);t=t*t*(3-2*t);
+    for(var x=0;x<W;x++){var q=(y*W+x)*4+3;d[q]=Math.round(d[q]*t)}}}
 /* NASA posts each day in passes and leaves black where data is missing; tiles are patched from the other satellite and the previous day */
 var cloudSrcs=[];
 function cloudFetch(u,abort){return fetch(u,{signal:abort&&abort.signal}).then(function(r){if(!r.ok)throw new Error("tile "+r.status);return r.blob()})
   .then(function(b){return createImageBitmap(b)})}
 /* finished cloud tiles are cached for a few hours; the cache key changes every 6 hours and with each new NASA day */
 var CLOUDKEY="";
-function cloudCacheKey(path){return "https://uapwatcher.net/__clouds/ir4-"+CLOUDKEY+"/"+path.replace(/\.jpg$/,".png")}
+function cloudCacheKey(path){return "https://uapwatcher.net/__clouds/cc5-"+CLOUDKEY+"/"+path.replace(/\.jpg$/,".png")}
 function cloudTile(params,abort){var m=params.url.match(/clouds:\/\/(\d+)\/(\d+)\/(\d+)/),path=m[1]+"/"+m[2]+"/"+m[3]+".jpg",cv=document.createElement("canvas"),cx,img,i=0,cache=null;
   function gaps(d){var n=0;for(var k=0;k<d.length;k+=4)if(d[k]+d[k+1]+d[k+2]<=12)n++;return n/(d.length/4)}
   /* the first image becomes the tile, later ones fill its gaps (mask widened 2px to hide pass seams) */
@@ -4509,13 +4499,13 @@ function cloudTile(params,abort){var m=params.url.match(/clouds:\/\/(\d+)\/(\d+)
     return Promise.all(grp.map(function(u){return cloudFetch(u+path,abort).catch(function(e){if(e&&e.name==="AbortError")throw e;return null})}))
       .then(function(ims){ims.forEach(function(im){if(im&&(!cx||gaps(img.data)>0.01))merge(im)});if(!cx)return wave();
         var g=gaps(img.data),gain=before-g;before=g;if(g>0.01&&gain>0.02)return wave();});}
-  /* gaps left after the daylight passes (polar night) are filled from the night infrared before the edges are feathered */
-  function build(){var raw;return wave().then(function(){if(!cx)throw new Error("no cloud imagery");raw=img.data.slice(0);cloudPixels(img.data);
-      if(gaps(raw)>0.01)return cloudIR(path,abort,img.data,raw,cv.width,cv.height);}).then(function(){
-      cloudFeather(img.data,cv.width,cv.height,raw,+m[1]);cx.putImageData(img,0,0);
+  /* gaps left after the daylight passes (polar night) are filled from the weather model before the edges are feathered */
+  function build(){var raw,full=true;return wave().then(function(){if(!cx)throw new Error("no cloud imagery");raw=img.data.slice(0);cloudPixels(img.data);
+      if(gaps(raw)>0.01)return cloudDark(path,img.data,raw,cv.width,cv.height).then(function(ok){full=ok});}).then(function(){
+      cloudFeather(img.data,cv.width,cv.height,raw,+m[1]);cloudPoleFade(img.data,cv.width,cv.height,path);cx.putImageData(img,0,0);
     /* iOS caps total canvas memory and frees it only when a canvas is shrunk to 0x0, so scratch canvases are emptied after encoding */
     return new Promise(function(res,rej){cv.toBlob(function(bl){cv.width=cv.height=0;img=null;if(!bl)return rej(new Error("cloud tile encode failed"));
-      if(cache)try{cache.put(cloudCacheKey(path),new Response(bl,{headers:{"Content-Type":"image/png"}})).catch(function(){})}catch(e){}
+      if(cache&&full)try{cache.put(cloudCacheKey(path),new Response(bl,{headers:{"Content-Type":"image/png"}})).catch(function(){})}catch(e){}
       bl.arrayBuffer().then(function(ab){res({data:ab})},rej)},"image/png")})})}
   if(!window.caches||!CLOUDKEY)return build();
   return caches.open("watcher-clouds").then(function(c){cache=c;return c.match(cloudCacheKey(path))},function(){return null})
@@ -4536,7 +4526,7 @@ function cloudsLoad(){if(cloudBusy)return;cloudBusy=true;
   /* newest first, VIIRS only: MODIS posts sooner but its ocean sun glare reads as false cloud */
   cloudSources().then(function(srcs){cloudSrcs=srcs;cloudBusy=false;
     if(cloudSrcs.length){var nw=new Date();CLOUDKEY=nw.toISOString().slice(0,10)+"-"+Math.floor(nw.getUTCHours()/6);
-      if(window.caches)caches.open("watcher-clouds").then(function(c){return c.keys().then(function(ks){ks.forEach(function(r){if(r.url.indexOf("/ir4-"+CLOUDKEY+"/")<0)c.delete(r)})})}).catch(function(){});}
+      if(window.caches)caches.open("watcher-clouds").then(function(c){return c.keys().then(function(ks){ks.forEach(function(r){if(r.url.indexOf("/cc5-"+CLOUDKEY+"/")<0)c.delete(r)})})}).catch(function(){});}
     if(!cloudSrcs.length){hint.textContent="Couldn't load cloud imagery from NASA right now.";return;}
     if(!satMap)return;
     if(!window.__cloudProto){maplibregl.addProtocol("clouds",cloudTile);window.__cloudProto=true;}
@@ -4545,23 +4535,39 @@ function cloudsLoad(){if(cloudBusy)return;cloudBusy=true;
       satMap.addLayer({id:"clouds",type:"raster",source:"clouds",layout:{visibility:CLOUDS?"visible":"none"},
         paint:{"raster-fade-duration":250,"raster-resampling":"linear","raster-opacity":["interpolate",["linear"],["zoom"],4.5,0.85,7.5,0]}},satMap.getLayer("night")?"night":"ref");polarInit();}
     var nd=cloudSrcs[0].match(/\d{4}-\d\d-\d\d/)[0];
-    document.getElementById("cloud").title="Clouds from NASA satellites (VIIRS imagery via NASA GIBS); where it is dark, such as the Arctic in winter, from their night infrared pass and Open-Meteo weather-model cloud cover (CC BY 4.0). Newest from "+new Date(nd+"T12:00:00Z").toLocaleDateString(undefined,{month:"long",day:"numeric",timeZone:"UTC"})+", with gaps filled from the days before. They fade out as you zoom in.";});}
-/* poles: web tiles stop at 85.05 degrees and the globe stretches the last row into a cap. Fade the last few degrees to one color (Esri's own average: ocean blue north, ice south) so the cap blends in */
-var polarCache={};
-function polarTile(params){var m=params.url.match(/polar:\/\/(\d+)\/(\d+)/),z=+m[1],y=+m[2],n=Math.pow(2,z),S=256,
+    document.getElementById("cloud").title="Clouds from NASA satellites (VIIRS imagery via NASA GIBS); where it is dark, such as the Arctic in winter, from Open-Meteo weather-model cloud cover (CC BY 4.0). Newest from "+new Date(nd+"T12:00:00Z").toLocaleDateString(undefined,{month:"long",day:"numeric",timeZone:"UTC"})+", with gaps filled from the days before. They fade out as you zoom in.";});}
+/* poles: web tiles stop at 85.05 degrees and the globe stretches the last row into a cap. Fade the last few degrees to one color (Esri's own average: ocean blue north, ice south) so the cap blends in.
+   The night shading is an image that also stops at 85 degrees, so the cap's own edge row carries the same shading (redrawn with it every five minutes) */
+var polarCache={},polarNk="off";
+function polarNightKey(){return NIGHT?String(Math.floor(Date.now()/3e5)):"off"}
+function polarRefresh(){var src=satMap&&satMap.getSource("polar"),k=polarNightKey();if(src&&src.setTiles&&k!==polarNk){polarNk=k;polarCache={};src.setTiles(["polar://{z}/{y}/{x}?n="+k])}}
+function polarTile(params){var m=params.url.match(/polar:\/\/(\d+)\/(\d+)\/(\d+)(?:\?n=(\w+))?/),z=+m[1],y=+m[2],X=+m[3],nk=m[4]||"off",n=Math.pow(2,z),S=256,
     lat=function(py){return Math.atan(Math.sinh(Math.PI*(1-2*(y*S+py)/(S*n))))*180/Math.PI},
-    top=Math.abs(lat(0)),bot=Math.abs(lat(S)),key=Math.max(top,bot)<81?"empty":z+"/"+y;
+    top=Math.abs(lat(0)),bot=Math.abs(lat(S)),shade=nk!=="off"&&(y===0||y===n-1)&&z<7,
+    key=Math.max(top,bot)<81?"empty":z+"/"+y+(shade?"/"+X+"/"+nk:"");
   if(polarCache[key])return Promise.resolve({data:polarCache[key].slice(0)});
   var cv=document.createElement("canvas");cv.width=cv.height=S;var cx=cv.getContext("2d");
   if(key!=="empty"){var im=cx.createImageData(1,S);
     for(var py=0;py<S;py++){var a=lat(py+0.5),t=Math.max(0,Math.min(1,(Math.abs(a)-82)/(84.9-82))),q=py*4;t=t*t*(3-2*t);
       if(a>0){im.data[q]=15;im.data[q+1]=70;im.data[q+2]=88;}else{im.data[q]=242;im.data[q+1]=245;im.data[q+2]=253;}im.data[q+3]=Math.round(255*t);}
-    var c1=document.createElement("canvas");c1.width=1;c1.height=S;c1.getContext("2d").putImageData(im,0,0);cx.drawImage(c1,0,0,S,S);}
+    var c1=document.createElement("canvas");c1.width=1;c1.height=S;c1.getContext("2d").putImageData(im,0,0);cx.drawImage(c1,0,0,S,S);
+    /* past 84.3 degrees this layer takes over the night shading from the night layer (see nightPoleW), so the stretched cap darkens
+       with it: the same darkening (which fades out from zoom 3.5 to 6.5; the globe loads tiles about a level above the zoom), from the
+       sun at the time in the key. In the handover band the two darkenings stack, so this one makes up only what the night layer leaves.
+       The dark color is the night layer's, before this layer's own contrast and saturation, so the two match */
+    if(shade){var su=sunPos(+nk*3e5),sd=Math.sin(su.lat*DEG),cd=Math.cos(su.lat*DEG),zo=Math.max(0,Math.min(1,(7.5-z)/3)),r0=cx.getImageData(0,0,S,S),o=r0.data,cl=new Float32Array(S);
+      for(var px=0;px<S;px++)cl[px]=Math.cos(((X*S+px+0.5)/(S*n)*360-180-su.lon)*DEG);
+      for(var ry=0;ry<S;ry++){var la=lat(ry+0.5),w=1-nightPoleW(la);if(w<=0)continue;var ph=la*DEG,a1=Math.sin(ph)*sd,b1=Math.cos(ph)*cd;
+        for(px=0;px<S;px++){var el=a1+b1*cl[px],f=Math.max(0,Math.min(1,(0.06-el)/0.26));f=f*f*(3-2*f);
+          var A=0.72*f,sh=(1-(1-A)/(1-A*(1-w)))*zo,q=(ry*S+px)*4;o[q]=Math.round(o[q]*(1-sh)+29*sh);o[q+1]=Math.round(o[q+1]*(1-sh)+24*sh);o[q+2]=Math.round(o[q+2]*(1-sh)+30*sh);}}
+      cx.putImageData(r0,0,0);}}
   return new Promise(function(res){cv.toBlob(function(bl){bl.arrayBuffer().then(function(ab){polarCache[key]=ab;res({data:ab.slice(0)})})},"image/png")})}
+/* the cap sits on the photos, under the clouds and the night shading, so it darkens with the rest of the Arctic in winter */
+function polarBelow(){return ["clouds","night","ref"].filter(function(l){return satMap.getLayer(l)})[0]}
 function polarInit(){if(!satMap)return;if(!window.__polarProto){maplibregl.addProtocol("polar",polarTile);window.__polarProto=true;}
-  if(!satMap.getSource("polar")){satMap.addSource("polar",{type:"raster",tiles:["polar://{z}/{y}/{x}"],tileSize:256,maxzoom:5});
-    satMap.addLayer({id:"polar",type:"raster",source:"polar",paint:{"raster-fade-duration":0,"raster-resampling":"linear","raster-saturation":["interpolate",["linear"],["zoom"],2,0.3,6,0.12,9,0],"raster-contrast":["interpolate",["linear"],["zoom"],2,0.14,6,0.06,9,0],"raster-brightness-min":["interpolate",["linear"],["zoom"],2,0.03,6,0]}},"ref");}
-  else if(satMap.getLayer("polar"))satMap.moveLayer("polar","ref");}
+  if(!satMap.getSource("polar")){polarNk=polarNightKey();satMap.addSource("polar",{type:"raster",tiles:["polar://{z}/{y}/{x}?n="+polarNk],tileSize:256,maxzoom:5});
+    satMap.addLayer({id:"polar",type:"raster",source:"polar",paint:{"raster-fade-duration":0,"raster-resampling":"linear","raster-saturation":["interpolate",["linear"],["zoom"],2,0.3,6,0.12,9,0],"raster-contrast":["interpolate",["linear"],["zoom"],2,0.14,6,0.06,9,0],"raster-brightness-min":["interpolate",["linear"],["zoom"],2,0.03,6,0]}},polarBelow());}
+  else if(satMap.getLayer("polar"))satMap.moveLayer("polar",polarBelow());}
 function setClouds(on){CLOUDS=on;document.getElementById("cloud").setAttribute("aria-pressed",on);try{localStorage.setItem("watcher-clouds",on?"on":"off")}catch(e){}
   if(on&&!SAT){setSat(true);return;}
   if(!satMap||!satReady)return;
@@ -4912,7 +4918,7 @@ var MOONFILL=0;function moonFull(){return NIGHT?0:MOONFILL}
 /* Day/Night starts on at each visit; turning it off lasts for the visit only */
 function nightWanted(){try{return sessionStorage.getItem("watcher-night")!=="off"}catch(e){return true}}
 function setNight(on){NIGHT=on;document.getElementById("night").setAttribute("aria-pressed",on);try{sessionStorage.setItem("watcher-night",on?"on":"off");localStorage.removeItem("watcher-night")}catch(e){}
-  if(satMap&&satReady){if(satMap.getLayer("night"))satMap.setLayoutProperty("night","visibility",layerVis("night")||"none");satLightMode="";satLightSync();if(!satLightMode)satMap.setLight(satLight());}
+  if(satMap&&satReady){if(satMap.getLayer("night"))satMap.setLayoutProperty("night","visibility",layerVis("night")||"none");satLightMode="";satLightSync();if(!satLightMode)satMap.setLight(satLight());polarRefresh();}
   MOONFILL=on?0:1;gQueue();}
 function moonLabels(){var c=fx;if(!c)return;c.setTransform(gDpr,0,0,gDpr,0,0);c.clearRect(0,0,gW,gH);var l0=gLon*DEG,sp0=Math.sin(gLat*DEG),cp0=Math.cos(gLat*DEG),boxes=gBoxes.slice();
   c.textAlign="center";c.textBaseline="middle";c.shadowColor="rgba(0,0,0,.85)";c.shadowBlur=4;
