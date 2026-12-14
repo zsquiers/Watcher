@@ -29,3 +29,34 @@ this check only ever opens a pull request, and never merges or deploys.
    If nothing changed on the site, do not open a pull request; end the session with a one-line summary saying no
    developments were found.
 7. Do not merge. Do not push to `main`. Do not touch other open pull requests.
+
+## Podcast sources (part of every weekly run)
+
+The owner wants UAP Watcher to cover the people, places, programs and claims discussed on these shows, as a place
+where connections can be followed down the rabbit hole, with every unconfirmed claim attributed and labelled.
+
+| Show | Where to find new episodes |
+|---|---|
+| American Alchemy (Jesse Michels) | RSS `https://feeds.megaphone.fm/jessemichels` |
+| Jason Samosa (YouTube @jason_samosa) | `https://www.youtube.com/feeds/videos.xml?channel_id=UC5IwLQcbjAmGJ58jH-gHpaQ`; his guest spots on other shows |
+| UAP Gerb (YouTube @UAPGerb) | His YouTube channel's RSS feed (look up the channel id); his guest spots (American Alchemy, NewsNation) |
+
+For each episode not yet listed in `tools/PODCASTS.md`:
+
+1. **Get a transcript.**
+   - Use PodScripts (`podscripts.co/podcasts/american-alchemy-with-jesse-michels/...`) if it has the episode.
+   - Otherwise transcribe the public audio file from the RSS enclosure with `faster-whisper` (`small.en`, CPU, int8) in
+     the scratchpad. Never commit transcripts or audio; they are research notes only.
+   - Do not download from YouTube or get around any block. If a video-only episode has no transcript and no public
+     audio, log it as "no transcript".
+2. **List what is new.** Record every person, place, program, document and claim that touches the UAP topic and is not
+   already on the site, with the speaker and timestamp. Use research subagents for long episodes.
+3. **Add it.**
+   - People get `PEOPLE` cards with documented facts only.
+   - Claims go in `CLAIMS` attributed to the speaker, status `unverified`, citing the episode with its timestamp, with
+     "what the record says" beside them.
+   - Link everything both ways (person links, map pins, timeline, claims) so it shows on Connections.
+   - Don't add accusations of crimes against living private individuals; leave those for the owner in the PR.
+4. **Log it.** Add the episode to `tools/PODCASTS.md` with the date processed and what was added.
+
+The backlog (older episodes) is worked through in batches when the owner asks, newest first, using the same steps.
