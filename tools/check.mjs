@@ -81,7 +81,7 @@ BASE.forEach(n => add(n.id, "org chart")); PEOPLE.forEach(p => add(p.id, "person
 TLM.forEach(m => add(m[0], "milestone")); TLBK.forEach(b => add("tl-b-" + b[0], "book")); CLAIMS.forEach(c => add(c.id, "claim"));
 const tree = new Set(BASE.map(n => n.id)), people = new Set(PEOPLE.map(p => p.id)), pinIds = new Set(pins.map(p => p.id));
 const tl = new Set([...TLM.map(m => m[0]), ...TLBK.map(b => "tl-b-" + b[0]), ...TLE.map(e => "tl-e-" + e[0]), ...TLP.map(p => "tl-p-" + p[0])]);
-const linkOK = l => l[0] === "tree" ? tree.has(l[1]) : l[0] === "map" ? pinIds.has(l[1]) : l[0] === "timeline" ? tl.has(l[1]) : false;
+const linkOK = l => l[0] === "tree" ? tree.has(l[1]) : l[0] === "map" ? pinIds.has(l[1]) : l[0] === "timeline" ? tl.has(l[1]) : l[0] === "person" ? people.has(l[1]) : false;
 
 BASE.forEach(n => { if (n.p && !tree.has(n.p)) err(`org chart box ${n.id} has a missing parent ${n.p}`);
   (n.rel || []).forEach(l => { if (!linkOK(l)) err(`org chart box ${n.id} links to missing ${l[0]} entry ${l[1]}`); }); });
