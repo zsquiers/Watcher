@@ -96,6 +96,11 @@ button[aria-pressed="true"]{background:var(--amber-bg);border-color:var(--amber)
 .node{position:absolute;width:210px;min-height:78px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px 10px;cursor:pointer;user-select:none;-webkit-user-select:none}
 .node:hover{border-color:var(--ink2)}
 /* hover: the box lifts, grows slightly and glows white (mouse and trackpad only; no motion if reduced) */
+.node.hastog{padding-right:34px}
+.ntog{position:absolute;top:6px;right:6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink2);font:700 11px/1 Barlow,"Helvetica Neue",Arial,sans-serif;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;gap:1px}
+.ntog svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ntog:hover,.ntog:focus-visible{border-color:var(--amber);color:var(--ink)}
+.ntog[aria-expanded="false"]{background:var(--amber-bg);border-color:var(--amber);color:var(--ink)}
 .node{--g:var(--glow);transition:transform .18s cubic-bezier(.2,.7,.3,1),box-shadow .18s ease-out,border-color .18s ease-out}
 .node.active{--g:var(--glow-act)}
 .node.secret{--g:var(--glow-sec)}
@@ -5380,10 +5385,22 @@ function rootOfIn(id){var all=treeAll(),m={},n,g=0;all.forEach(function(x){m[x.i
 function treeCountry(){var all=treeAll();if(CSEL==="all")return all;var m={};all.forEach(function(x){m[x.id]=x});
   if(!m[CSEL])CSEL="gov";
   return all.filter(function(x){var n=x,g=0;while(n&&n.p&&m[n.p]&&g++<40)n=m[n.p];return !n||n.id===CSEL||(n.custom&&CSEL==="gov")})}
+/* org chart branches the visitor has collapsed (ids of the boxes whose sub-units are hidden), kept on this device */
+var TCOLL=(function(){try{return new Set(JSON.parse(localStorage.getItem("watcher-collapsed")||"[]"))}catch(e){return new Set()}})(),TKEPT=[];
+function tcollSave(){try{localStorage.setItem("watcher-collapsed",JSON.stringify(Array.from(TCOLL)))}catch(e){}}
 function treeShown(){var list=treeCountry(),keep={},kids0={};list.forEach(function(n){if(n.p)(kids0[n.p]=kids0[n.p]||[]).push(n.id)});
   var by={};list.forEach(function(n){by[n.id]=n});
   function k(id){if(id in keep)return keep[id];keep[id]=false;var v=ORGF[orgType(by[id])]!==false;(kids0[id]||[]).forEach(function(c){if(k(c))v=true});return keep[id]=v}
-  list.forEach(function(n){k(n.id)});return list.filter(function(n){return keep[n.id]})}
+  list.forEach(function(n){k(n.id)});TKEPT=list.filter(function(n){return keep[n.id]});
+  /* boxes under a collapsed branch drop out, except along the way to the open entry, so it is never hidden */
+  var open={},a=selId&&by[selId];while(a){open[a.id]=1;a=by[a.p];}
+  function under(n){var q=by[n.p];while(q){if(TCOLL.has(q.id)&&!open[q.id])return true;q=by[q.p];}return false}
+  return TKEPT.filter(function(n){return !under(n)})}
+/* number of boxes (at any depth) under a box, among those the key's filters show */
+function tDesc(id){var c=0;TKEPT.forEach(function(n){if(n.p===id)c+=1+tDesc(n.id)});return c}
+function tToggle(id){var p0=pos[id]?{x:pos[id].x,y:pos[id].y}:null;if(TCOLL.has(id))TCOLL.delete(id);else TCOLL.add(id);tcollSave();renderTree();
+  /* the layout reflows, so the pan shifts to keep the clicked box where it was on screen */
+  var p1=pos[id];if(p0&&p1){tx+=(p0.x-p1.x)*k;ty+=(p0.y-p1.y)*k;apply();}else miniDraw();}
 /* switch the org chart to one country (its id) or "all"; then() runs after the redraw, otherwise the default framing applies */
 function setCountry(c,then){CSEL=c;try{sessionStorage.setItem("watcher-countries2",c==="gov"?"us":c)}catch(e){}cbarSync();orgKeySync();
   if(mode!=="tree")return;renderTree();if(then){then();return;}if(c==="gov")homeTree();else if(c==="all")fit();else{fit();flashBox(c);}}
@@ -5431,6 +5448,10 @@ function renderTree(){
     el.setAttribute("aria-label",n.t+(n.s?", "+n.s:""));
     var lg=FLAGS[n.id]?'<img class="nflag" src="'+FLAGS[n.id]+'" alt="" aria-hidden="true">':logoImg(n,"nlg");if(lg)el.classList.add(FLAGS[n.id]?"hasflag":"haslogo");
     el.innerHTML=lg+'<p class="t">'+esc(n.t)+'</p>'+(n.s?'<p class="s">'+esc(n.s)+'</p>':'')+(state.notes[n.id]?'<i class="dot" title="Has your notes"></i>':'');
+    /* a box with sub-units gets a button on its bottom edge to fold the branch away or show it again */
+    var nd=tDesc(n.id);if(nd){var shut=!list.some(function(c){return c.p===n.id}),tb=document.createElement("button");tb.className="ntog";tb.dataset.tog=n.id;
+      tb.setAttribute("aria-expanded",String(!shut));tb.setAttribute("aria-label",(shut?"Show ":"Hide ")+nd+" under "+n.t);tb.title=shut?"Show "+nd+" under this":"Collapse this branch";
+      tb.innerHTML=shut?'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6 4.5 9.5"/></svg>'+nd:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8 9.5 4.5"/></svg>';el.appendChild(tb);el.classList.add("hastog");}
     world.appendChild(el);heights[n.id]=el.offsetHeight||78;
   });
   /* leaf boxes stack in one indented column under their parent; a parent with only leaf grandchildren shows an indented outline in a few columns, so the chart grows down, not sideways */
@@ -5743,7 +5764,7 @@ document.getElementById("compass").onclick=function(){if(SAT&&satMap)satMap.ease
 document.getElementById("addpin").onclick=function(){placing=!placing;vp.classList.toggle("placing",placing);this.textContent=placing?"Cancel":"Add a pin";hint.textContent=placing?"Tap the globe where the new pin goes.":HINTS.map;};
 
 var ptrs=new Map(),moved=0,startDist=0,startK=1,downTarget=null,downPt=null;
-vp.addEventListener("pointerdown",function(e){if(e.target.closest("#panel,.fkey,.keybtn,#mini,#cname,#tbar,#wh"))return;if(mode==="map"&&SAT&&!e.target.closest(".pin,.clu"))return;vp.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;downTarget=e.target.closest(".node,.pin,.clu,.tlb,.tle");downPt={x:e.clientX,y:e.clientY};
+vp.addEventListener("pointerdown",function(e){if(e.target.closest("#panel,.fkey,.keybtn,#mini,#cname,#tbar,#wh,.ntog"))return;if(mode==="map"&&SAT&&!e.target.closest(".pin,.clu"))return;vp.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;downTarget=e.target.closest(".node,.pin,.clu,.tlb,.tle");downPt={x:e.clientX,y:e.clientY};
   if(ptrs.size===2){var v=[...ptrs.values()];startDist=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);startK=k;}vp.classList.add("drag");});
 vp.addEventListener("pointermove",function(e){if(!ptrs.has(e.pointerId))return;var prev=ptrs.get(e.pointerId);var dx=e.clientX-prev.x,dy=e.clientY-prev.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved+=Math.abs(dx)+Math.abs(dy);
   var r=vpR();
@@ -5764,7 +5785,8 @@ vp.addEventListener("wheel",function(e){if(e.target.closest("#panel")){if(e.ctrl
   if(e.ctrlKey){var d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1);d=Math.max(-25,Math.min(25,d));zoomAt(Math.exp(-d*0.008),cx,cy);}
   else if(e.deltaMode===0&&(Math.abs(e.deltaX)>0||Math.abs(e.deltaY)<50)){if(mode==="map")gRot(-e.deltaX,-e.deltaY);else{tx-=e.deltaX;ty-=e.deltaY;apply();}}
   else{zoomAt(Math.exp(-Math.sign(e.deltaY)*0.15),cx,cy);}},{passive:false});
-vp.addEventListener("keydown",function(e){var n=e.target.closest&&e.target.closest(".node,.pin,.clu,.tlb,.tle");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();if(n.classList.contains("clu"))cluZoom(n);else open(n.dataset.id);}});mapToolsWire();
+vp.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".ntog");if(b){e.preventDefault();e.stopPropagation();tToggle(b.dataset.tog);var nb=world.querySelector('.ntog[data-tog="'+b.dataset.tog+'"]');if(nb)nb.focus();}});
+vp.addEventListener("keydown",function(e){if(e.target.closest&&e.target.closest(".ntog"))return;var n=e.target.closest&&e.target.closest(".node,.pin,.clu,.tlb,.tle");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();if(n.classList.contains("clu"))cluZoom(n);else open(n.dataset.id);}});mapToolsWire();
 /* Ctrl+scroll and Ctrl+plus/minus anywhere on the page zoom the view instead of the whole webpage,
    so the org chart's Fit limit always applies */
 var LZ=1;function lgOpen(){var l=document.getElementById("ledger");return l&&!l.hidden?l:null}
