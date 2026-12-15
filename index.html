@@ -6854,9 +6854,13 @@ function cgSelect(n,center){var moved=n!==CGSEL;CGSEL=n;var card=document.getEle
     pr.innerHTML=hits.length?hits.map(function(m){return '<button data-to="'+m.id+'"><span class="cgdot" style="background:var('+CGT[m.type][1]+')"></span>'+esc(m.t)+'</button>'}).join(""):'<p>No match in the web.</p>';pr.hidden=false;
     pr.querySelectorAll("[data-to]").forEach(function(b){b.onclick=function(){var t=CG.byId[b.dataset.to];if(t)showPath(t)}});};
   pq.onkeydown=function(e){if(e.key==="Enter"){var b=pr.querySelector("[data-to]");if(b){e.preventDefault();b.click();}}else if(e.key==="Escape"&&!pr.hidden){e.stopPropagation();pr.hidden=true;}};
-  document.getElementById("cgopen").onclick=function(){var id=n.id;if(n.type==="claim"){closeConnections(true);openLedger(id);}else if(n.type==="person")openPerson(id);else open(id);};
+  function cgOpenEntry(){var id=n.id;if(n.type==="claim"){closeConnections(true);openLedger(id);}else if(n.type==="person")openPerson(id);else open(id);}
+  document.getElementById("cgopen").onclick=cgOpenEntry;
+  /* with an entry already open beside the web, picking another dot switches the open entry to it (a claim's full record
+     is in the claims ledger, so for a claim the open entry is just closed rather than leaving the old one showing) */
   card.querySelectorAll("[data-cg]").forEach(function(b){b.onclick=function(){var m=CG.byId[b.dataset.cg];if(m){if(CGOFF[m.type]){CGOFF[m.type]=false;cgChips();}cgSelect(m,true);}}});
-  setHash("#/connections/"+n.id,n.t+" · Connections");if(CGHOOD&&moved)cgFitTo(cgVis());else if(moved||center)cgFocus(n);else cgDraw();}
+  setHash("#/connections/"+n.id,n.t+" · Connections");if(CGHOOD&&moved)cgFitTo(cgVis());else if(moved||center)cgFocus(n);else cgDraw();
+  if(moved&&panel.classList.contains("open")){if(n.type==="claim")closePanel();else cgOpenEntry();}}
 function cgChips(){var box=document.getElementById("cgf"),cnt={};CG.nodes.forEach(function(n){cnt[n.type]=(cnt[n.type]||0)+1});
   var allOn=Object.keys(CGT).every(function(t){return !CGOFF[t]});
   box.innerHTML='<button class="cgall" data-all="1">'+(allOn?"Hide all":"Show all")+'</button>'+Object.keys(CGT).map(function(t){return '<button data-t="'+t+'" aria-pressed="'+!CGOFF[t]+'"><span class="cgdot" style="background:var('+CGT[t][1]+')"></span>'+CGT[t][0]+' <span class="n">'+(cnt[t]||0)+'</span></button>'}).join("");
