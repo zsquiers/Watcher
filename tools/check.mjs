@@ -93,6 +93,11 @@ TLM.forEach(m => { if (m[3] && !tree.has(m[3])) err(`milestone ${m[0]} names mis
 TLBK.forEach(b => { b[3].forEach(a => { if (/^pp-/.test(a) && !people.has(a)) err(`book ${b[0]} names missing person ${a}`); });
   if (b[5] && !pinIds.has(b[5])) err(`book ${b[0]} names missing pin ${b[5]}`); if (b[6] && !tree.has(b[6])) err(`book ${b[0]} names missing office ${b[6]}`); });
 PEOPLE.forEach(p => (p.L || []).forEach(l => { if (!linkOK(l)) err(`person ${p.id} links to missing ${l[0]} entry ${l[1]}`); }));
+// a person with no links (direct or by name in another entry) never appears on the Connections page; checked against the
+// last generated layout, so rerun tools/connections-layout.mjs after adding people
+try { const cj = fs.readFileSync(new URL("../data/connections.json", import.meta.url), "utf8");
+  PEOPLE.forEach(p => { if (!cj.includes('"' + p.id + '"')) warn(`person ${p.id} isn't on the Connections page (no links); give it at least one link`); });
+} catch (e) { warn("couldn't read data/connections.json to check people's links"); }
 CLAIMS.forEach(c => { if (!CLST[c.st]) err(`claim ${c.id} has unknown status ${c.st}`); if (c.by && !people.has(c.by)) err(`claim ${c.id} is by missing person ${c.by}`);
   if (!c.c || !c.r) err(`claim ${c.id} is missing its claim or record text`); (c.L || []).forEach(l => { if (!linkOK(l)) err(`claim ${c.id} links to missing ${l[0]} entry ${l[1]}`); }); });
 
