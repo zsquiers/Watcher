@@ -5456,10 +5456,12 @@ function renderTree(){
   });
   /* leaf boxes stack in one indented column under their parent; a parent with only leaf grandchildren shows an indented outline in a few columns, so the chart grows down, not sideways */
   var IND=30,SG=12,rowH={};
-  function isLeaf(id){return !kids(list,id).length}
-  function depth(id){return kids(list,id).reduce(function(m,c){return Math.max(m,1+depth(c.id))},0)}
+  /* layout choices (own branch or stacked column, outline or tree) come from the full chart, so collapsing a branch only
+     hides boxes and never reshuffles the rest; a collapsed box keeps its own place */
+  function isLeaf(id){return !kids(TKEPT,id).length}
+  function depth(id){return kids(TKEPT,id).reduce(function(m,c){return Math.max(m,1+depth(c.id))},0)}
   function size(id){return kids(list,id).reduce(function(m,c){return m+size(c.id)},1)}
-  function outlineParent(id){var ch=kids(list,id);return ch.length>1&&ch.some(function(c){return !isLeaf(c.id)})&&ch.every(function(c){return depth(c.id)<=2})}
+  function outlineParent(id){var ch=kids(TKEPT,id);return ch.length>1&&ch.some(function(c){return !isLeaf(c.id)})&&ch.every(function(c){return depth(c.id)<=2})}
   function md(id,d){rowH[d]=Math.max(rowH[d]||0,heights[id]);if(outlineParent(id))return;kids(list,id).forEach(function(c){if(!isLeaf(c.id))md(c.id,d+1)})}var roots=list.filter(function(n){return !n.p});roots.forEach(function(r){md(r.id,0)});
   var depthY={0:PAD};for(var d=1;d<40;d++)depthY[d]=depthY[d-1]+(rowH[d-1]||0)+VGAP;
   pos={};var edges="",bottom=0;
