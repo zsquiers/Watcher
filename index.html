@@ -751,12 +751,12 @@ body.mode-tree header>.tb{order:2;width:auto;flex:none}
 }
 /* ===== Watcher look: light theme is the case file (paper, serif, stamps), dark theme is the tracking console (grid, signal green). One layout, one set of rules; only the surface changes. ===== */
 :root{--f-body:"Source Serif 4",Georgia,serif;--f-head:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--f-ui:"IBM Plex Mono",ui-monospace,Menlo,monospace;
---bg:#EDE6D6;--vpbg:#E6DECB;--card:#F6F1E4;--panel:#F6F1E4;--ink:#1D1A16;--ink2:#5A5144;--line:#8C806A;--hair:rgba(29,26,22,.22);--grid:rgba(29,26,22,.06);--focus:#1F4E79;--amber:#8A4B08;--amber-bg:#EEDDBD;--land:#F3EEE2;--alarm:#B3261E;
+--bg:#E3E4E0;--vpbg:#D9DBD6;--card:#F3F3F0;--panel:#F3F3F0;--ink:#15171A;--ink2:#4F545B;--line:#7E848B;--hair:rgba(21,23,26,.2);--grid:rgba(21,23,26,.06);--focus:#046276;--amber:#8A4B08;--amber-bg:#EEDDBD;--land:#F3F3F0;--alarm:#B3261E;
 --glow:transparent;--glow-act:transparent;--glow-sec:transparent;--lift:transparent;--wglow:0 0 0 2px var(--ink);--paper:repeating-linear-gradient(0deg,rgba(0,0,0,.016) 0 2px,transparent 2px 4px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--f-body:"Inter Tight",system-ui,sans-serif;--f-head:"Inter Tight",system-ui,sans-serif;
---bg:#0B1210;--vpbg:#070C0A;--card:#0F1A16;--panel:#0D1613;--ink:#D8EEE2;--ink2:#86A898;--line:#3D6352;--hair:rgba(120,255,170,.15);--grid:rgba(120,255,170,.05);--focus:#5FE39A;--amber:#FFB347;--amber-bg:#2A2010;--land:#10201A;--alarm:#FFB347;--wglow:0 0 0 2px var(--focus);--paper:linear-gradient(rgba(120,255,170,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(120,255,170,.045) 1px,transparent 1px)}}
+--bg:#003747;--vpbg:#002E3C;--card:#065465;--panel:#04495A;--ink:#EAF4F6;--ink2:#A9C9D0;--line:#06768D;--hair:rgba(234,244,246,.16);--grid:rgba(143,220,235,.05);--focus:#8FDCEB;--amber:#FFB347;--amber-bg:#2A2010;--land:#065465;--alarm:#FFB347;--wglow:0 0 0 2px var(--focus);--paper:linear-gradient(rgba(143,220,235,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(143,220,235,.05) 1px,transparent 1px)}}
 :root[data-theme="dark"]{--f-body:"Inter Tight",system-ui,sans-serif;--f-head:"Inter Tight",system-ui,sans-serif;
---bg:#0B1210;--vpbg:#070C0A;--card:#0F1A16;--panel:#0D1613;--ink:#D8EEE2;--ink2:#86A898;--line:#3D6352;--hair:rgba(120,255,170,.15);--grid:rgba(120,255,170,.05);--focus:#5FE39A;--amber:#FFB347;--amber-bg:#2A2010;--land:#10201A;--alarm:#FFB347;--wglow:0 0 0 2px var(--focus);--paper:linear-gradient(rgba(120,255,170,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(120,255,170,.045) 1px,transparent 1px)}
+--bg:#003747;--vpbg:#002E3C;--card:#065465;--panel:#04495A;--ink:#EAF4F6;--ink2:#A9C9D0;--line:#06768D;--hair:rgba(234,244,246,.16);--grid:rgba(143,220,235,.05);--focus:#8FDCEB;--amber:#FFB347;--amber-bg:#2A2010;--land:#065465;--alarm:#FFB347;--wglow:0 0 0 2px var(--focus);--paper:linear-gradient(rgba(143,220,235,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(143,220,235,.05) 1px,transparent 1px)}
 body{font-family:var(--f-body)}
 button,input,select,textarea{font-family:var(--f-ui)}
 button{font-size:13px;letter-spacing:.02em}
@@ -788,9 +788,9 @@ h3,.ph h2,.lgh h2,.clt h3,.node .t,.qzq,.wh,.ab h3,.clg h4,.mode-map h1,.mode-ma
 .mode-map .pin .lb{font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:0}
 
 /* the map follows the theme too: a paper chart in light, the console in dark */
-body.mode-map{--bg:#EDE6D6;--vpbg:#D5DCD6;--grid:transparent;--ink:#1D1A16;--ink2:#5A5144;--card:#F6F1E4;--line:#8C806A;--hair:rgba(29,26,22,.22);--panel:#F6F1E4;--focus:#1F4E79;--land:#F1E9D4;--mil:#3F6E9A;--civ:#137A70;--co:#5E6F86;--amber:#D2501C;--amber-bg:rgba(210,80,28,.12);--sec:#7A4FC9;--sec-bg:#ECE4F7}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.mode-map{--bg:#070C0A;--vpbg:#060A09;--ink:#D8EEE2;--ink2:#86A898;--card:#0F1A16;--line:#3D6352;--hair:rgba(120,255,170,.15);--panel:#0D1613;--focus:#5FE39A;--land:#1E3A30;--mil:#6F9CC4;--civ:#5ED3C3;--co:#8EA3BE;--amber:#FF7A45;--amber-bg:rgba(255,122,69,.15);--sec:#B98CFF;--sec-bg:#221A33}}
-:root[data-theme="dark"] body.mode-map{--bg:#070C0A;--vpbg:#060A09;--ink:#D8EEE2;--ink2:#86A898;--card:#0F1A16;--line:#3D6352;--hair:rgba(120,255,170,.15);--panel:#0D1613;--focus:#5FE39A;--land:#1E3A30;--mil:#6F9CC4;--civ:#5ED3C3;--co:#8EA3BE;--amber:#FF7A45;--amber-bg:rgba(255,122,69,.15);--sec:#B98CFF;--sec-bg:#221A33}
+body.mode-map{--bg:#E3E4E0;--vpbg:#D9DBD6;--grid:transparent;--ink:#15171A;--ink2:#4F545B;--card:#F3F3F0;--line:#7E848B;--hair:rgba(21,23,26,.2);--panel:#F3F3F0;--focus:#046276;--land:#F3F3F0;--mil:#3F6E9A;--civ:#137A70;--co:#5E6F86;--amber:#D2501C;--amber-bg:rgba(210,80,28,.12);--sec:#7A4FC9;--sec-bg:#ECE4F7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.mode-map{--bg:#003747;--vpbg:#002B38;--ink:#EAF4F6;--ink2:#A9C9D0;--card:#065465;--line:#06768D;--hair:rgba(234,244,246,.16);--panel:#04495A;--focus:#8FDCEB;--land:#065465;--mil:#6F9CC4;--civ:#5ED3C3;--co:#8EA3BE;--amber:#FF7A45;--amber-bg:rgba(255,122,69,.15);--sec:#B98CFF;--sec-bg:#221A33}}
+:root[data-theme="dark"] body.mode-map{--bg:#003747;--vpbg:#002B38;--ink:#EAF4F6;--ink2:#A9C9D0;--card:#065465;--line:#06768D;--hair:rgba(234,244,246,.16);--panel:#04495A;--focus:#8FDCEB;--land:#065465;--mil:#6F9CC4;--civ:#5ED3C3;--co:#8EA3BE;--amber:#FF7A45;--amber-bg:rgba(255,122,69,.15);--sec:#B98CFF;--sec-bg:#221A33}
 .fkey{background:var(--panel);color:var(--ink)}
 .fkey button{color:var(--ink)}
 .fkey button:hover{background:var(--grid)}
@@ -808,6 +808,26 @@ html:root:root:root #welcome.solid{background:var(--vpbg)}
 .seg[aria-label="Map style"],#terr,#truesc,#cloud{display:none!important}
 body:not(.offworld) #night{display:none}
 @media (max-width:640px){.lgh{flex-wrap:wrap;gap:10px}.lgh>div:first-child{flex:1 1 calc(100% - 104px)!important}.lgh .lgquiz{order:5;align-self:flex-start}}
+/* claim statuses brightened so they stay readable on the teal cards */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--st-confirmed:#6FE0D2;--st-partly:#A2E2C4;--st-disputed:#F5BE6A;--st-contested:#EACB86;--st-unverified:#C6D2DC;--st-denied:#D0BFF4;--st-explained:#AACFF4;--st-false:#F8B0B0;--sec:#D2B8FF}}
+:root[data-theme="dark"]{--st-confirmed:#6FE0D2;--st-partly:#A2E2C4;--st-disputed:#F5BE6A;--st-contested:#EACB86;--st-unverified:#C6D2DC;--st-denied:#D0BFF4;--st-explained:#AACFF4;--st-false:#F8B0B0;--sec:#D2B8FF}
+/* the header bar and the top of each entry are deep teal in both themes */
+:root{--hd-bg:#003747;--hd-ink:#EAF4F6;--hd-ink2:#A9C9D0;--hd-btn:#065465;--hd-line:#06768D}
+:root:root header{background:var(--hd-bg);border-bottom:2px solid var(--hd-bg);color:var(--hd-ink)}
+:root:root header h1,:root:root header .brand,:root:root header .vt{color:var(--hd-ink)}
+:root:root header h1 .vt{color:var(--hd-ink2)}
+:root:root header button{background:var(--hd-btn);color:var(--hd-ink);border-color:var(--hd-line)}
+:root:root header button:hover{border-color:var(--hd-ink2)}
+:root:root header button[aria-pressed="true"]{background:var(--hd-line);color:var(--hd-ink);border-color:var(--hd-ink2)}
+:root:root header .seg{border-color:var(--hd-line)}
+:root:root header .seg button[aria-pressed="true"]{background:var(--hd-ink);color:var(--hd-bg)}
+:root:root header #q{background:var(--panel);color:var(--ink);border-color:var(--hd-line)}
+:root:root header button:focus-visible,:root:root header #q:focus-visible{outline-color:#8FDCEB}
+:root:root #panel{border-left-color:var(--hd-bg)}
+:root:root #panel .ph{background:var(--hd-bg);color:var(--hd-ink)}
+:root:root #panel .ph h2{color:var(--hd-ink)}:root:root #panel .ph p{color:var(--hd-ink2)}:root:root #panel .ph .eb{color:#FFB347}
+:root:root #panel .ph .sq{background:var(--hd-btn);color:var(--hd-ink);border-color:var(--hd-line)}
+@media (max-width:640px){:root:root #panel{border-top-color:var(--hd-bg)}}
 .gmap{display:inline-block;margin:2px 0 10px;font:500 13px var(--f-mono);color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 </style>
 <script data-goatcounter="https://uapwatcher.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="window.gcFlush&amp;&amp;gcFlush()"></script>
@@ -4520,17 +4540,17 @@ function gDet(){if(!DETJ){loadDet().catch(function(){});return {};}return DETJ}
 var SERIF='"Source Serif 4",Georgia,serif',SANS='"Inter Tight","Helvetica Neue",Arial,sans-serif',COND='"IBM Plex Mono",Menlo,monospace';
 /* place-name styles for the drawn map: ink on paper in the light theme, signal green on the dark console */
 function mkLST(d){var F=d?COND:SERIF,FI=d?COND:"italic 600 ",L=d?"500 ":"600 ";return {
-  o:{f:(d?"500 13px ":"italic 600 15px ")+(d?COND:SERIF),fill:d?"rgba(95,227,154,.42)":"rgba(59,50,38,.42)",ls:"3px",max:10,up:d?1:0},
-  c:{f:L+"12px "+F,big:L+"14px "+F,fill:d?"#D8EEE2":"#1D1A16",halo:d?"rgba(5,9,8,.9)":"rgba(243,236,217,.9)",ls:"2px",up:1},
-  s:{f:(d?"500 11.5px "+COND:"italic 600 13px "+SERIF),fill:d?"#86A898":"#5A5144",halo:d?"rgba(5,9,8,.85)":"rgba(243,236,217,.85)",ls:"0.5px"},
-  y:{f:"500 11.5px "+(d?SANS:SERIF),big:"600 12px "+(d?SANS:SERIF),fill:d?"#D8EEE2":"#1D1A16",halo:d?"rgba(5,9,8,.9)":"rgba(243,236,217,.9)",dot:1},
-  p:{f:(d?"500 11.5px "+COND:"italic 600 12px "+SERIF),fill:d?"#86A898":"#5A5144",halo:d?"rgba(5,9,8,.85)":"rgba(243,236,217,.85)",ls:"0.4px"},
-  k:{f:"500 10.5px "+COND,fill:d?"rgba(255,179,71,.85)":"rgba(160,60,30,.9)",halo:d?"rgba(5,9,8,.8)":"rgba(243,236,217,.8)",ls:"1px",up:1,min:9},
-  t:{f:"500 11px "+(d?SANS:SERIF),fill:d?"#B9D7C7":"#2E271D",halo:d?"rgba(5,9,8,.9)":"rgba(243,236,217,.9)",dot:1,min:7}}}
+  o:{f:(d?"500 13px ":"italic 600 15px ")+(d?COND:SERIF),fill:d?"rgba(143,220,235,.42)":"rgba(0,55,71,.45)",ls:"3px",max:10,up:d?1:0},
+  c:{f:L+"12px "+F,big:L+"14px "+F,fill:d?"#EAF4F6":"#15171A",halo:d?"rgba(0,43,56,.9)":"rgba(243,243,240,.9)",ls:"2px",up:1},
+  s:{f:(d?"500 11.5px "+COND:"italic 600 13px "+SERIF),fill:d?"#A9C9D0":"#4F545B",halo:d?"rgba(0,43,56,.85)":"rgba(243,243,240,.85)",ls:"0.5px"},
+  y:{f:"500 11.5px "+(d?SANS:SERIF),big:"600 12px "+(d?SANS:SERIF),fill:d?"#EAF4F6":"#15171A",halo:d?"rgba(0,43,56,.9)":"rgba(243,243,240,.9)",dot:1},
+  p:{f:(d?"500 11.5px "+COND:"italic 600 12px "+SERIF),fill:d?"#A9C9D0":"#4F545B",halo:d?"rgba(0,43,56,.85)":"rgba(243,243,240,.85)",ls:"0.4px"},
+  k:{f:"500 10.5px "+COND,fill:d?"rgba(255,179,71,.85)":"rgba(160,60,30,.9)",halo:d?"rgba(0,43,56,.8)":"rgba(243,243,240,.8)",ls:"1px",up:1,min:9},
+  t:{f:"500 11px "+(d?SANS:SERIF),fill:d?"#CFE4E9":"#22262A",halo:d?"rgba(0,43,56,.9)":"rgba(243,243,240,.9)",dot:1,min:7}}}
 function mapDark(){var t=document.documentElement.getAttribute("data-theme");return t?t==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
 /* colors for the drawn map; no glows, gradients or shading, just fills and rules */
-var MPL={sky:"#E4DCC8",grid:"rgba(29,26,22,.05)",star:"rgba(46,39,29,.75)",cline:"rgba(29,26,22,.15)",cname:"rgba(29,26,22,.36)",ocean:"#D2D9D1",grat:"rgba(29,26,22,.11)",land:"#F4EDDB",coast:"#3B3226",bord:"rgba(59,50,38,.7)",town:"rgba(59,50,38,.4)",county:"rgba(160,60,30,.5)",state:"rgba(59,50,38,.55)",rim:"#1D1A16",sun:"#B3261E"},
-  MPD={sky:"#050908",grid:"rgba(95,227,154,.05)",star:"rgba(190,235,210,.8)",cline:"rgba(95,227,154,.14)",cname:"rgba(95,227,154,.34)",ocean:"#07120E",grat:"rgba(95,227,154,.1)",land:"#0F1F18",coast:"#5FE39A",bord:"rgba(95,227,154,.45)",town:"rgba(95,227,154,.22)",county:"rgba(255,179,71,.4)",state:"rgba(95,227,154,.3)",rim:"#5FE39A",sun:"#FFB347"},
+var MPL={sky:"#D9DBD6",grid:"rgba(21,23,26,.05)",star:"rgba(21,23,26,.7)",cline:"rgba(21,23,26,.14)",cname:"rgba(21,23,26,.36)",ocean:"#C9D6D9",grat:"rgba(0,55,71,.11)",land:"#F3F3F0",coast:"#003747",bord:"rgba(0,55,71,.6)",town:"rgba(0,55,71,.35)",county:"rgba(160,60,30,.5)",state:"rgba(0,55,71,.45)",rim:"#003747",sun:"#B3261E"},
+  MPD={sky:"#002B38",grid:"rgba(143,220,235,.05)",star:"rgba(220,240,245,.8)",cline:"rgba(143,220,235,.14)",cname:"rgba(143,220,235,.34)",ocean:"#003747",grat:"rgba(143,220,235,.1)",land:"#065465",coast:"#8FDCEB",bord:"rgba(143,220,235,.45)",town:"rgba(143,220,235,.22)",county:"rgba(255,179,71,.4)",state:"rgba(143,220,235,.3)",rim:"#8FDCEB",sun:"#FFB347"},
   MDARK=mapDark(),MP=MDARK?MPD:MPL,LST=mkLST(MDARK);
 function mapTheme(){var d=mapDark();if(d===MDARK)return;MDARK=d;MP=d?MPD:MPL;LST=mkLST(d);LB=null;if(typeof mode!=="undefined"&&mode==="map")gQueue();}
 new MutationObserver(mapTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
@@ -4997,8 +5017,8 @@ function drawSky(c,lon,lat){var S=skyData(),a0=(lon+gmst()+180)*DEG,d0=-lat*DEG,
       q=[u[0]+(w[0]-u[0])*0.02,u[1]+(w[1]-u[1])*0.02,u[2]+(w[2]-u[2])*0.02],qn=Math.hypot(q[0],q[1],q[2]),ang=0;
     if(P([Math.atan2(q[1],q[0]),q[2]/qn,Math.hypot(q[0],q[1])/qn],-1))ang=Math.atan2(Y-my,X-mx);
     SKYMOON={x:mx,y:my,ang:ang};c.save();c.translate(mx,my);c.rotate(ang);
-        if(!MOONHIDE){c.fillStyle=MDARK?"#16241E":"#C9BFA6";c.beginPath();c.arc(0,0,r,0,6.2832);c.fill();c.strokeStyle=MP.rim;c.lineWidth=1;c.stroke();}
-    if(!MOONHIDE){var k=mp.lit,rx=r*Math.abs(1-2*k);c.fillStyle=MDARK?"#D8EEE2":"#F8F3E6";c.beginPath();c.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
+        if(!MOONHIDE){c.fillStyle=MDARK?"#0A4555":"#C3C6C1";c.beginPath();c.arc(0,0,r,0,6.2832);c.fill();c.strokeStyle=MP.rim;c.lineWidth=1;c.stroke();}
+    if(!MOONHIDE){var k=mp.lit,rx=r*Math.abs(1-2*k);c.fillStyle=MDARK?"#EAF4F6":"#F7F7F4";c.beginPath();c.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
     if(k>=0.5)c.ellipse(0,0,rx,r,0,Math.PI/2,Math.PI*1.5,false);else c.ellipse(0,0,rx,r,0,Math.PI/2,-Math.PI/2,true);c.fill();}c.restore();}
   // constellation names
   c.font="italic 600 11px "+SERIF;c.textAlign="center";c.textBaseline="middle";if("letterSpacing" in c)c.letterSpacing="2px";c.fillStyle=MP.cname;c.font="500 10.5px "+COND;
