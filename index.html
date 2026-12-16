@@ -4549,8 +4549,8 @@ function mkLST(d){var F=d?COND:SERIF,FI=d?COND:"italic 600 ",L=d?"500 ":"600 ";r
   t:{f:"500 11px "+(d?SANS:SERIF),fill:d?"#CFE4E9":"#22262A",halo:d?"rgba(0,43,56,.9)":"rgba(243,243,240,.9)",dot:1,min:7}}}
 function mapDark(){var t=document.documentElement.getAttribute("data-theme");return t?t==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
 /* colors for the drawn map; no glows, gradients or shading, just fills and rules */
-var MPL={sky:"#D9DBD6",grid:"rgba(21,23,26,.05)",star:"rgba(21,23,26,.7)",cline:"rgba(21,23,26,.14)",cname:"rgba(21,23,26,.36)",ocean:"#C9D6D9",grat:"rgba(0,55,71,.11)",land:"#F3F3F0",coast:"#003747",bord:"rgba(0,55,71,.6)",town:"rgba(0,55,71,.35)",county:"rgba(160,60,30,.5)",state:"rgba(0,55,71,.45)",rim:"#003747",sun:"#B3261E"},
-  MPD={sky:"#002B38",grid:"rgba(143,220,235,.05)",star:"rgba(220,240,245,.8)",cline:"rgba(143,220,235,.14)",cname:"rgba(143,220,235,.34)",ocean:"#003747",grat:"rgba(143,220,235,.1)",land:"#065465",coast:"#8FDCEB",bord:"rgba(143,220,235,.45)",town:"rgba(143,220,235,.22)",county:"rgba(255,179,71,.4)",state:"rgba(143,220,235,.3)",rim:"#8FDCEB",sun:"#FFB347"},
+var MPL={sky:"#D9DBD6",grid:"rgba(21,23,26,.05)",star:"rgba(21,23,26,.7)",cline:"rgba(21,23,26,.14)",cname:"rgba(21,23,26,.36)",ocean:"#C9D6D9",grat:"rgba(0,55,71,.11)",land:"#F3F3F0",coast:"#003747",bord:"rgba(0,55,71,.6)",town:"rgba(0,55,71,.35)",county:"rgba(160,60,30,.5)",state:"rgba(0,55,71,.45)",rim:"#003747",sun:"#B3261E",bA:"#7D888D",bB:"#F3F3F0",bN:"#A3ACAF"},
+  MPD={sky:"#002B38",grid:"rgba(143,220,235,.05)",star:"rgba(220,240,245,.8)",cline:"rgba(143,220,235,.14)",cname:"rgba(143,220,235,.34)",ocean:"#003747",grat:"rgba(143,220,235,.1)",land:"#065465",coast:"#8FDCEB",bord:"rgba(143,220,235,.45)",town:"rgba(143,220,235,.22)",county:"rgba(255,179,71,.4)",state:"rgba(143,220,235,.3)",rim:"#8FDCEB",sun:"#FFB347",bA:"#04495A",bB:"#CFE4E9",bN:"#012630"},
   MDARK=mapDark(),MP=MDARK?MPD:MPL,LST=mkLST(MDARK);
 function mapTheme(){var d=mapDark();if(d===MDARK)return;MDARK=d;MP=d?MPD:MPL;LST=mkLST(d);LB=null;if(typeof mode!=="undefined"&&mode==="map")gQueue();}
 new MutationObserver(mapTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
@@ -5110,21 +5110,21 @@ var MARST=null,MARSUP=false;function marsFirst(){if(!MARST)MARST=moonTexLoad("im
 function moonFirst(){if(!MOONT)MOONT=moonTexLoad("img/moon/moon-2k.jpg").then(function(im){var G=moonGL();if(G)moonTexSet(G,im);return im},function(e){MOONT=null;throw e});return MOONT}
 function moonGL(){if(MGL)return MGL;bodySize();var gl=mc.getContext("webgl",{premultipliedAlpha:true,alpha:true,antialias:false});if(!gl)return null;
   var lod=gl.getExtension("EXT_shader_texture_lod");
-  var fs=(lod?"#extension GL_EXT_shader_texture_lod : enable\n":"")+"precision highp float;uniform sampler2D T;uniform vec2 C;uniform float S,P,H,R,TW,FULL,AMB,ATM;uniform vec3 E,N,F,L;\n"+
+  var fs=(lod?"#extension GL_EXT_shader_texture_lod : enable\n":"")+"precision highp float;uniform sampler2D T;uniform vec2 C;uniform float S,P,H,R,TW,FULL,AMB,ATM;uniform vec3 E,N,F,L,TA,TB,NC,RC;uniform vec2 LV;\n"+
     "void main(){vec2 d=vec2(gl_FragCoord.x,H-gl_FragCoord.y)-C;float cr=cos(R),sr=sin(R);d=vec2(cr*d.x+sr*d.y,-sr*d.x+cr*d.y);float X=d.x/S,Y=-d.y/S;"+
     "float rl=(P-1.)/sqrt(P*P-1.),a=clamp((rl-length(vec2(X,Y)))*S+.5,0.,1.);if(a<=0.)discard;"+
     "float A=X*X+Y*Y+(1.-P)*(1.-P),B=2.*P*(1.-P),D=max(B*B-4.*A*(P*P-1.),0.),t=(-B-sqrt(D))/(2.*A);vec3 s=vec3(t*X,t*Y,P+t*(1.-P));"+
     "vec3 g=normalize(s.x*E+s.y*N+s.z*F);vec2 uv=vec2(atan(g.y,g.x)/6.2831853+.5,.5-asin(clamp(g.z,-1.,1.))/3.1415927);"+
     "float lv=max(0.,log2(TW/6.2831853/S/max(.15,s.z)));"+
     (lod?"vec3 c=texture2DLodEXT(T,uv,lv).rgb;":"vec3 c=texture2D(T,uv).rgb;")+
-    "float l=dot(g,L),sh=mix(AMB,1.,smoothstep(-.03,.09,l))*(.92+.08*max(l,0.));sh=mix(sh,1.,FULL);vec3 col=c*sh;"+
+    "float l=dot(g,L),sh=mix(AMB,1.,smoothstep(-.03,.09,l))*(.92+.08*max(l,0.));sh=mix(sh,1.,FULL);float lu=clamp((dot(c,vec3(.299,.587,.114))-LV.x)/(LV.y-LV.x),0.,1.);vec3 col=mix(NC,mix(TA,TB,lu),clamp(sh,0.,1.));"+
     /* Earth only (ATM>0): a thin blue atmosphere that thickens toward the edge, brightest on the sunlit side */
-    "float rim=pow(1.-clamp(s.z,0.,1.),2.5);col=mix(col,vec3(.42,.62,1.)*(.25+.75*sh),ATM*(.12+.6*rim));gl_FragColor=vec4(col*a,a);}";
+    "float rim=pow(1.-clamp(s.z,0.,1.),2.5);col=mix(col,RC,ATM*(.1+.5*rim));float e=clamp(1.6-(rl-length(vec2(X,Y)))*S,0.,1.);col=mix(col,RC,e*.9);gl_FragColor=vec4(col*a,a);}";
   function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
   var pr=gl.createProgram();try{gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));}catch(e){return null}
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
   var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  var u={};["T","C","S","P","H","R","TW","FULL","AMB","ATM","E","N","F","L"].forEach(function(n){u[n]=gl.getUniformLocation(pr,n)});
+  var u={};["T","C","S","P","H","R","TW","FULL","AMB","ATM","E","N","F","L","TA","TB","NC","RC","LV"].forEach(function(n){u[n]=gl.getUniformLocation(pr,n)});
   MGL={gl:gl,pr:pr,buf:b,u:u,ap:gl.getAttribLocation(pr,"p"),tex:null,tw:2048,max:gl.getParameter(gl.MAX_TEXTURE_SIZE)};return MGL}
 function moonTexSet(G,im,key){key=key||"tex";var gl=G.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
@@ -5138,6 +5138,9 @@ function sphereDraw(G,tex,tw,cx,cy,S,P,rot,lon,lat,L,full,amb,atm){var gl=G.gl,u
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(u.T,0);
   gl.uniform2f(u.C,cx*gDpr,cy*gDpr);gl.uniform1f(u.S,S*gDpr);gl.uniform1f(u.P,P);gl.uniform1f(u.H,mc.height);gl.uniform1f(u.R,rot||0);gl.uniform1f(u.TW,tw);
   gl.uniform1f(u.FULL,full||0);gl.uniform1f(u.AMB,amb);gl.uniform1f(u.ATM,atm||0);gl.uniform3f(u.E,-sl,cl,0);gl.uniform3f(u.N,-sp*cl,-sp*sl,cp);gl.uniform3f(u.F,cp*cl,cp*sl,sp);gl.uniform3f(u.L,L[0],L[1],L[2]);
+  /* the photo texture is redrawn in the theme's two tones: dark areas in bA, bright in bB, the night side in bN, the outline in rim */
+  function v3(n,h){var x=parseInt(h.slice(1),16);gl.uniform3f(u[n],(x>>16&255)/255,(x>>8&255)/255,(x&255)/255)}
+  v3("TA",MP.bA);v3("TB",MP.bB);v3("NC",MP.bN);v3("RC",MP.rim);var lv=tex===G.texM?[0.24,0.62]:tex===G.texE?[0.04,0.6]:[0.45,0.96];gl.uniform2f(u.LV,lv[0],lv[1]);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
 /* where Earth sits in the Moon's sky for the current view: behind you from the near side, hidden from the far side, rising over the limb between. Placed by direction, drawn about 3x true size */
 function earthSky(){var l0=gLon*DEG,p0=gLat*DEG,vx=-Math.sin(l0),vy=-Math.sin(p0)*Math.cos(l0),vz=Math.cos(p0)*Math.cos(l0),cc=-vz;
@@ -5175,22 +5178,21 @@ function setNight(on){NIGHT=on;document.getElementById("night").setAttribute("ar
   if(satMap&&satReady){if(satMap.getLayer("night"))satMap.setLayoutProperty("night","visibility",layerVis("night")||"none");satLightMode="";satLightSync();if(!satLightMode)satMap.setLight(satLight());polarRefresh();}
   MOONFILL=on?0:1;gQueue();}
 function moonLabels(){var c=fx;if(!c)return;c.setTransform(gDpr,0,0,gDpr,0,0);c.clearRect(0,0,gW,gH);var l0=gLon*DEG,sp0=Math.sin(gLat*DEG),cp0=Math.cos(gLat*DEG),boxes=gBoxes.slice();
-  c.textAlign="center";c.textBaseline="middle";c.shadowColor="rgba(0,0,0,.85)";c.shadowBlur=4;
+  c.textAlign="center";c.textBaseline="middle";c.lineJoin="round";
   (TGT==="mars"?MARSLBL:MOONLBL).forEach(function(L){if(L[3]&&k<1.5)return;var ph=L[2]*DEG,dl=L[1]*DEG-l0,q=gPt(Math.sin(ph),Math.cos(ph),Math.sin(dl),Math.cos(dl),sp0,cp0,0.12);if(!q)return;
-    c.font=L[3]?"600 12px "+COND:"italic 600 15px "+SERIF;var t=L[3]?L[0].toUpperCase():L[0],w=c.measureText(t).width,r=[q[0]-w/2-4,q[1]-10,q[0]+w/2+4,q[1]+10];
+    c.font=L[3]?"500 12px "+COND:MDARK?"500 13px "+COND:"italic 600 15px "+SERIF;var t=L[3]?L[0].toUpperCase():L[0],w=c.measureText(t).width,r=[q[0]-w/2-4,q[1]-10,q[0]+w/2+4,q[1]+10];
     if(boxes.some(function(b){return r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]}))return;boxes.push(r);
-    c.fillStyle=L[3]?"rgba(236,240,248,.8)":"rgba(222,232,248,.75)";c.fillText(t,q[0],q[1]);});c.shadowBlur=0;}
+    c.strokeStyle=LST.s.halo;c.lineWidth=3;c.strokeText(t,q[0],q[1]);c.fillStyle=L[3]?LST.c.fill:LST.s.fill;c.fillText(t,q[0],q[1]);});}
 function moonSky(){return [gWrap(SKYB.lon+gLon),Math.max(-85,Math.min(85,SKYB.lat+gLat*0.5))]}
 /* the Sun in the Moon view, placed by its direction from the Moon so it is always on the lit side */
 function sunSky(){var L=bodySunL(),l0=gLon*DEG,p0=gLat*DEG,sl=Math.sin(l0),cl=Math.cos(l0),sp=Math.sin(p0),cp=Math.cos(p0),
     vx=-sl*L[0]+cl*L[1],vy=-sp*cl*L[0]-sp*sl*L[1]+cp*L[2],vz=cp*cl*L[0]+cp*sl*L[1]+sp*L[2],cc=-vz;if(cc<-0.2)return null;
   var c=Math.acos(Math.max(-1,Math.min(1,cc))),sc=Math.max(gW,gH)/2/0.83,r=2*sc*Math.tan(c/2),n=Math.hypot(vx,vy)||1,x=gW/2+r*vx/n,y=gH/2-r*vy/n;
   return x>-200&&x<gW+200&&y>-200&&y<gH+200?{x:x,y:y}:null}
-function bodyDraw(){var c=gx;c.setTransform(gDpr,0,0,gDpr,0,0);var s=moonSky();c.fillStyle="#040812";c.fillRect(0,0,gW,gH);drawSky(c,s[0],s[1]);c.setTransform(gDpr,0,0,gDpr,0,0);
+function bodyDraw(){var c=gx;c.setTransform(gDpr,0,0,gDpr,0,0);var s=moonSky();c.fillStyle=MP.sky;c.fillRect(0,0,gW,gH);drawSky(c,s[0],s[1]);c.setTransform(gDpr,0,0,gDpr,0,0);
   /* from Mars the Sun looks smaller: 0.35 degrees across against 0.53 from Earth, about 0.656 times the size */
-  var su=sunSky();if(su){var SP=sunSprite(),sz=TGT==="mars"?0.656:1;c.drawImage(SP,su.x-SP.width*sz/2,su.y-SP.height*sz/2,SP.width*sz,SP.height*sz);}
-  var es=BODY==="moon"&&earthSky();if(es&&MGL&&MGL.texE){var g=c.createRadialGradient(es.x,es.y,es.R*0.96,es.x,es.y,es.R*1.22);g.addColorStop(0,"rgba(120,170,255,.38)");g.addColorStop(0.35,"rgba(90,140,240,.14)");g.addColorStop(1,"rgba(60,100,220,0)");
-    c.fillStyle=g;c.beginPath();c.arc(es.x,es.y,es.R*1.22,0,6.2832);c.fill();}moonDraw(0,moonFull());gPins();moonLabels();}
+  var su=sunSky();if(su){var sz=TGT==="mars"?0.656:1;c.beginPath();c.arc(su.x,su.y,9*sz,0,6.2832);c.strokeStyle=MP.sun;c.lineWidth=1.5;c.stroke();c.beginPath();c.arc(su.x,su.y,2.2,0,6.2832);c.fillStyle=MP.sun;c.fill();}
+  moonDraw(0,moonFull());gPins();moonLabels();}
 /* the Moon's spot in the sky drawn behind Earth, for a view centered at lon,lat (the same projection drawSky uses) */
 function skyPt(lon,lat,ra,dec){var a0=(lon+gmst()+180)*DEG,d0=-lat*DEG,sd0=Math.sin(d0),cd0=Math.cos(d0),sc=Math.max(gW,gH)/2/0.83,p1=Math.sin(dec*DEG),p2=Math.cos(dec*DEG),
   da=ra*DEG-a0,cda=Math.cos(da),cosc=sd0*p1+cd0*p2*cda,kk=2/(1+Math.max(cosc,-0.85));return [gW/2-sc*kk*p2*Math.sin(da),gH/2-sc*kk*(cd0*p1-sd0*p2*cda),cosc]}
@@ -5211,7 +5213,7 @@ function earthSnap(){return new Promise(function(res){
 /* on the way back the trip doesn't slow to a stop at Earth: it arrives still moving and the zoom in to the
    starting view carries on from there, easing out */
 function flyFrame(t,F){var u=F.back?t*(2-t):t*t*(3-2*t),c=gx,M=F.M;MOONHIDE=true;
-  c.setTransform(1,0,0,1,0,0);c.fillStyle="#040812";c.fillRect(0,0,gc.width,gc.height);
+  c.setTransform(1,0,0,1,0,0);c.fillStyle=MP.sky;c.fillRect(0,0,gc.width,gc.height);
   c.setTransform(gDpr,0,0,gDpr,0,0);drawSky(c,F.sk.lon,F.sk.lat);
   c.setTransform(1,0,0,1,0,0);
   var r0=F.r0||11,r=r0*Math.pow(F.R1/r0,Math.pow(t,F.r0?2.2:1.7)),cx=M[0]+(F.C[0]-M[0])*u,cy=M[1]+(F.C[1]-M[1])*u;

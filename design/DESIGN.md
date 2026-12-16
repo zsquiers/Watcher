@@ -117,7 +117,7 @@ The map is drawn on a canvas from the site's own data (`data/geo.json`, plus `da
 - **Dark:** a chart-room screen. Ocean `#003747`, land `#065465`, pale cyan coastlines `#8FDCEB`, a 28px grid in space, and mono place names.
 - Colors live in `MPL` and `MPD` in `index.html`, and label styles in `mkLST(dark)`. `mapTheme()` swaps them when the theme changes.
 - Stars, constellations, the Sun and the Moon are flat marks: no glow sprites or shading.
-- The Moon and Mars keep their photographic textures. That mismatch is known; see the open questions.
+- The Moon and Mars (and Earth seen from the Moon) keep their photographic textures for the surface detail, but the shader redraws each in the theme's two tones: dark areas in `bA`, bright areas in `bB`, the night side in `bN`, and an outline in `rim`. Light is `#7D888D`, `#F3F3F0` and `#A3ACAF` with a `#003747` outline; dark is `#04495A`, `#CFE4E9` and `#012630` with a `#8FDCEB` outline. Each texture has its own brightness range (`LV`) so its features fill the two tones.
 - Street-level detail is handed off to Google Maps through each place's link.
 
 ## Motion
@@ -168,9 +168,9 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | Each place links out to Google Maps | Keeps street-level detail one click away without loading a map service. |
 | Dec 2026 | Light theme moves from warm cream to archive grey | Cream with a serif is a common AI-page look; grey reads as official paper and lets the colored marks stand out. |
 | Dec 2026 | Dark theme moves from black and signal green to the owner's deep teal palette, with pale cyan as the signal; deep teal header and entry title block in both themes | The owner chose the teal; it ties the two themes together and reads less like a terminal. |
+| Dec 2026 | Moon and Mars redrawn in the theme's two tones, with flat Sun marks and no Earth glow | The photographs looked out of place next to the drawn Earth. |
 | Dec 2026 | Light/dark switch on the claims ledger | The ledger covers the header, so it needs its own switch. |
 
 ## Open questions
 
-- Should the Moon and Mars get drawn, stylized versions to match Earth?
 - Should the entry pages (`pages.css`) adopt the same two themes?
