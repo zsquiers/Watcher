@@ -125,6 +125,7 @@ The map is drawn on a canvas from the site's own data (`data/geo.json`, plus `da
 - Motion is for feedback and orientation only: flying the globe to a place, opening and closing the panel, collapsing a branch while keeping it in place.
 - No decorative motion: no parallax, scroll-triggered animation, carousels or hover lifts.
 - Short and plain: 150–250ms, `ease` or `ease-out`. Globe flights are longer (700–1400ms) because they carry the viewer somewhere.
+- The trip to the Moon or Mars is one continuous move (about 4 seconds), with no separate zoom-out. The camera swings round the live globe toward the target until Earth's edge is a horizon low on the screen. The target rises from behind that horizon, hidden by Earth until it clears, then the camera travels to it as the horizon falls away. The way back runs the same path in reverse and lands on the view you left.
 - `prefers-reduced-motion` turns flights into jumps (`RM` in the code) and removes transitions.
 
 ## Layout and responsiveness
@@ -169,6 +170,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | Light theme moves from warm cream to archive grey | Cream with a serif is a common AI-page look; grey reads as official paper and lets the colored marks stand out. |
 | Dec 2026 | Dark theme moves from black and signal green to the owner's deep teal palette, with pale cyan as the signal; deep teal header and entry title block in both themes | The owner chose the teal; it ties the two themes together and reads less like a terminal. |
 | Dec 2026 | Moon and Mars redrawn in the theme's two tones, with flat Sun marks and no Earth glow | The photographs looked out of place next to the drawn Earth. |
+| Dec 2026 | Moon and Mars trips rebuilt as one camera move over Earth's horizon | The old trip zoomed Earth out first, then slid a flat picture of it aside; the owner wanted one smooth move. |
 | Dec 2026 | Light/dark switch on the claims ledger | The ledger covers the header, so it needs its own switch. |
 
 ## Open questions
