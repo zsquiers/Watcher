@@ -44,10 +44,10 @@ button:hover{border-color:var(--line)}
 button:focus-visible,textarea:focus-visible,input:focus-visible,.node:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 button[aria-pressed="true"]{background:var(--amber-bg);border-color:var(--amber);color:var(--ink)}
 .sq{width:36px;padding:0;font-size:18px}
-#themeBtn svg,#cgtheme svg{width:18px;height:18px;display:block;margin:auto}
-#themeBtn .ti-sun,#cgtheme .ti-sun{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #themeBtn .ti-sun,:root:not([data-theme="light"]) #cgtheme .ti-sun{display:inline}:root:not([data-theme="light"]) #themeBtn .ti-moon,:root:not([data-theme="light"]) #cgtheme .ti-moon{display:none}}
-:root[data-theme="dark"] #themeBtn .ti-sun,:root[data-theme="dark"] #cgtheme .ti-sun{display:inline}:root[data-theme="dark"] #themeBtn .ti-moon,:root[data-theme="dark"] #cgtheme .ti-moon{display:none}
+#themeBtn svg,#cgtheme svg,#lgtheme svg{width:18px;height:18px;display:block;margin:auto}
+#themeBtn .ti-sun,#cgtheme .ti-sun,#lgtheme .ti-sun{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #themeBtn .ti-sun,:root:not([data-theme="light"]) #cgtheme .ti-sun,:root:not([data-theme="light"]) #lgtheme .ti-sun{display:inline}:root:not([data-theme="light"]) #themeBtn .ti-moon,:root:not([data-theme="light"]) #cgtheme .ti-moon,:root:not([data-theme="light"]) #lgtheme .ti-moon{display:none}}
+:root[data-theme="dark"] #themeBtn .ti-sun,:root[data-theme="dark"] #cgtheme .ti-sun,:root[data-theme="dark"] #lgtheme .ti-sun{display:inline}:root[data-theme="dark"] #themeBtn .ti-moon,:root[data-theme="dark"] #cgtheme .ti-moon,:root[data-theme="dark"] #lgtheme .ti-moon{display:none}
 #panel .pb>*{zoom:var(--pz,1)}
 
 .pbk{font-size:17px}
@@ -805,6 +805,9 @@ body.mode-map .hint{background:var(--panel);color:var(--ink2);border:1px solid v
 html:root:root:root #welcome{background:color-mix(in srgb,var(--vpbg) 92%,transparent)}
 html:root:root:root #welcome.solid{background:var(--vpbg)}
 @media (max-width:640px){header button,header .tools .seg button{font-size:12px;letter-spacing:-.02em;padding-left:6px;padding-right:6px}header .srch{flex-basis:60px}header .sq{width:32px}}
+.seg[aria-label="Map style"],#terr,#truesc,#cloud{display:none!important}
+body:not(.offworld) #night{display:none}
+@media (max-width:640px){.lgh{flex-wrap:wrap;gap:10px}.lgh>div:first-child{flex:1 1 calc(100% - 104px)!important}.lgh .lgquiz{order:5;align-self:flex-start}}
 .gmap{display:inline-block;margin:2px 0 10px;font:500 13px var(--f-mono);color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 </style>
 <script data-goatcounter="https://uapwatcher.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="window.gcFlush&amp;&amp;gcFlush()"></script>
@@ -4515,13 +4518,23 @@ function loadDet(){if(DETJ)return Promise.resolve();var el=document.getElementBy
   return detP;}
 function gDet(){if(!DETJ){loadDet().catch(function(){});return {};}return DETJ}
 var SERIF='"Source Serif 4",Georgia,serif',SANS='"Inter Tight","Helvetica Neue",Arial,sans-serif',COND='"IBM Plex Mono",Menlo,monospace';
-var LST={o:{f:"italic 600 15px "+SERIF,fill:"rgba(205,222,240,.6)",ls:"3px",max:10},
-  c:{f:"600 12.5px "+SERIF,big:"600 15px "+SERIF,fill:"#3E301B",halo:"rgba(224,207,168,.85)",ls:"2px",up:1},
-  s:{f:"italic 600 13px "+SERIF,fill:"#6A5333",halo:"rgba(224,207,168,.8)",ls:"0.5px"},
-  y:{f:"500 11.5px "+SANS,big:"600 12px "+SANS,fill:"#2B2114",halo:"rgba(232,217,182,.88)",dot:1},
-  p:{f:"italic 600 12px "+SERIF,fill:"#735C3B",halo:"rgba(224,207,168,.8)",ls:"0.4px"},
-  k:{f:"600 10.5px "+COND,fill:"rgba(150,62,34,.9)",halo:"rgba(224,207,168,.75)",ls:"1px",up:1,min:9},
-  t:{f:"500 11px "+SANS,fill:"#3A2C18",halo:"rgba(232,217,182,.88)",dot:1,min:7}};
+/* place-name styles for the drawn map: ink on paper in the light theme, signal green on the dark console */
+function mkLST(d){var F=d?COND:SERIF,FI=d?COND:"italic 600 ",L=d?"500 ":"600 ";return {
+  o:{f:(d?"500 13px ":"italic 600 15px ")+(d?COND:SERIF),fill:d?"rgba(95,227,154,.42)":"rgba(59,50,38,.42)",ls:"3px",max:10,up:d?1:0},
+  c:{f:L+"12px "+F,big:L+"14px "+F,fill:d?"#D8EEE2":"#1D1A16",halo:d?"rgba(5,9,8,.9)":"rgba(243,236,217,.9)",ls:"2px",up:1},
+  s:{f:(d?"500 11.5px "+COND:"italic 600 13px "+SERIF),fill:d?"#86A898":"#5A5144",halo:d?"rgba(5,9,8,.85)":"rgba(243,236,217,.85)",ls:"0.5px"},
+  y:{f:"500 11.5px "+(d?SANS:SERIF),big:"600 12px "+(d?SANS:SERIF),fill:d?"#D8EEE2":"#1D1A16",halo:d?"rgba(5,9,8,.9)":"rgba(243,236,217,.9)",dot:1},
+  p:{f:(d?"500 11.5px "+COND:"italic 600 12px "+SERIF),fill:d?"#86A898":"#5A5144",halo:d?"rgba(5,9,8,.85)":"rgba(243,236,217,.85)",ls:"0.4px"},
+  k:{f:"500 10.5px "+COND,fill:d?"rgba(255,179,71,.85)":"rgba(160,60,30,.9)",halo:d?"rgba(5,9,8,.8)":"rgba(243,236,217,.8)",ls:"1px",up:1,min:9},
+  t:{f:"500 11px "+(d?SANS:SERIF),fill:d?"#B9D7C7":"#2E271D",halo:d?"rgba(5,9,8,.9)":"rgba(243,236,217,.9)",dot:1,min:7}}}
+function mapDark(){var t=document.documentElement.getAttribute("data-theme");return t?t==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
+/* colors for the drawn map; no glows, gradients or shading, just fills and rules */
+var MPL={sky:"#E4DCC8",grid:"rgba(29,26,22,.05)",star:"rgba(46,39,29,.75)",cline:"rgba(29,26,22,.15)",cname:"rgba(29,26,22,.36)",ocean:"#D2D9D1",grat:"rgba(29,26,22,.11)",land:"#F4EDDB",coast:"#3B3226",bord:"rgba(59,50,38,.7)",town:"rgba(59,50,38,.4)",county:"rgba(160,60,30,.5)",state:"rgba(59,50,38,.55)",rim:"#1D1A16",sun:"#B3261E"},
+  MPD={sky:"#050908",grid:"rgba(95,227,154,.05)",star:"rgba(190,235,210,.8)",cline:"rgba(95,227,154,.14)",cname:"rgba(95,227,154,.34)",ocean:"#07120E",grat:"rgba(95,227,154,.1)",land:"#0F1F18",coast:"#5FE39A",bord:"rgba(95,227,154,.45)",town:"rgba(95,227,154,.22)",county:"rgba(255,179,71,.4)",state:"rgba(95,227,154,.3)",rim:"#5FE39A",sun:"#FFB347"},
+  MDARK=mapDark(),MP=MDARK?MPD:MPL,LST=mkLST(MDARK);
+function mapTheme(){var d=mapDark();if(d===MDARK)return;MDARK=d;MP=d?MPD:MPL;LST=mkLST(d);LB=null;if(typeof mode!=="undefined"&&mode==="map")gQueue();}
+new MutationObserver(mapTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+if(window.matchMedia){var mqd=matchMedia("(prefers-color-scheme: dark)");if(mqd.addEventListener)mqd.addEventListener("change",mapTheme);}
 function gLbl(){if(LB)return LB;var L=MAP.labels||{};
   function mk(a,t){var st=LST[t];return a.map(function(r){var ph=r[2]*DEG;return {n:st.up?r[0].toUpperCase():r[0],lon:r[1],lat:r[2],l:r[1]*DEG,s:Math.sin(ph),c:Math.cos(ph),k:r[3],x:r[4]||0,w:0}})}
   LB=[["o",mk(L.o||[],"o")],["c",mk(L.c||[],"c")],["s",mk(L.s||[],"s")],["y",mk(L.y||[],"y")],["p",mk(L.p||[],"p")],["t",null],["k",mk(L.k||[],"k")]];
@@ -4532,13 +4545,13 @@ function gDrawLabels(){var B=gLbl(),c=gx,l0=gLon*DEG,sp0=Math.sin(gLat*DEG),cp0=
   function hit(r){return cells(r,function(key){var a=G.get(key);if(a)for(var i=0;i<a.length;i++){var q=a[i];if(r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])return true}return false})}
   function add(r){cells(r,function(key){var a=G.get(key);if(!a)G.set(key,a=[]);a.push(r);return false})}
   gBoxes.forEach(add);
-  c.textBaseline="middle";c.lineJoin="round";var hasLS="letterSpacing" in c;
+  c.textBaseline="middle";c.lineJoin="round";var hasLS="letterSpacing" in c,mgL=Math.min(0.2,(1-1/gP)*0.3);/* keep labels off the horizon, scaled to how much of the globe is in view */
   for(var b=0;b<B.length;b++){var t=B[b][0],st=LST[t];if(st.min&&k<st.min)continue;if(st.max&&k>st.max)continue;
     if(t==="t"&&!B[b][1]){if(!DETJ){gDet();continue;}B[b][1]=B.mk(gDet().townNames||[],"t");}
     var arr=B[b][1],cull=(t==="t"||t==="k")&&gVB;
     for(var i=0;i<arr.length;i++){var it=arr[i];if(k<it.k)continue;
       if(cull&&(it.lon<gVB[0]||it.lon>gVB[2]||it.lat<gVB[1]||it.lat>gVB[3]))continue;
-      var dl=it.l-l0,cd=Math.cos(dl),q=gPt(it.s,it.c,Math.sin(dl),cd,sp0,cp0,0.2);if(!q)continue;
+      var dl=it.l-l0,cd=Math.cos(dl),q=gPt(it.s,it.c,Math.sin(dl),cd,sp0,cp0,mgL);if(!q)continue;
       var X=q[0],Y=q[1];if(X<-60||X>gW+60||Y<-20||Y>gH+20)continue;
       var f=it.x&&st.big?st.big:st.f;if(f!==font){c.font=font=f;}var want=st.ls||"0px";if(hasLS&&want!==ls){c.letterSpacing=ls=want;}
       var w=it.w||(it.w=c.measureText(it.n).width),r=st.dot?[X-4,Y-8,X+7+w,Y+8]:[X-w/2-3,Y-9,X+w/2+3,Y+9];
@@ -4859,7 +4872,7 @@ function satPins(){if(!satMap||!SAT||mode!=="map")return;var c=satMap.getCenter(
     var X=pt&&pt.x,Y=pt&&pt.y;o.x=X;o.y=Y;o.on=!!pt&&X>-40&&X<gW+40&&Y>-40&&Y<gH+40;
     if(pt&&o.p.c==="uap")HP.push(X,Y);if(o.on)shown.push([o,X,Y]);}
   pinFrame(shown,lab);}
-function setSat(on){var bm=document.getElementById("stMap"),bs=document.getElementById("stSat");
+function setSat(on){on=false;var bm=document.getElementById("stMap"),bs=document.getElementById("stSat");
   function mark(){markStyle();}
   if(on===SAT){if(on)streetApply();mark();return;}
   if(!on){SAT=false;mark();document.body.classList.remove("sat","street");if(TERR){TERR=false;document.body.classList.remove("terr3d");document.getElementById("terr").setAttribute("aria-pressed",false);try{localStorage.setItem("watcher-terrain","off")}catch(e){}if(satMap){satMap.setTerrain(null);satMap.setPitch(0);}}
@@ -4916,7 +4929,7 @@ function setTerrain(on){TERR=on;document.body.classList.toggle("terr3d",on);docu
 /* compass: the needle points north as the map turns; click to face north again (keeps any 3D tilt) */
 function compassUpdate(){var c=document.getElementById("compass");document.getElementById("cneedle").style.transform="rotate("+(SAT&&satMap?-satMap.getBearing():0)+"deg)";
   c.title=SAT?"Click to turn north up and level the view":"North is always up on this map";}
-function satWanted(){return !satFailed}var satFailed=false;
+function satWanted(){return false}var satFailed=false;
 /* night sky behind the globe: stars, constellations and the Milky Way for the current time and camera position */
 var SKY=null;
 function skyData(){if(SKY)return SKY;var d=MAP.sky||{stars:[],lines:[],names:[]};
@@ -4963,35 +4976,32 @@ function satHaze(day){var hc=document.getElementById("haze");if(!hc||!satMap)ret
   var gh=c.createLinearGradient(0,top,0,bot+gH*0.45);gh.addColorStop(0,"rgba(190,214,250,"+(0.75*A).toFixed(3)+")");gh.addColorStop(0.18,"rgba(150,185,240,"+(0.45*A).toFixed(3)+")");gh.addColorStop(1,"rgba(120,160,230,0)");
   c.beginPath();edge(0);c.lineTo(gW,gH);c.lineTo(0,gH);c.closePath();c.fillStyle=gh;c.fill();}
 function drawSky(c,lon,lat){var S=skyData(),a0=(lon+gmst()+180)*DEG,d0=-lat*DEG,sd0=Math.sin(d0),cd0=Math.cos(d0),sc=Math.max(gW,gH)/2/0.83,cx=gW/2,cy=gH/2,X=0,Y=0;
-  c.fillStyle="#040812";c.fillRect(0,0,gW,gH);
+  c.fillStyle=MP.sky;c.fillRect(0,0,gW,gH);
+  if(MDARK){c.beginPath();for(var gxp=(gW/2)%28;gxp<gW;gxp+=28){c.moveTo(gxp,0);c.lineTo(gxp,gH)}for(var gyp=(gH/2)%28;gyp<gH;gyp+=28){c.moveTo(0,gyp);c.lineTo(gW,gyp)}c.strokeStyle=MP.grid;c.lineWidth=1;c.stroke();}
   function P(p,lim){var da=p[0]-a0,cda=Math.cos(da),cosc=sd0*p[1]+cd0*p[2]*cda;if(cosc<lim)return false;var kk=2/(1+Math.max(cosc,-0.85));
     X=cx-sc*kk*p[2]*Math.sin(da);Y=cy-sc*kk*(cd0*p[1]-sd0*p[2]*cda);return true}
   var i,j,r;
   // constellation lines
   c.beginPath();for(i=0;i<S.lines.length;i++){var l=S.lines[i],pen=false;for(j=0;j<l.length;j++){if(!P(l[j],0)){pen=false;continue;}if(pen)c.lineTo(X,Y);else{c.moveTo(X,Y);pen=true;}}}
-  c.strokeStyle="rgba(140,170,235,.2)";c.lineWidth=0.7;c.stroke();
-  // stars, brightest drawn largest with a soft glow
-  for(i=0;i<S.stars.length;i++){var s=S.stars[i];if(!P(s,0)||X<-4||X>gW+4||Y<-4||Y>gH+4)continue;var m=s[3],rad=Math.max(0.45,2.3-0.36*m);
-    c.globalAlpha=Math.min(1,Math.max(0.28,1.15-0.13*m));c.fillStyle=s[4];
-    if(rad<1){c.fillRect(X-rad,Y-rad,rad*2,rad*2);continue;}
-    c.beginPath();c.arc(X,Y,rad,0,6.2832);c.fill();
-    if(m<1.6){c.globalAlpha=0.18;c.beginPath();c.arc(X,Y,rad*2.6,0,6.2832);c.fill();}}
+  c.strokeStyle=MP.cline;c.lineWidth=0.7;c.stroke();
+  // stars as plain dots, brightest largest
+  c.fillStyle=MP.star;for(i=0;i<S.stars.length;i++){var s=S.stars[i];if(!P(s,0)||X<-4||X>gW+4||Y<-4||Y>gH+4)continue;var m=s[3],rad=Math.max(0.45,1.9-0.3*m);
+    c.globalAlpha=Math.min(1,Math.max(0.25,1.1-0.13*m));if(rad<1){c.fillRect(X-rad,Y-rad,rad*2,rad*2);continue;}c.beginPath();c.arc(X,Y,rad,0,6.2832);c.fill();}
   c.globalAlpha=1;
   // the Sun and the Moon in their real places; like the stars, they only show where Earth isn't blocking them
   var now=Date.now(),sp=sunPos(now),mp=moonPos(now);function sky(ra,dec){return [ra*DEG,Math.sin(dec*DEG),Math.cos(dec*DEG)]}
-  var away=BODY!=="earth"&&!FLYING;SKYMOON=null;if(!away&&P(sky(sp.ra,sp.dec),-0.1)){var SP=sunSprite();c.drawImage(SP,X-SP.width/2,Y-SP.height/2);}
+  var away=BODY!=="earth"&&!FLYING;SKYMOON=null;if(!away&&P(sky(sp.ra,sp.dec),-0.1)){c.beginPath();c.arc(X,Y,9,0,6.2832);c.strokeStyle=MP.sun;c.lineWidth=1.5;c.stroke();c.beginPath();c.arc(X,Y,2.2,0,6.2832);c.fillStyle=MP.sun;c.fill();}
   var mv=sky(mp.ra,mp.dec);if(!away&&P(mv,0)){var mx=X,my=Y,r=11,
       /* which way the lit side faces: a point a little way from the Moon toward the Sun */
       sv=sky(sp.ra,sp.dec),u=[mv[2]*Math.cos(mv[0]),mv[2]*Math.sin(mv[0]),mv[1]],w=[sv[2]*Math.cos(sv[0]),sv[2]*Math.sin(sv[0]),sv[1]],
       q=[u[0]+(w[0]-u[0])*0.02,u[1]+(w[1]-u[1])*0.02,u[2]+(w[2]-u[2])*0.02],qn=Math.hypot(q[0],q[1],q[2]),ang=0;
     if(P([Math.atan2(q[1],q[0]),q[2]/qn,Math.hypot(q[0],q[1])/qn],-1))ang=Math.atan2(Y-my,X-mx);
     SKYMOON={x:mx,y:my,ang:ang};c.save();c.translate(mx,my);c.rotate(ang);
-    var mg=c.createRadialGradient(0,0,r,0,0,r*3);mg.addColorStop(0,"rgba(220,228,245,"+(0.18*mp.lit).toFixed(3)+")");mg.addColorStop(1,"rgba(220,228,245,0)");c.fillStyle=mg;c.beginPath();c.arc(0,0,r*3,0,6.2832);c.fill();
-    if(!MOONHIDE){c.fillStyle="#262B36";c.beginPath();c.arc(0,0,r,0,6.2832);c.fill();}
-    if(!MOONHIDE){var k=mp.lit,rx=r*Math.abs(1-2*k);c.fillStyle="#EEF0EA";c.beginPath();c.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
+        if(!MOONHIDE){c.fillStyle=MDARK?"#16241E":"#C9BFA6";c.beginPath();c.arc(0,0,r,0,6.2832);c.fill();c.strokeStyle=MP.rim;c.lineWidth=1;c.stroke();}
+    if(!MOONHIDE){var k=mp.lit,rx=r*Math.abs(1-2*k);c.fillStyle=MDARK?"#D8EEE2":"#F8F3E6";c.beginPath();c.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
     if(k>=0.5)c.ellipse(0,0,rx,r,0,Math.PI/2,Math.PI*1.5,false);else c.ellipse(0,0,rx,r,0,Math.PI/2,-Math.PI/2,true);c.fill();}c.restore();}
   // constellation names
-  c.font="italic 600 11px "+SERIF;c.textAlign="center";c.textBaseline="middle";if("letterSpacing" in c)c.letterSpacing="2px";c.fillStyle="rgba(165,185,230,.42)";
+  c.font="italic 600 11px "+SERIF;c.textAlign="center";c.textBaseline="middle";if("letterSpacing" in c)c.letterSpacing="2px";c.fillStyle=MP.cname;c.font="500 10.5px "+COND;
   for(i=0;i<S.names.length;i++){var n=S.names[i];if(P(n,0.2))c.fillText(n[3],X,Y);}
   if("letterSpacing" in c)c.letterSpacing="0px";c.textAlign="left";}
 /* named triangles (Bridgewater, Bermuda), drawn as dashed outlines on both globes */
@@ -5022,24 +5032,18 @@ function gDraw(){gQueued=false;if(mode!=="map"||!gW||TRIP)return;if(BODY!=="eart
     if(NIGHT===false)day=1;if(day*near>0){gx.fillStyle="rgba(96,146,206,"+(day*near).toFixed(3)+")";gx.fillRect(0,0,gW,gH);}satHaze(day);}satPins();return;}var d=gData(),c=gx;
   c.setTransform(gDpr,0,0,gDpr,0,0);
   gSetProj();drawSky(c,SKYFIX?SKYFIX.lon:gLon,SKYFIX?SKYFIX.lat:gLat);var path=GEO.path(gProj,c),big=gR>Math.hypot(gW,gH),hi=k>=2.5,TAU=Math.PI*2;
-  if(!big){var ag=c.createRadialGradient(gcx,gcy,gR*0.97,gcx,gcy,gR*1.2);ag.addColorStop(0,"rgba(140,185,255,.45)");ag.addColorStop(0.3,"rgba(95,140,230,.16)");ag.addColorStop(1,"rgba(60,100,200,0)");
-    c.fillStyle=ag;c.beginPath();c.arc(gcx,gcy,gR*1.2,0,TAU);c.fill();}
-  var og=c.createRadialGradient(gcx-gR*0.35,gcy-gR*0.4,gR*0.05,gcx,gcy,gR);og.addColorStop(0,"#2C5479");og.addColorStop(0.55,"#153251");og.addColorStop(1,"#0A1B30");
-  c.fillStyle=og;c.beginPath();c.arc(gcx,gcy,gR,0,TAU);c.fill();
+  c.fillStyle=MP.ocean;c.beginPath();c.arc(gcx,gcy,gR,0,TAU);c.fill();
   c.lineJoin="round";c.lineCap="round";
-  if(k<40){c.beginPath();path(d.grat);c.strokeStyle="rgba(239,230,210,.1)";c.lineWidth=0.6;c.stroke();}
-  c.beginPath();if(hi){path(d.land5);path(d.usn);}else path(d.land1);c.fillStyle="#D9C7A0";c.fill();c.strokeStyle="#6B5536";c.lineWidth=hi?0.9:0.7;c.stroke();
-  c.beginPath();path(hi?d.bord5:d.bord1);c.setLineDash([3,2.5]);c.strokeStyle="rgba(98,76,46,.9)";c.lineWidth=0.8;c.stroke();c.setLineDash([]);
+  if(k<40){c.beginPath();path(d.grat);c.strokeStyle=MP.grat;c.lineWidth=0.6;c.stroke();}
+  c.beginPath();if(hi){path(d.land5);path(d.usn);}else path(d.land1);c.fillStyle=MP.land;c.fill();c.strokeStyle=MP.coast;c.lineWidth=hi?1:0.8;c.stroke();
+  c.beginPath();path(hi?d.bord5:d.bord1);c.setLineDash([3,2.5]);c.strokeStyle=MP.bord;c.lineWidth=0.8;c.stroke();c.setLineDash([]);
   var bb=k>=4?gView():null;gVB=bb;
-  if(k>=KT){c.beginPath();gDrawSet(gTowns(),bb,true);c.strokeStyle="rgba(98,76,46,.55)";c.lineWidth=0.6;c.stroke();}
-  if(k>=KS){c.beginPath();gDrawSet(gSubs(),bb);c.strokeStyle="rgba(98,76,46,.55)";c.lineWidth=0.6;c.stroke();}
-  if(k>=KC){c.beginPath();gDrawSet(d.counties,bb);c.strokeStyle="rgba(168,72,40,.7)";c.lineWidth=k>=KS?1.1:0.8;c.stroke();}
-  c.beginPath();gDrawSet(d.states,bb);c.strokeStyle="rgba(98,76,46,.8)";c.lineWidth=k>=KC?1.2:0.6;c.stroke();
+  if(k>=KT){c.beginPath();gDrawSet(gTowns(),bb,true);c.strokeStyle=MP.town;c.lineWidth=0.6;c.stroke();}
+  if(k>=KS){c.beginPath();gDrawSet(gSubs(),bb);c.strokeStyle=MP.town;c.lineWidth=0.6;c.stroke();}
+  if(k>=KC){c.beginPath();gDrawSet(d.counties,bb);c.strokeStyle=MP.county;c.lineWidth=k>=KS?1.1:0.8;c.stroke();}
+  c.beginPath();gDrawSet(d.states,bb);c.strokeStyle=MP.state;c.lineWidth=k>=KC?1.2:0.6;c.stroke();
   gDrawZones(path);
-  c.save();c.beginPath();c.arc(gcx,gcy,gR,0,TAU);c.clip();
-  var sg=c.createRadialGradient(gcx-gR*0.4,gcy-gR*0.45,0,gcx,gcy,gR*1.05);sg.addColorStop(0,"rgba(255,246,225,.16)");sg.addColorStop(0.55,"rgba(0,0,0,0)");sg.addColorStop(1,"rgba(3,6,14,.6)");
-  c.fillStyle=sg;c.fillRect(0,0,gW,gH);c.restore();
-  if(!big){c.beginPath();c.arc(gcx,gcy,gR,0,TAU);c.strokeStyle="rgba(175,210,255,.4)";c.lineWidth=1;c.stroke();}
+  if(!big){c.beginPath();c.arc(gcx,gcy,gR,0,TAU);c.strokeStyle=MP.rim;c.lineWidth=1.2;c.stroke();}
   gPins();gDrawLabels();}
 /* pin labels: measured in their font, then placed by priority (selected first) where they overlap no label or pin */
 var PLC=null;function pinLabW(o){if(!o.mw){PLC=PLC||document.createElement("canvas").getContext("2d");
@@ -5480,7 +5484,7 @@ var views={tree:null,map:null},tx=0,ty=0,k=1;
 var filt={};MAPKEYS.forEach(function(r){filt[r[0]]=true});
 try{var mf0=JSON.parse(localStorage.getItem("watcher-mapkeys")||"{}");Object.keys(mf0).forEach(function(k){if(k in filt)filt[k]=!!mf0[k]})}catch(e){}
 var SUBS={tree:"Who runs UAP work in the U.S. and other governments",map:"Bases, sightings, and secret sites around the world",timeline:"Programs, incidents, books, and films since the 1890s"};
-var HINTS={tree:"Drag to pan, pinch or scroll to zoom. Tap any box for details and notes.",map:"Drag to spin the globe, scroll or pinch to zoom in to street level. Switch to Satellite for real imagery, and try 3D terrain (right-drag or two-finger drag to tilt). Pins mark major sites and notable cases, not every one.",timeline:"Drag sideways to travel through time. Tap any bar or event for details and links to the org chart and map."};
+var HINTS={tree:"Drag to pan, pinch or scroll to zoom. Tap any box for details and notes.",map:"Drag to spin the globe, scroll or pinch to zoom in. Each place links out to Google Maps for street-level detail. Pins mark major sites and notable cases, not every one.",timeline:"Drag sideways to travel through time. Tap any bar or event for details and links to the org chart and map."};
 
 /* org chart country: one country or "all". Defaults to all; the first visit to the chart switches to the U.S. (see ORGFIRST). Kept for the visit only */
 var CSEL=(function(){try{var v=sessionStorage.getItem("watcher-countries2");return !v?"all":v!=="us"?v:"gov"}catch(e){return "all"}})(),CSPAN={};
@@ -7076,7 +7080,7 @@ function openLedger(focus){var L=document.getElementById("ledger");if((!L||L.hid
   if(focus)LGF="all";
   var counts={};CLAIMS.forEach(function(c){counts[c.st]=(counts[c.st]||0)+1});
   var list=CLAIMS.filter(function(c){return LGF==="all"||c.st===LGF}).slice().sort(LGSORTS[LGS]?LGSORTS[LGS][1]:LGSORTS["new"][1]);
-  L.innerHTML='<div class="lg"><div class="lgh"><div style="flex:1"><p class="eb">Claims ledger</p><h2 id="lgt">What was claimed, and what the record says</h2></div><button class="lgquiz" id="lgquiz">Take the quiz</button><button class="sq" id="lgx" aria-label="Close claims ledger">&times;</button></div>'+
+  L.innerHTML='<div class="lg"><div class="lgh"><div style="flex:1"><p class="eb">Claims ledger</p><h2 id="lgt">What was claimed, and what the record says</h2></div><button class="lgquiz" id="lgquiz">Take the quiz</button><button class="sq" id="lgtheme" aria-label="Switch between light and dark" title="Switch between light and dark"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="ti-sun"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path class="ti-moon" d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="currentColor"/></svg></button><button class="sq" id="lgx" aria-label="Close claims ledger">&times;</button></div>'+
     '<p class="lgi">Each entry sets a public claim next to the official response, with sources for both sides. Statuses describe the public record, not a final verdict, and change as new records are released. <button class="lgab" id="lgab">How Watcher works</button></p>'+
     '<div class="lgf" role="group" aria-label="Filter by status"><button data-f="all" aria-pressed="'+(LGF==="all")+'">All <span class="n">'+CLAIMS.length+'</span></button>'+
     Object.keys(CLST).filter(function(k){return counts[k]}).map(function(k){return '<button data-f="'+k+'" aria-pressed="'+(LGF===k)+'" title="'+esc(CLST[k][1])+'" style="--sc:var(--st-'+k+')"><span class="std"></span>'+CLST[k][0]+' <span class="n">'+counts[k]+'</span></button>'}).join("")+'</div>'+
@@ -7089,7 +7093,7 @@ function openLedger(focus){var L=document.getElementById("ledger");if((!L||L.hid
         (c.x?'<p class="clxl"><a href="'+c.x[1]+'" target="_blank" rel="noopener">'+esc(c.x[0])+' \u2197</a></p>':'')+(links||cgHas(c.id)?'<div class="cll">'+links+(cgHas(c.id)?'<button class="cgl" data-cgopen="'+c.id+'" title="See everything this claim links to in the Connections view"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="3.5" r="2"/><circle cx="12.5" cy="12.5" r="2"/><path d="M5.3 7.1 10.7 4.4M5.3 8.9l5.4 2.7"/></svg>See its connections</button>':'')+'</div>':'')+(cb.n?'<details><summary>'+cb.n+(cb.n===1?' source':' sources')+'</summary>'+cb.src.replace('<h3>Sources</h3>','')+'</details>':'')+reportLine(c.t,"#/claim/"+c.id)+'</article>'}).join("")+'</div>'+
     '<div class="lgfab" id="lgfab"><button id="lgtop" aria-label="Back to the top of the claims ledger">&uarr; Top</button><button id="lgx2" aria-label="Close claims ledger">Close &times;</button></div>';
   L.hidden=false;document.body.style.overflow="hidden";document.body.classList.add("lgopen");lgFab();
-  document.getElementById("lgx").onclick=closeLedger;document.getElementById("lgab").onclick=openAbout;document.getElementById("lgx2").onclick=closeLedger;
+  document.getElementById("lgx").onclick=closeLedger;document.getElementById("lgtheme").onclick=function(){document.getElementById("themeBtn").click()};document.getElementById("lgab").onclick=openAbout;document.getElementById("lgx2").onclick=closeLedger;
   /* a claim's Connections button closes the ledger and opens the Connections view centred on that claim */
   L.querySelectorAll("[data-cgopen]").forEach(function(b){b.onclick=function(){var id=b.dataset.cgopen;closeLedger();openConnections(id);}});
   document.getElementById("lgtop").onclick=function(){L.scrollTo({top:0,behavior:RM?"auto":"smooth"});document.getElementById("lgx").focus({preventScroll:true})};document.getElementById("lgquiz").onclick=function(){closeLedger();openQuiz()};
