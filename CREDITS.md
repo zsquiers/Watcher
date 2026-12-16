@@ -383,7 +383,7 @@ Small flags in `img/flags/` mark each country's top box on the org chart. Each i
 
 ## Map data
 
-The map's outlines and labels are loaded from `data/geo.json` and `data/detail.json`. The street, terrain and satellite layers come from third-party tile services and are credited on the map itself.
+The map's outlines and labels are loaded from `data/geo.json` and `data/detail.json`. The map is drawn entirely from these files; it no longer uses street, terrain or satellite tile services.
 
 | Part | Where it is | Source | License |
 |---|---|---|---|
@@ -407,7 +407,7 @@ BSD 3-Clause license (d3-celestial): Redistribution and use in source and binary
 
 ## Bundled code
 
-The map-drawing code embedded in `index.html` (the `geolib` script) is a build of two open-source libraries, kept under their own licenses. MapLibre GL, used for the street and satellite maps, is loaded from a CDN only when the map is opened and is not bundled.
+The map-drawing code embedded in `index.html` (the `geolib` script) is a build of two open-source libraries, kept under their own licenses. MapLibre GL, formerly loaded from a CDN for the street and satellite maps, is no longer used.
 
 ### d3-geo (projections and paths)
 
