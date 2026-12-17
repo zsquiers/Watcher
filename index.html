@@ -5077,7 +5077,11 @@ function gPins(){var l0=gLon*DEG,sp0=Math.sin(gLat*DEG),cp0=Math.cos(gLat*DEG),s
     var q=gPt(sp,cp,Math.sin(dl),cd,sp0,cp0,0.03),X=q?q[0]:-999,Y=q?q[1]:-999;o.x=X;o.y=Y;o.on=!!q&&X>-40&&X<gW+40&&Y>-40&&Y<gH+40;
     if(q&&o.p.c==="uap")HP.push(X,Y);if(o.on)shown.push([o,X,Y]);}
   gBoxes=pinFrame(shown,lab);}
-function gRot(dx,dy){var R=Math.min(gW,gH)*0.42*k;gLon=gWrap(gLon-dx/(R*Math.max(0.2,Math.cos(gLat*DEG)))/DEG);gLat=gClampLat(gLat+dy/R/DEG);gQueue();}
+/* drag the globe: when the pointer is on it, turn it so the point you grabbed stays under the pointer; otherwise (or for
+   trackpad scrolling) turn by the scale at the globe's center, which the perspective camera makes larger than its outline */
+function gRot(dx,dy,px,py){var a=px==null?null:gInv(px-dx,py-dy);
+  if(a){for(var i=0;i<4;i++){var b=gInv(px,py);if(!b)break;gLon=gWrap(gLon+gWrap(a[0]-b[0]));gLat=gClampLat(gLat+a[1]-b[1]);}gQueue();return;}
+  gSetProj();var R=gS||Math.min(gW,gH)*0.42*k;gLon=gWrap(gLon-dx/(R*Math.max(0.2,Math.cos(gLat*DEG)))/DEG);gLat=gClampLat(gLat+dy/R/DEG);gQueue();}
 function gZoom(f,cx,cy){var a=gInv(cx,cy);k=Math.min(KMAX,Math.max(KMIN,k*f));
   if(a)for(var i=0;i<3;i++){var b=gInv(cx,cy);if(!b)break;gLon=gWrap(gLon+gWrap(a[0]-b[0]));gLat=gClampLat(gLat+a[1]-b[1]);}
   gQueue();}
@@ -5829,7 +5833,7 @@ vp.addEventListener("pointerdown",function(e){if(e.target.closest("#panel,.fkey,
   if(ptrs.size===2){var v=[...ptrs.values()];startDist=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);startK=k;}vp.classList.add("drag");});
 vp.addEventListener("pointermove",function(e){if(!ptrs.has(e.pointerId))return;var prev=ptrs.get(e.pointerId);var dx=e.clientX-prev.x,dy=e.clientY-prev.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved+=Math.abs(dx)+Math.abs(dy);
   var r=vpR();
-  if(ptrs.size===1){if(mode==="map"){cancelAnimationFrame(gAnim);gRot(dx,dy);}else{tx+=dx;ty+=dy;apply();}}
+  if(ptrs.size===1){if(mode==="map"){cancelAnimationFrame(gAnim);gRot(dx,dy,e.clientX-r.left,e.clientY-r.top);}else{tx+=dx;ty+=dy;apply();}}
   else if(ptrs.size===2){var v=[...ptrs.values()];var dist=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);var mx=(v[0].x+v[1].x)/2-r.left,my=(v[0].y+v[1].y)/2-r.top;
     if(startDist>0){zoomAt((startK*dist/startDist)/k,mx,my);}if(mode==="map")gRot(dx/2,dy/2);else{tx+=dx/2;ty+=dy/2;apply();}}});
 function placePin(lon,lat){placing=false;vp.classList.remove("placing");document.getElementById("addpin").textContent="Add a pin";hint.textContent=HINTS.map;
