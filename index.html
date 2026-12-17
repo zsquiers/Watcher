@@ -200,8 +200,7 @@ body.satwait #sat{opacity:0}
 #moonc,#fly{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
 body.travel #moonc,body.travel #fly,body.offworld #moonc,body.offworld #fly{display:block}
 /* on Earth the photo globe sits under the drawn map, which leaves a window over it */
-body.earthphoto:not(.offworld) #moonc{display:block;z-index:0}
-body.earthphoto:not(.offworld) #globe{z-index:1}
+body.earthphoto:not(.offworld) #moonc{display:block}
 body.travel #pins{visibility:hidden}
 body.offworld #goMars{display:none}
 body.offworld .seg[aria-label="Map style"],body.offworld #terr,body.offworld #truesc,body:not(.terr3d) #truesc,body.offworld #cloud,body.offworld #addpin{display:none}
@@ -5146,7 +5145,9 @@ function earthGlobe(){var G=moonGL();if(!G)return false;if(!G.texE){earthTex();r
   gl.viewport(0,0,mc.width,mc.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);
   gl.enableVertexAttribArray(G.ap);gl.vertexAttribPointer(G.ap,2,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   sphereDraw(G,G.texE,G.texEW,gcx,gcy,gS,gP,0,gLon,gLat,[1,0,0],1,1,0);return true}
-var EUNDER=false;function earthUnder(on){on=!!on&&BODY==="earth";if(on===EUNDER)return;EUNDER=on;document.body.classList.toggle("earthphoto",on);}
+/* the WebGL canvas moves just before the map canvas while it shows Earth, and back after it for the Moon and Mars (so pins stay on top either way) */
+var EUNDER=false;function earthUnder(on){on=!!on&&BODY==="earth";if(on===EUNDER)return;EUNDER=on;document.body.classList.toggle("earthphoto",on);
+  if(mc&&gc&&gc.parentNode)gc.parentNode.insertBefore(mc,on?gc:gc.nextSibling);}
 function moonDraw(rot,full){var G=moonGL();if(!G)return;var gl=G.gl;bodySize();gl.viewport(0,0,mc.width,mc.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(TGT==="mars"?!G.texM:!G.tex)return;
   gSetProj();gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.enableVertexAttribArray(G.ap);gl.vertexAttribPointer(G.ap,2,gl.FLOAT,false,0,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -5188,7 +5189,7 @@ function goBody(b,then){if(FLYING||mode!=="map")return;if(b===BODY){if(then)then
 function toMoon(then,b){b=b||"moon";TGT=b;FLYING=true;cancelAnimationFrame(gAnim);var btn=document.getElementById(b==="mars"?"goMars":"goMoon");btn.disabled=true;var lt=btn.textContent;
   EARTHA={lon:gLon,lat:gLat,k:k,ox:gox,oy:goy};SKYB={lon:gWrap(gLon),lat:gLat};btn.textContent="Loading…";
   (b==="mars"?marsFirst():moonFirst()).then(function(){var B=freeBox();
-      BODY=b;KMAX=10;MOONHIDE=false;FLYING=false;k=1;gLon=0;gLat=0;gox=(B.x0+B.x1)/2-gW/2;goy=(B.y0+B.y1)/2-gH/2;
+      BODY=b;earthUnder(false);KMAX=10;MOONHIDE=false;FLYING=false;k=1;gLon=0;gLat=0;gox=(B.x0+B.x1)/2-gW/2;goy=(B.y0+B.y1)/2-gH/2;
       btn.disabled=false;bodyUI();renderMap();
       if(b==="mars"&&!MARSUP&&MGL&&MGL.max>=4096){MARSUP=true;moonTexLoad("img/mars/mars-4k.jpg").then(function(im){moonTexSet(MGL,im,"texM");gQueue();}).catch(function(){});}
       if(b==="moon"&&!MOONUP&&MGL&&MGL.max>=4096){MOONUP=true;moonTexLoad("img/moon/moon-4k.jpg").then(function(im){moonTexSet(MGL,im);gQueue();}).catch(function(){});}
