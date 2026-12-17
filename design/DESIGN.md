@@ -1,0 +1,183 @@
+# Watcher design
+
+How Watcher looks and behaves, and why. Read this before changing anything visual. `PROJECT_STANDARDS.md` covers content, sourcing, code and testing; this file covers the look.
+
+When a change adds or alters a pattern here, update this file in the same pull request. Record the reason in the decision log at the end.
+
+## Identity
+
+**What it is.** A public research guide to UFO/UAP history: who in government handled it, where cases happened, and when, with every claim shown beside the record.
+
+**Who it's for.** Curious general readers, researchers and journalists. Many arrive from a podcast or a news story and want to check something quickly.
+
+**What it should feel like.** Reading a well-kept case file, or watching a radar scope in a chart room. Calm, exact and a little uncanny. Never sensational, never "sci-fi". Trust comes from the sourcing, so the design should read as careful rather than flashy.
+
+**What makes it Watcher, not a template:**
+- The **two themes are two worlds with one layout**: light is the case file (archive-grey paper, serif, ink, rubber stamps) and dark is the chart room (deep teal, grid, pale cyan signal, status dots). A deep teal header ties them together.
+- **Monospace for anything you could look up**: dates, years, coordinates, counts, file labels and source types.
+- **Statuses are stamps or signals**, not pills.
+- **Rules, not shadows.** Edges are drawn with lines; nothing floats, glows or lifts.
+- **A drawn map**, not a tile map: our own outlines on a paper chart or a chart-room screen.
+
+**Writing voice.** Plain, specific and attributed ("he says", "according to the FBI"). Short sentences. No hype words ("shocking", "bombshell"), no exclamation marks. Labels say what a control does ("Show on map", not "Explore!").
+
+## Themes and color
+
+All colors are CSS custom properties set on `:root` in `index.html`, in the block headed `Watcher look`. Use the tokens. Don't write raw hex values into new rules, except inside canvas drawing code, which can't read CSS variables (see "Map" below).
+
+The theme follows the visitor's system setting until they press the sun/moon button. The choice is saved in `localStorage` as `watcher-theme` and set on `<html data-theme>` before first paint.
+
+### Core tokens
+
+| Token | Light: case file | Dark: chart room | Used for |
+|---|---|---|---|
+| `--bg` | `#E3E4E0` archive grey | `#003747` deep teal | Page background |
+| `--vpbg` | `#D9DBD6` | `#002E3C` | Behind the org chart, timeline and welcome screen |
+| `--card` | `#F3F3F0` | `#065465` | Cards, buttons, boxes |
+| `--panel` | `#F3F3F0` | `#04495A` | Details panel, floating controls |
+| `--ink` | `#15171A` | `#EAF4F6` | Main text, strong rules |
+| `--ink2` | `#4F545B` | `#A9C9D0` | Secondary text, labels |
+| `--line` | `#7E848B` | `#06768D` | Stronger borders |
+| `--hair` | `rgba(21,23,26,.2)` | `rgba(234,244,246,.16)` | Hairline borders and dividers |
+| `--grid` | `rgba(21,23,26,.06)` | `rgba(143,220,235,.05)` | Grid lines, hover tint |
+| `--focus` | `#046276` teal | `#8FDCEB` pale cyan | Focus rings, links, the selected item |
+| `--amber` / `--amber-bg` | `#8A4B08` / `#EEDDBD` | `#FFB347` / `#2A2010` | Active offices, pressed toggles, eyebrows |
+| `--alarm` | `#B3261E` | `#FFB347` | Reserved for warnings |
+
+The teal palette comes from five steps: `#003747`, `#04495A` (between the first two), `#065465`, `#046276` and `#06768D`.
+
+The header bar and the top of each entry use `--hd-*` tokens, the same in both themes: `--hd-bg #003747`, `--hd-btn #065465`, `--hd-line #06768D`, `--hd-ink #EAF4F6`, `--hd-ink2 #A9C9D0`.
+
+Background texture is `--paper`: faint horizontal print lines in light and a 28px grid in dark. It's used only on the details panel and the welcome card.
+
+### Statuses (claims ledger)
+
+`--st-*` tokens, one per status. Dark values are brightened so each passes 4.5:1 on the teal cards:
+
+| Status | Light | Dark |
+|---|---|---|
+| Confirmed | `#0B6E67` | `#6FE0D2` |
+| Partly confirmed | `#2E7559` | `#A2E2C4` |
+| Disputed | `#94580A` | `#F5BE6A` |
+| Contested | `#80580E` | `#EACB86` |
+| Unverified | `#5F6B79` | `#C6D2DC` |
+| Officially denied | `#6A4BA6` | `#D0BFF4` |
+| Officially explained | `#29629F` | `#AACFF4` |
+| Shown false | `#B23A3A` | `#F8B0B0` |
+
+Never rely on color alone: every status is also written out in words.
+
+### Categories
+
+Map pins and timeline marks use `--mil` (military), `--civ` (civilian research), `--co` (companies), `--sec` (secret projects), `--book`, `--film` and `--amber` (UAP sites). They're redefined for the map in `body.mode-map`, light and dark.
+
+## Typography
+
+Three families from Google Fonts, all under the SIL Open Font License:
+
+| Role | Light | Dark | Token |
+|---|---|---|---|
+| Reading text, headings | Source Serif 4 | Inter Tight | `--f-body`, `--f-head` |
+| Labels, numbers, controls | IBM Plex Mono | IBM Plex Mono | `--f-mono`, `--f-ui` |
+
+Rules:
+- **Mono** for dates, years, coordinates, counts, key-fact labels (`.kf dt`), eyebrows (`.eb`), source types, statuses, buttons and tabs. It's uppercase with letter-spacing `.06em` when used as a label.
+- **The reading face** for entry text, titles and claim text. Buttons that hold content, such as claim rows, search results and welcome cards, use the reading face too.
+- Body text is 15px at line-height 1.5. Panel titles (`.ph h2`) are 24px, 28px on the map. Section heads (`h3`) are 17px at weight 600. Ledger title is 34px (28px on phones).
+- Nothing below 11px. Map pin labels are 11px mono, which is the floor.
+- Canvas text (map labels, Connections graph) uses the same families through the `SERIF`, `SANS` and `COND` constants. Measure text with the same font the CSS uses, or labels will overlap.
+
+## Shape, rules and depth
+
+- **Corners are square.** `border-radius:0` everywhere, except true circles (`50%`): dots, round pins, avatars and logos.
+- **No drop shadows, glows, hover lifts or background blur.** Floating things (search results, map controls, tooltips, cards over the map) get a 1px `--ink` border instead. The only box-shadows left are functional: focus and selection rings, pin outlines that keep pins visible on the map, and flag and logo hairlines.
+- **The details panel** is separated by a 2px `--ink` rule (left edge on desktop, top edge on phones).
+- **Dividers** are 1px `--hair`. Dashed rules mark key-fact blocks.
+
+## Components
+
+| Component | Look | Notes |
+|---|---|---|
+| Header | Deep teal bar in both themes: logo, subtitle, view switcher, tools | Buttons are `--hd-btn` with `--hd-line` borders. The view switcher's active segment is near-white with teal text. Pressed toggles are `--hd-line`. |
+| Buttons | `--card` fill, 1px `--hair` border, mono 13px | Pressed toggles use `--amber-bg` and `--amber`. Square icon buttons are `.sq`, 36px. |
+| Details panel (`#panel`) | Deep teal title block (eyebrow in amber, title, subtitle), then chips, key facts, text, claims, sources | Key facts (`.kf`) are a mono definition list between dashed rules. |
+| Claim status (`.stb`) | **Light:** double-ruled rubber stamp, rotated −3°. **Dark:** colored dot and label. | Inside lists (`.clx`) the stamp isn't rotated. |
+| Claims ledger (`#ledger`) | Full-screen page of claim cards | Header has the quiz button, theme switch (`#lgtheme`) and close button. On phones the quiz button drops below the title. |
+| Org chart boxes (`.node`) | Square boxes; collapse chevron (`.ntog`) top right | Selected box gets a `--focus` ring. A collapsed box shows its hidden count in amber. |
+| Map pins | HTML layer above the canvas; labels are mono uppercase on a `--panel` chip | Labels are placed only where they don't collide. |
+| Map key (`.fkey`) | `--panel` card, ink text | Struck-through rows are hidden categories. |
+| Welcome screen (`#welcome`) | One bordered card on `--vpbg`: the Claims ledger first, then the three views, Connections and the quiz | When it opens, focus goes to the card itself (no ring), so screen readers start inside it and Tab reaches the first control. |
+| Place link (`.gmap`) | "Open in Google Maps ↗", mono, underlined | Earth places only. |
+
+## Map
+
+The map is drawn on a canvas from the site's own data (`data/geo.json`, plus `data/detail.json` on deep zoom over the U.S.). There's no tile service and no map library.
+
+- **Light:** a paper chart. Ocean `#C9D6D9`, land `#F3F3F0`, deep teal coastlines `#003747`, dashed borders, a serif for place names, and a printed star chart around the globe.
+- **Dark:** a chart-room screen. Ocean `#003747`, land `#065465`, pale cyan coastlines `#8FDCEB`, a 28px grid in space, and mono place names.
+- Colors live in `MPL` and `MPD` in `index.html`, and label styles in `mkLST(dark)`. `mapTheme()` swaps them when the theme changes.
+- Stars, constellations, the Sun and the Moon are flat marks: no glow sprites or shading.
+- From afar, Earth is NASA's cloud-free Blue Marble photo (`img/earth/earth-bluemarble-2k.jpg`) in the same two tones, under the drawn coastlines, borders and labels. WebGL draws it on the canvas beneath the map (`#moonc`, raised under `#globe` by `body.earthphoto`), and the map canvas cuts a window in its globe to show it; nothing is copied between canvases, which some browsers return blank. The window closes between zoom 4 and 8, where the photo would blur, leaving the flat drawn map that is always painted underneath.
+- The Moon and Mars keep their photographic textures for the surface detail, but the shader redraws each in the theme's two tones: dark areas in `bA`, bright areas in `bB`, and an outline in `rim`. They're lit evenly all over, with no night side (`bN` is kept in the shader but unused). Light is `#7D888D`, `#F3F3F0` and `#A3ACAF` with a `#003747` outline; dark is `#04495A`, `#CFE4E9` and `#012630` with a `#8FDCEB` outline. Each texture has its own brightness range (`LV`) so its features fill the two tones.
+- Street-level detail is handed off to Google Maps through each place's link.
+
+## Motion
+
+- Motion is for feedback and orientation only: flying the globe to a place, opening and closing the panel, collapsing a branch while keeping it in place.
+- No decorative motion: no parallax, scroll-triggered animation, carousels or hover lifts.
+- Short and plain: 150–250ms, `ease` or `ease-out`. Globe flights are longer (700–1400ms) because they carry the viewer somewhere.
+- Switching to the Moon or Mars is instant, with no flight. Back to Earth returns to the exact view you left.
+- `prefers-reduced-motion` turns flights into jumps (`RM` in the code) and removes transitions.
+
+## Layout and responsiveness
+
+- One page, three views (org chart, map, timeline) plus full-screen ledger, Connections and quiz.
+- The details panel is a right-hand column on wide screens (`--pw`, 420–620px) and a bottom sheet on phones.
+- Breakpoint: 640px. Everything must work at 390px wide with no horizontal scrolling, including the header, which must keep its controls on two rows.
+- Touch targets are at least 32px; standard buttons are 36px.
+
+## Accessibility
+
+- Every control is a real `<button>` or link with a readable name.
+- Focus rings are 2px `--focus` with a 2px offset, and are never removed.
+- Text contrast: `--ink` on `--bg` and `--ink2` on `--card` must stay at WCAG AA (4.5:1) in both themes. Check any new color pair.
+- Status is never shown by color alone.
+
+## References
+
+Look to the subject's own world rather than to design galleries:
+- Declassified files in the FBI Vault and the CIA Reading Room: typed labels, file numbers, stamps, redactions.
+- NARA finding aids and catalog records: plain hierarchy, exact metadata.
+- Radar, air-traffic and tracking displays: one signal color on black, a grid, numbers everywhere.
+- Printed star charts and USGS topographic maps: ink on paper, restrained labels.
+- Long-form investigative pages: clear sourcing and quiet type.
+
+## Known gaps
+
+- The generated entry pages (`people/`, `places/`, and so on, styled by `pages.css`) still use the old look.
+- The redesign is an override layer at the end of the stylesheet. Older rules above it still contain pre-redesign values; consolidate them when touching those areas.
+- The map's switched-off MapLibre, satellite, cloud and terrain code is still in `index.html`. The About page still credits and names those services.
+
+## Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| Dec 2026 | Two themes: case file (light) and tracking console (dark), one layout | The old look read as a generic template; these fit the subject and give the site an identity. |
+| Dec 2026 | Square corners; rules instead of shadows; no glows, lifts or blur | These effects were the most recognisable template signals. |
+| Dec 2026 | Fonts: Source Serif 4, Inter Tight, IBM Plex Mono (replacing Barlow, Barlow Condensed and Cormorant Garamond) | A reading face per theme plus one mono for facts and controls. |
+| Dec 2026 | Claim statuses as stamps (light) and signal dots (dark) | Statuses are the site's core idea; they should look like part of the record, not like tags. |
+| Dec 2026 | Drawn map replaces the street map, Satellite, 3D terrain and Clouds | Faster (about 8 MB less on first view), self-contained, and distinctive. Google Maps links cover street detail. |
+| Dec 2026 | Each place links out to Google Maps | Keeps street-level detail one click away without loading a map service. |
+| Dec 2026 | Light theme moves from warm cream to archive grey | Cream with a serif is a common AI-page look; grey reads as official paper and lets the colored marks stand out. |
+| Dec 2026 | Dark theme moves from black and signal green to the owner's deep teal palette, with pale cyan as the signal; deep teal header and entry title block in both themes | The owner chose the teal; it ties the two themes together and reads less like a terminal. |
+| Dec 2026 | Moon and Mars redrawn in the theme's two tones, with flat Sun marks and no Earth glow | The photographs looked out of place next to the drawn Earth. |
+| Dec 2026 | Moon and Mars switch instantly instead of flying there | The owner tried a smoother flight and preferred no flight at all. |
+| Dec 2026 | Welcome screen: Claims ledger moved to the top; "Continue where you left off" removed | The owner wanted the ledger to lead; the last entry read is still on the Your notes page. |
+| Dec 2026 | Earthrise removed, along with Earth drawn in the Moon's sky | The owner didn't want it. |
+| Dec 2026 | Day/Night removed; the Moon and Mars are lit evenly | The site is moving away from realism. |
+| Dec 2026 | Earth shown as a two-tone satellite photo from afar, like the Moon and Mars | The owner liked the realistic but on-palette look of the Moon and Mars. A cloud-free image keeps the land visible. |
+| Dec 2026 | Light/dark switch on the claims ledger | The ledger covers the header, so it needs its own switch. |
+
+## Open questions
+
+- Should the entry pages (`pages.css`) adopt the same two themes?

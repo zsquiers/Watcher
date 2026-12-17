@@ -159,7 +159,7 @@ textarea{min-height:120px;resize:vertical}
 .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
 .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .status{font-size:13px;color:var(--ink2)}
-.danger{color:#B3261E}
+.danger{color:var(--danger,#B3261E)}
 .err{font-size:13px;color:#B3261E;margin-top:4px;min-height:1em}
 
 .seg{display:inline-flex;border:1px solid var(--hair);border-radius:0;overflow:hidden}
@@ -199,9 +199,10 @@ body.satwait #sat{opacity:0}
 #sat{transition:opacity .25s ease}
 #moonc,#fly{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
 body.travel #moonc,body.travel #fly,body.offworld #moonc,body.offworld #fly{display:block}
+/* on Earth the photo globe sits under the drawn map, which leaves a window over it */
+body.earthphoto:not(.offworld) #moonc{display:block}
 body.travel #pins{visibility:hidden}
-body:not(.offworld) #earthrise{display:none}
-body.onmars #earthrise,body.offworld #goMars{display:none}
+body.offworld #goMars{display:none}
 body.offworld .seg[aria-label="Map style"],body.offworld #terr,body.offworld #truesc,body:not(.terr3d) #truesc,body.offworld #cloud,body.offworld #addpin{display:none}
 body:not(.offworld) .fkey [data-k="msn"]{display:none}
 body.offworld .fkey [data-k]:not([data-k="uap"]):not([data-k="msn"]){display:none}
@@ -226,7 +227,7 @@ body.tcut .pin.nd .mk{opacity:.3}body.tcut .pin.nd .lb{opacity:.55}
 @media (prefers-reduced-motion:reduce){.pin.now .mk{animation:none}}
 #pcard{position:absolute;left:0;top:0;z-index:4;width:250px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:0;overflow:hidden;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #pcard[hidden]{display:none}
-#pcard .pci{height:112px;background:#0C111C}#pcard .pci img{width:100%;height:100%;object-fit:cover;display:block}
+#pcard .pci{height:112px;background:var(--vpbg)}#pcard .pci img{width:100%;height:100%;object-fit:cover;display:block}
 #pcard .pcb{padding:8px 11px 10px;display:flex;flex-direction:column;gap:3px}
 #pcard b{font-family:var(--f-head);font-weight:600;font-size:16px;letter-spacing:.03em;text-transform:uppercase;line-height:1.15}
 #pcard .pcs{font-size:13px;color:var(--ink2)}#pcard .pcm{font-size:12px;color:var(--ink2)}
@@ -570,8 +571,6 @@ body.lgopen #panel,body.cgopen #panel{position:fixed;z-index:45}
 .myact{display:flex;gap:10px;flex-wrap:wrap}
 .qzhist{font-size:14.5px;color:var(--ink2);margin:10px 0 0}.qzhist b{color:var(--ink)}.qzhist a{color:inherit}
 h3 .mylink{float:right;font-size:13px;font-weight:500;font-family:var(--f-body);letter-spacing:0;text-transform:none;color:var(--ink2)}
-.wcont{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin:0 0 18px;padding:10px 16px;border:1px solid var(--hair);border-left:4px solid var(--focus);border-radius:0;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
-.wcont small{font-family:var(--f-head);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}.wcont b{font-size:17px}.wcont span{font-size:13.5px;color:var(--ink2)}
 #about{position:fixed;inset:0;z-index:47;background:var(--bg);overflow-y:auto}
 #about[hidden]{display:none}
 .ab{max-width:780px}
@@ -751,17 +750,17 @@ body.mode-tree header>.tb{order:2;width:auto;flex:none}
 }
 /* ===== Watcher look: light theme is the case file (paper, serif, stamps), dark theme is the tracking console (grid, signal green). One layout, one set of rules; only the surface changes. ===== */
 :root{--f-body:"Source Serif 4",Georgia,serif;--f-head:"Source Serif 4",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--f-ui:"IBM Plex Mono",ui-monospace,Menlo,monospace;
---bg:#EDE6D6;--vpbg:#E6DECB;--card:#F6F1E4;--panel:#F6F1E4;--ink:#1D1A16;--ink2:#5A5144;--line:#8C806A;--hair:rgba(29,26,22,.22);--grid:rgba(29,26,22,.06);--focus:#1F4E79;--amber:#8A4B08;--amber-bg:#EEDDBD;--land:#F3EEE2;--alarm:#B3261E;
+--bg:#E3E4E0;--vpbg:#D9DBD6;--card:#F3F3F0;--panel:#F3F3F0;--ink:#15171A;--ink2:#4F545B;--line:#7E848B;--hair:rgba(21,23,26,.2);--grid:rgba(21,23,26,.06);--focus:#046276;--amber:#8A4B08;--amber-bg:#EEDDBD;--land:#F3F3F0;--alarm:#B3261E;
 --glow:transparent;--glow-act:transparent;--glow-sec:transparent;--lift:transparent;--wglow:0 0 0 2px var(--ink);--paper:repeating-linear-gradient(0deg,rgba(0,0,0,.016) 0 2px,transparent 2px 4px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--f-body:"Inter Tight",system-ui,sans-serif;--f-head:"Inter Tight",system-ui,sans-serif;
---bg:#0B1210;--vpbg:#070C0A;--card:#0F1A16;--panel:#0D1613;--ink:#D8EEE2;--ink2:#86A898;--line:#3D6352;--hair:rgba(120,255,170,.15);--grid:rgba(120,255,170,.05);--focus:#5FE39A;--amber:#FFB347;--amber-bg:#2A2010;--land:#10201A;--alarm:#FFB347;--wglow:0 0 0 2px var(--focus);--paper:linear-gradient(rgba(120,255,170,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(120,255,170,.045) 1px,transparent 1px)}}
+--bg:#003747;--vpbg:#002E3C;--card:#065465;--panel:#04495A;--ink:#EAF4F6;--ink2:#A9C9D0;--line:#06768D;--hair:rgba(234,244,246,.16);--grid:rgba(143,220,235,.05);--focus:#8FDCEB;--amber:#FFB347;--amber-bg:#2A2010;--land:#065465;--alarm:#FFB347;--wglow:0 0 0 2px var(--focus);--paper:linear-gradient(rgba(143,220,235,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(143,220,235,.05) 1px,transparent 1px)}}
 :root[data-theme="dark"]{--f-body:"Inter Tight",system-ui,sans-serif;--f-head:"Inter Tight",system-ui,sans-serif;
---bg:#0B1210;--vpbg:#070C0A;--card:#0F1A16;--panel:#0D1613;--ink:#D8EEE2;--ink2:#86A898;--line:#3D6352;--hair:rgba(120,255,170,.15);--grid:rgba(120,255,170,.05);--focus:#5FE39A;--amber:#FFB347;--amber-bg:#2A2010;--land:#10201A;--alarm:#FFB347;--wglow:0 0 0 2px var(--focus);--paper:linear-gradient(rgba(120,255,170,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(120,255,170,.045) 1px,transparent 1px)}
+--bg:#003747;--vpbg:#002E3C;--card:#065465;--panel:#04495A;--ink:#EAF4F6;--ink2:#A9C9D0;--line:#06768D;--hair:rgba(234,244,246,.16);--grid:rgba(143,220,235,.05);--focus:#8FDCEB;--amber:#FFB347;--amber-bg:#2A2010;--land:#065465;--alarm:#FFB347;--wglow:0 0 0 2px var(--focus);--paper:linear-gradient(rgba(143,220,235,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(143,220,235,.05) 1px,transparent 1px)}
 body{font-family:var(--f-body)}
 button,input,select,textarea{font-family:var(--f-ui)}
 button{font-size:13px;letter-spacing:.02em}
 #panel,.wc{background-image:var(--paper);background-size:28px 28px}
-.clx button,.wled,.wcont,.myrow,.qrow,#qr button,#cgqr button,#cgpr button,.went button,.swg button,.qzo button{font-family:var(--f-body)}
+.clx button,.wled,.myrow,.qrow,#qr button,#cgqr button,#cgpr button,.went button,.swg button,.qzo button{font-family:var(--f-body)}
 .mode-map .ph h2{font-style:normal}
 /* no lifts, glows or soft drop shadows: floating things get a hard rule instead */
 .node:hover,.node:active,.tlb:hover,.tle:hover,.tlb:active,.tle:active,.went button:hover{transform:none}
@@ -773,7 +772,7 @@ button{font-size:13px;letter-spacing:.02em}
 /* type roles: headings in the reading face, labels and numbers in mono */
 h3,.ph h2,.lgh h2,.clt h3,.node .t,.qzq,.wh,.ab h3,.clg h4,.mode-map h1,.mode-map .ph h2,#pcard b,#tlab b,.qzend .big,.tlb .bl{font-family:var(--f-head);letter-spacing:0}
 .ph h2,.lgh h2{font-weight:700}
-.kf dt,.ph .eb,.lgh .eb,.srcs .sty,.tly,.tlsec,.sech,.myrow small,.qzk,.qzend .rank,.wcont small,.went em,.wfeat small,.wled em,#pcard .pcc i,.mode-map .pin .lb,.kf dd{font-family:var(--f-mono)}
+.kf dt,.ph .eb,.lgh .eb,.srcs .sty,.tly,.tlsec,.sech,.myrow small,.qzk,.qzend .rank,.went em,.wfeat small,.wled em,#pcard .pcc i,.mode-map .pin .lb,.kf dd{font-family:var(--f-mono)}
 .kf dt,.ph .eb,.lgh .eb,.tlsec,.sech{text-transform:uppercase;letter-spacing:.06em}
 .kf{border-radius:0;border-style:dashed none;border-width:1px;background:none}
 /* claim statuses: a rubber stamp on paper, a signal dot on the console */
@@ -788,9 +787,9 @@ h3,.ph h2,.lgh h2,.clt h3,.node .t,.qzq,.wh,.ab h3,.clg h4,.mode-map h1,.mode-ma
 .mode-map .pin .lb{font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:0}
 
 /* the map follows the theme too: a paper chart in light, the console in dark */
-body.mode-map{--bg:#EDE6D6;--vpbg:#D5DCD6;--grid:transparent;--ink:#1D1A16;--ink2:#5A5144;--card:#F6F1E4;--line:#8C806A;--hair:rgba(29,26,22,.22);--panel:#F6F1E4;--focus:#1F4E79;--land:#F1E9D4;--mil:#3F6E9A;--civ:#137A70;--co:#5E6F86;--amber:#D2501C;--amber-bg:rgba(210,80,28,.12);--sec:#7A4FC9;--sec-bg:#ECE4F7}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.mode-map{--bg:#070C0A;--vpbg:#060A09;--ink:#D8EEE2;--ink2:#86A898;--card:#0F1A16;--line:#3D6352;--hair:rgba(120,255,170,.15);--panel:#0D1613;--focus:#5FE39A;--land:#1E3A30;--mil:#6F9CC4;--civ:#5ED3C3;--co:#8EA3BE;--amber:#FF7A45;--amber-bg:rgba(255,122,69,.15);--sec:#B98CFF;--sec-bg:#221A33}}
-:root[data-theme="dark"] body.mode-map{--bg:#070C0A;--vpbg:#060A09;--ink:#D8EEE2;--ink2:#86A898;--card:#0F1A16;--line:#3D6352;--hair:rgba(120,255,170,.15);--panel:#0D1613;--focus:#5FE39A;--land:#1E3A30;--mil:#6F9CC4;--civ:#5ED3C3;--co:#8EA3BE;--amber:#FF7A45;--amber-bg:rgba(255,122,69,.15);--sec:#B98CFF;--sec-bg:#221A33}
+body.mode-map{--bg:#E3E4E0;--vpbg:#D9DBD6;--grid:transparent;--ink:#15171A;--ink2:#4F545B;--card:#F3F3F0;--line:#7E848B;--hair:rgba(21,23,26,.2);--panel:#F3F3F0;--focus:#046276;--land:#F3F3F0;--mil:#3F6E9A;--civ:#137A70;--co:#5E6F86;--amber:#D2501C;--amber-bg:rgba(210,80,28,.12);--sec:#7A4FC9;--sec-bg:#ECE4F7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.mode-map{--bg:#003747;--vpbg:#002B38;--ink:#EAF4F6;--ink2:#A9C9D0;--card:#065465;--line:#06768D;--hair:rgba(234,244,246,.16);--panel:#04495A;--focus:#8FDCEB;--land:#065465;--mil:#6F9CC4;--civ:#5ED3C3;--co:#8EA3BE;--amber:#FF7A45;--amber-bg:rgba(255,122,69,.15);--sec:#B98CFF;--sec-bg:#221A33}}
+:root[data-theme="dark"] body.mode-map{--bg:#003747;--vpbg:#002B38;--ink:#EAF4F6;--ink2:#A9C9D0;--card:#065465;--line:#06768D;--hair:rgba(234,244,246,.16);--panel:#04495A;--focus:#8FDCEB;--land:#065465;--mil:#6F9CC4;--civ:#5ED3C3;--co:#8EA3BE;--amber:#FF7A45;--amber-bg:rgba(255,122,69,.15);--sec:#B98CFF;--sec-bg:#221A33}
 .fkey{background:var(--panel);color:var(--ink)}
 .fkey button{color:var(--ink)}
 .fkey button:hover{background:var(--grid)}
@@ -806,8 +805,31 @@ html:root:root:root #welcome{background:color-mix(in srgb,var(--vpbg) 92%,transp
 html:root:root:root #welcome.solid{background:var(--vpbg)}
 @media (max-width:640px){header button,header .tools .seg button{font-size:12px;letter-spacing:-.02em;padding-left:6px;padding-right:6px}header .srch{flex-basis:60px}header .sq{width:32px}}
 .seg[aria-label="Map style"],#terr,#truesc,#cloud{display:none!important}
-body:not(.offworld) #night{display:none}
 @media (max-width:640px){.lgh{flex-wrap:wrap;gap:10px}.lgh>div:first-child{flex:1 1 calc(100% - 104px)!important}.lgh .lgquiz{order:5;align-self:flex-start}}
+/* claim statuses brightened so they stay readable on the teal cards */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--st-confirmed:#6FE0D2;--st-partly:#A2E2C4;--st-disputed:#F5BE6A;--st-contested:#EACB86;--st-unverified:#C6D2DC;--st-denied:#D0BFF4;--st-explained:#AACFF4;--st-false:#F8B0B0;--sec:#D2B8FF;--danger:#F8B0B0}}
+:root[data-theme="dark"]{--st-confirmed:#6FE0D2;--st-partly:#A2E2C4;--st-disputed:#F5BE6A;--st-contested:#EACB86;--st-unverified:#C6D2DC;--st-denied:#D0BFF4;--st-explained:#AACFF4;--st-false:#F8B0B0;--sec:#D2B8FF;--danger:#F8B0B0}
+/* the header bar and the top of each entry are deep teal in both themes */
+:root{--hd-bg:#003747;--hd-ink:#EAF4F6;--hd-ink2:#A9C9D0;--hd-btn:#065465;--hd-line:#06768D}
+:root:root header{background:var(--hd-bg);border-bottom:2px solid var(--hd-bg);color:var(--hd-ink)}
+:root:root header h1,:root:root header .brand,:root:root header .vt{color:var(--hd-ink)}
+:root:root header h1 .vt{color:var(--hd-ink2)}
+:root:root header button{background:var(--hd-btn);color:var(--hd-ink);border-color:var(--hd-line)}
+:root:root header button:hover{border-color:var(--hd-ink2)}
+:root:root header button[aria-pressed="true"]{background:var(--hd-line);color:var(--hd-ink);border-color:var(--hd-ink2)}
+:root:root header .seg{border-color:var(--hd-line)}
+:root:root header .seg button[aria-pressed="true"]{background:var(--hd-ink);color:var(--hd-bg)}
+:root:root header #q{background:var(--panel);color:var(--ink);border-color:var(--hd-line)}
+:root:root header button:focus-visible,:root:root header #q:focus-visible{outline-color:#8FDCEB}
+:root:root #panel{border-left-color:var(--hd-bg)}
+:root:root #panel .ph{background:var(--hd-bg);color:var(--hd-ink)}
+:root:root #panel .ph h2{color:var(--hd-ink)}:root:root #panel .ph p{color:var(--hd-ink2)}:root:root #panel .ph .eb{color:#FFB347}
+:root:root #panel .ph .sq{background:var(--hd-btn);color:var(--hd-ink);border-color:var(--hd-line)}
+@media (max-width:640px){:root:root #panel{border-top-color:var(--hd-bg)}}
+/* the welcome card takes focus when it opens so keyboard and screen-reader users start inside it; it shows no ring of its own */
+.wc:focus{outline:none}
+/* the claims ledger leads the welcome screen, above the three views */
+#wled{margin:0 0 18px}
 .gmap{display:inline-block;margin:2px 0 10px;font:500 13px var(--f-mono);color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 </style>
 <script data-goatcounter="https://uapwatcher.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="window.gcFlush&amp;&amp;gcFlush()"></script>
@@ -4431,7 +4453,7 @@ document.body.insertAdjacentHTML("beforeend",
 '<div class="tools"><button id="ledgerBtn" title="Claims ledger: what has been claimed, and what the official record says">Claims</button><div class="seg" role="group" aria-label="View"><button id="mt" aria-pressed="true">Org chart</button><button id="mm" aria-pressed="false">Map</button><button id="ml" aria-pressed="false">Timeline</button></div>'+
 '<button id="connBtn" title="Connections: how people, programs, places, books and claims link together">Connections</button><button class="sq" id="zo" aria-label="Zoom out">&minus;</button><button class="sq" id="zi" aria-label="Zoom in">+</button><button id="fit">Fit</button><button class="sq" id="themeBtn" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="ti-sun"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path class="ti-moon" d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="currentColor"/></svg></button></div>'+
 '<div class="tb"><button class="treeonly" id="lin" aria-pressed="false">Show lineage</button><button class="treeonly terr" id="cAll" aria-pressed="false" title="Show every country side by side">All countries</button><div id="cbar" class="treeonly" role="toolbar" aria-label="Jump to a country"></div>'+
-'<span class="maponly tb" style="width:auto"><span class="seg" role="group" aria-label="Map style"><button id="stMap" aria-pressed="true">Map</button><button id="stSat" aria-pressed="false">Satellite</button></span><button id="terr" class="terr" aria-pressed="false" title="Raise mountains and buildings and tilt the view. Heights are exaggerated so relief shows: about 4 times when zoomed out, easing to 1.4 times up close. Use True scale for real proportions.">3D terrain</button><button id="truesc" class="terr" aria-pressed="false" title="Show mountains at their real height, with no vertical exaggeration">True scale</button><button id="cloud" class="terr" aria-pressed="true" title="Show the latest clouds from NASA satellites">Clouds</button><button id="night" class="terr" aria-pressed="true" title="Show the real day and night sides of Earth (in Satellite view), the Moon and Mars">Day/Night</button><button id="grp" class="terr" aria-pressed="true" title="Gather pins that overlap into numbered bubbles that split apart as you zoom in">Group pins</button><button id="heat" class="terr" aria-pressed="false" title="Shade where UAP and anomaly sites cluster">Heat map</button><button id="paths" class="terr" aria-pressed="true" title="Show the routes of sightings and chases that moved">Flight paths</button><button id="earthrise" title="Swing around the Moon until Earth rises over its edge">Earthrise</button><button id="goMoon" title="Fly to the Moon">Moon</button><button id="goMars" title="Fly to Mars">Mars</button><button id="addpin">Add a pin</button></span></div></header>'+
+'<span class="maponly tb" style="width:auto"><span class="seg" role="group" aria-label="Map style"><button id="stMap" aria-pressed="true">Map</button><button id="stSat" aria-pressed="false">Satellite</button></span><button id="terr" class="terr" aria-pressed="false" title="Raise mountains and buildings and tilt the view. Heights are exaggerated so relief shows: about 4 times when zoomed out, easing to 1.4 times up close. Use True scale for real proportions.">3D terrain</button><button id="truesc" class="terr" aria-pressed="false" title="Show mountains at their real height, with no vertical exaggeration">True scale</button><button id="cloud" class="terr" aria-pressed="true" title="Show the latest clouds from NASA satellites">Clouds</button><button id="grp" class="terr" aria-pressed="true" title="Gather pins that overlap into numbered bubbles that split apart as you zoom in">Group pins</button><button id="heat" class="terr" aria-pressed="false" title="Shade where UAP and anomaly sites cluster">Heat map</button><button id="paths" class="terr" aria-pressed="true" title="Show the routes of sightings and chases that moved">Flight paths</button><button id="goMoon" title="Fly to the Moon">Moon</button><button id="goMars" title="Fly to Mars">Mars</button><button id="addpin">Add a pin</button></span></div></header>'+
 '<div id="vp" role="main"><div id="cname" class="treeonly" aria-live="polite" hidden></div><canvas id="mini" class="treeonly" aria-hidden="true"></canvas><div id="world"><svg id="edges"></svg></div>'+
 '<div id="mapw"><canvas id="globe" aria-hidden="true"></canvas><canvas id="moonc" aria-hidden="true"></canvas><canvas id="fly" aria-hidden="true"></canvas><div id="sat"></div><canvas id="haze" aria-hidden="true"></canvas><canvas id="ovl" aria-hidden="true"></canvas><button id="compass" title="Click to turn north up and level the view" aria-label="Turn north up"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="21" fill="none" stroke="rgba(239,230,210,.25)"/><g id="cneedle"><text x="26" y="13" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="600" font-size="10" fill="#FF7A45">N</text><path d="M26 15 L31 27 L26 25 L21 27 Z" fill="#FF7A45"/><path d="M26 39 L31 27 L26 29 L21 27 Z" fill="#EFE6D2"/></g></svg></button><div id="pins"></div><div id="pcard" hidden aria-hidden="true"></div></div>'+
 '<div id="tlw"><svg id="tlsvg" aria-hidden="true"></svg><div id="tlitems"></div></div><div id="tlaxis" class="tlonly" aria-hidden="true"></div>'+
@@ -4520,17 +4542,17 @@ function gDet(){if(!DETJ){loadDet().catch(function(){});return {};}return DETJ}
 var SERIF='"Source Serif 4",Georgia,serif',SANS='"Inter Tight","Helvetica Neue",Arial,sans-serif',COND='"IBM Plex Mono",Menlo,monospace';
 /* place-name styles for the drawn map: ink on paper in the light theme, signal green on the dark console */
 function mkLST(d){var F=d?COND:SERIF,FI=d?COND:"italic 600 ",L=d?"500 ":"600 ";return {
-  o:{f:(d?"500 13px ":"italic 600 15px ")+(d?COND:SERIF),fill:d?"rgba(95,227,154,.42)":"rgba(59,50,38,.42)",ls:"3px",max:10,up:d?1:0},
-  c:{f:L+"12px "+F,big:L+"14px "+F,fill:d?"#D8EEE2":"#1D1A16",halo:d?"rgba(5,9,8,.9)":"rgba(243,236,217,.9)",ls:"2px",up:1},
-  s:{f:(d?"500 11.5px "+COND:"italic 600 13px "+SERIF),fill:d?"#86A898":"#5A5144",halo:d?"rgba(5,9,8,.85)":"rgba(243,236,217,.85)",ls:"0.5px"},
-  y:{f:"500 11.5px "+(d?SANS:SERIF),big:"600 12px "+(d?SANS:SERIF),fill:d?"#D8EEE2":"#1D1A16",halo:d?"rgba(5,9,8,.9)":"rgba(243,236,217,.9)",dot:1},
-  p:{f:(d?"500 11.5px "+COND:"italic 600 12px "+SERIF),fill:d?"#86A898":"#5A5144",halo:d?"rgba(5,9,8,.85)":"rgba(243,236,217,.85)",ls:"0.4px"},
-  k:{f:"500 10.5px "+COND,fill:d?"rgba(255,179,71,.85)":"rgba(160,60,30,.9)",halo:d?"rgba(5,9,8,.8)":"rgba(243,236,217,.8)",ls:"1px",up:1,min:9},
-  t:{f:"500 11px "+(d?SANS:SERIF),fill:d?"#B9D7C7":"#2E271D",halo:d?"rgba(5,9,8,.9)":"rgba(243,236,217,.9)",dot:1,min:7}}}
+  o:{f:(d?"500 13px ":"italic 600 15px ")+(d?COND:SERIF),fill:d?"rgba(143,220,235,.42)":"rgba(0,55,71,.45)",ls:"3px",max:10,up:d?1:0},
+  c:{f:L+"12px "+F,big:L+"14px "+F,fill:d?"#EAF4F6":"#15171A",halo:d?"rgba(0,43,56,.9)":"rgba(243,243,240,.9)",ls:"2px",up:1},
+  s:{f:(d?"500 11.5px "+COND:"italic 600 13px "+SERIF),fill:d?"#A9C9D0":"#4F545B",halo:d?"rgba(0,43,56,.85)":"rgba(243,243,240,.85)",ls:"0.5px"},
+  y:{f:"500 11.5px "+(d?SANS:SERIF),big:"600 12px "+(d?SANS:SERIF),fill:d?"#EAF4F6":"#15171A",halo:d?"rgba(0,43,56,.9)":"rgba(243,243,240,.9)",dot:1},
+  p:{f:(d?"500 11.5px "+COND:"italic 600 12px "+SERIF),fill:d?"#A9C9D0":"#4F545B",halo:d?"rgba(0,43,56,.85)":"rgba(243,243,240,.85)",ls:"0.4px"},
+  k:{f:"500 10.5px "+COND,fill:d?"rgba(255,179,71,.85)":"rgba(160,60,30,.9)",halo:d?"rgba(0,43,56,.8)":"rgba(243,243,240,.8)",ls:"1px",up:1,min:9},
+  t:{f:"500 11px "+(d?SANS:SERIF),fill:d?"#CFE4E9":"#22262A",halo:d?"rgba(0,43,56,.9)":"rgba(243,243,240,.9)",dot:1,min:7}}}
 function mapDark(){var t=document.documentElement.getAttribute("data-theme");return t?t==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
 /* colors for the drawn map; no glows, gradients or shading, just fills and rules */
-var MPL={sky:"#E4DCC8",grid:"rgba(29,26,22,.05)",star:"rgba(46,39,29,.75)",cline:"rgba(29,26,22,.15)",cname:"rgba(29,26,22,.36)",ocean:"#D2D9D1",grat:"rgba(29,26,22,.11)",land:"#F4EDDB",coast:"#3B3226",bord:"rgba(59,50,38,.7)",town:"rgba(59,50,38,.4)",county:"rgba(160,60,30,.5)",state:"rgba(59,50,38,.55)",rim:"#1D1A16",sun:"#B3261E"},
-  MPD={sky:"#050908",grid:"rgba(95,227,154,.05)",star:"rgba(190,235,210,.8)",cline:"rgba(95,227,154,.14)",cname:"rgba(95,227,154,.34)",ocean:"#07120E",grat:"rgba(95,227,154,.1)",land:"#0F1F18",coast:"#5FE39A",bord:"rgba(95,227,154,.45)",town:"rgba(95,227,154,.22)",county:"rgba(255,179,71,.4)",state:"rgba(95,227,154,.3)",rim:"#5FE39A",sun:"#FFB347"},
+var MPL={sky:"#D9DBD6",grid:"rgba(21,23,26,.05)",star:"rgba(21,23,26,.7)",cline:"rgba(21,23,26,.14)",cname:"rgba(21,23,26,.36)",ocean:"#C9D6D9",grat:"rgba(0,55,71,.11)",land:"#F3F3F0",coast:"#003747",bord:"rgba(0,55,71,.6)",town:"rgba(0,55,71,.35)",county:"rgba(160,60,30,.5)",state:"rgba(0,55,71,.45)",rim:"#003747",sun:"#B3261E",bA:"#7D888D",bB:"#F3F3F0",bN:"#A3ACAF"},
+  MPD={sky:"#002B38",grid:"rgba(143,220,235,.05)",star:"rgba(220,240,245,.8)",cline:"rgba(143,220,235,.14)",cname:"rgba(143,220,235,.34)",ocean:"#003747",grat:"rgba(143,220,235,.1)",land:"#065465",coast:"#8FDCEB",bord:"rgba(143,220,235,.45)",town:"rgba(143,220,235,.22)",county:"rgba(255,179,71,.4)",state:"rgba(143,220,235,.3)",rim:"#8FDCEB",sun:"#FFB347",bA:"#04495A",bB:"#CFE4E9",bN:"#012630"},
   MDARK=mapDark(),MP=MDARK?MPD:MPL,LST=mkLST(MDARK);
 function mapTheme(){var d=mapDark();if(d===MDARK)return;MDARK=d;MP=d?MPD:MPL;LST=mkLST(d);LB=null;if(typeof mode!=="undefined"&&mode==="map")gQueue();}
 new MutationObserver(mapTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
@@ -4630,7 +4652,7 @@ function sunPos(t){var d=t/864e5-10957.5,R=DEG,g=(357.529+0.98560028*d)*R,q=280.
 function sunLight(t){var s=sunPos(+t),ph=s.lat*DEG,la=s.lon*DEG,x=-Math.sin(la)*Math.cos(ph),y=-Math.sin(ph),z=-Math.cos(la)*Math.cos(ph);
   return {anchor:"map",position:[1.5,Math.atan2(y,x)/DEG-90,Math.acos(z)/DEG],color:"#FFF8EE",intensity:0.35}}
 /* night side: shadow with a soft twilight edge and NASA Black Marble city lights, as one Web Mercator image; fades out on zoom */
-var NIGHT=true,NW=2048,nightLights=null,nightTimer=0,NIGHT_BOX=[[-180,85.0511],[180,85.0511],[180,-85.0511],[-180,-85.0511]];
+var NIGHT=false,NW=2048,nightLights=null,nightTimer=0,NIGHT_BOX=[[-180,85.0511],[180,85.0511],[180,-85.0511],[-180,-85.0511]];
 var BM_URLS=["https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/",
   "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_CityLights_2012/default/2012-01-01/GoogleMapsCompatible_Level8/"];
 
@@ -4939,18 +4961,6 @@ function skyData(){if(SKY)return SKY;var d=MAP.sky||{stars:[],lines:[],names:[]}
     names:d.names.filter(function(n){return n[3]<=2}).map(function(n){var p=pt([n[1],n[2]]);p.push(n[0].toUpperCase());return p})};
   return SKY}
 function gmst(){var jd=Date.now()/86400000+2440587.5;return ((280.46061837+360.98564736629*(jd-2451545))%360+360)%360}
-/* the Sun as a camera sees it in space: a white-hot core, a golden halo, and fine rays of uneven length; drawn once and reused */
-var SUNSPR=null;
-function sunSprite(){if(SUNSPR)return SUNSPR;var S=240,h=S/2,cv=document.createElement("canvas");cv.width=cv.height=S;var c=cv.getContext("2d"),i,g;
-  g=c.createRadialGradient(h,h,0,h,h,h);g.addColorStop(0,"rgba(255,232,180,.75)");g.addColorStop(0.16,"rgba(255,206,130,.42)");g.addColorStop(0.42,"rgba(235,160,80,.12)");g.addColorStop(1,"rgba(240,170,90,0)");
-  c.fillStyle=g;c.fillRect(0,0,S,S);
-  c.globalCompositeOperation="lighter";if("filter" in c)c.filter="blur(1.2px)";var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
-  for(i=0;i<56;i++){var a=i/56*Math.PI*2+rnd()*0.09,L=h*(0.38+rnd()*0.55)*(i%2?0.75:1),w=0.7+rnd()*1.6,gr=c.createLinearGradient(h,h,h+Math.cos(a)*L,h+Math.sin(a)*L);
-    gr.addColorStop(0,"rgba(255,246,220,.75)");gr.addColorStop(0.35,"rgba(255,215,150,.32)");gr.addColorStop(1,"rgba(255,190,110,0)");
-    c.strokeStyle=gr;c.lineWidth=w;c.beginPath();c.moveTo(h,h);c.lineTo(h+Math.cos(a)*L,h+Math.sin(a)*L);c.stroke();}
-  if("filter" in c)c.filter="none";g=c.createRadialGradient(h,h,0,h,h,26);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(0.4,"rgba(255,252,240,1)");g.addColorStop(0.7,"rgba(255,232,180,.6)");g.addColorStop(1,"rgba(255,220,160,0)");
-  c.fillStyle=g;c.beginPath();c.arc(h,h,26,0,6.2832);c.fill();
-  SUNSPR=cv;return cv}
 /* low over the ground: a blue sky band along the horizon and haze over far ground; the horizon comes from MapLibre */
 /* from far out: an atmosphere glow outside the Earth's edge and a bright rim inside it, sized by projecting points on the limb; fades on zoom or tilt */
 function satHalo(c,z){var hz=Math.min(1,Math.max(0,(4.8-z)/2))*Math.max(0,1-satMap.getPitch()/35);if(hz<=0.01)return;
@@ -4997,8 +5007,8 @@ function drawSky(c,lon,lat){var S=skyData(),a0=(lon+gmst()+180)*DEG,d0=-lat*DEG,
       q=[u[0]+(w[0]-u[0])*0.02,u[1]+(w[1]-u[1])*0.02,u[2]+(w[2]-u[2])*0.02],qn=Math.hypot(q[0],q[1],q[2]),ang=0;
     if(P([Math.atan2(q[1],q[0]),q[2]/qn,Math.hypot(q[0],q[1])/qn],-1))ang=Math.atan2(Y-my,X-mx);
     SKYMOON={x:mx,y:my,ang:ang};c.save();c.translate(mx,my);c.rotate(ang);
-        if(!MOONHIDE){c.fillStyle=MDARK?"#16241E":"#C9BFA6";c.beginPath();c.arc(0,0,r,0,6.2832);c.fill();c.strokeStyle=MP.rim;c.lineWidth=1;c.stroke();}
-    if(!MOONHIDE){var k=mp.lit,rx=r*Math.abs(1-2*k);c.fillStyle=MDARK?"#D8EEE2":"#F8F3E6";c.beginPath();c.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
+        if(!MOONHIDE){c.fillStyle=MDARK?"#0A4555":"#C3C6C1";c.beginPath();c.arc(0,0,r,0,6.2832);c.fill();c.strokeStyle=MP.rim;c.lineWidth=1;c.stroke();}
+    if(!MOONHIDE){var k=mp.lit,rx=r*Math.abs(1-2*k);c.fillStyle=MDARK?"#EAF4F6":"#F7F7F4";c.beginPath();c.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
     if(k>=0.5)c.ellipse(0,0,rx,r,0,Math.PI/2,Math.PI*1.5,false);else c.ellipse(0,0,rx,r,0,Math.PI/2,-Math.PI/2,true);c.fill();}c.restore();}
   // constellation names
   c.font="italic 600 11px "+SERIF;c.textAlign="center";c.textBaseline="middle";if("letterSpacing" in c)c.letterSpacing="2px";c.fillStyle=MP.cname;c.font="500 10.5px "+COND;
@@ -5032,10 +5042,17 @@ function gDraw(){gQueued=false;if(mode!=="map"||!gW||TRIP)return;if(BODY!=="eart
     if(NIGHT===false)day=1;if(day*near>0){gx.fillStyle="rgba(96,146,206,"+(day*near).toFixed(3)+")";gx.fillRect(0,0,gW,gH);}satHaze(day);}satPins();return;}var d=gData(),c=gx;
   c.setTransform(gDpr,0,0,gDpr,0,0);
   gSetProj();drawSky(c,SKYFIX?SKYFIX.lon:gLon,SKYFIX?SKYFIX.lat:gLat);var path=GEO.path(gProj,c),big=gR>Math.hypot(gW,gH),hi=k>=2.5,TAU=Math.PI*2;
+  /* from afar Earth is a real satellite photo in the theme's two tones, like the Moon and Mars. The photo is drawn by WebGL on the
+     canvas underneath; this canvas cuts a window in its globe to show it (no per-frame copying between canvases), and the window
+     closes as you zoom in, where the photo would blur, leaving the flat drawn map */
+  var ta=Math.max(0,Math.min(1,(8-k)/4)),tx=ta>0&&earthGlobe();earthUnder(tx);
   c.fillStyle=MP.ocean;c.beginPath();c.arc(gcx,gcy,gR,0,TAU);c.fill();
   c.lineJoin="round";c.lineCap="round";
+  c.beginPath();if(hi){path(d.land5);path(d.usn);}else path(d.land1);c.fillStyle=MP.land;c.fill();
+  if(tx){c.save();c.globalCompositeOperation="destination-out";c.globalAlpha=ta;c.beginPath();c.arc(gcx,gcy,gR,0,TAU);c.fill();c.restore();
+    c.beginPath();if(hi){path(d.land5);path(d.usn);}else path(d.land1);}
+  c.strokeStyle=MP.coast;c.lineWidth=hi?1:0.8;c.stroke();
   if(k<40){c.beginPath();path(d.grat);c.strokeStyle=MP.grat;c.lineWidth=0.6;c.stroke();}
-  c.beginPath();if(hi){path(d.land5);path(d.usn);}else path(d.land1);c.fillStyle=MP.land;c.fill();c.strokeStyle=MP.coast;c.lineWidth=hi?1:0.8;c.stroke();
   c.beginPath();path(hi?d.bord5:d.bord1);c.setLineDash([3,2.5]);c.strokeStyle=MP.bord;c.lineWidth=0.8;c.stroke();c.setLineDash([]);
   var bb=k>=4?gView():null;gVB=bb;
   if(k>=KT){c.beginPath();gDrawSet(gTowns(),bb,true);c.strokeStyle=MP.town;c.lineWidth=0.6;c.stroke();}
@@ -5060,7 +5077,11 @@ function gPins(){var l0=gLon*DEG,sp0=Math.sin(gLat*DEG),cp0=Math.cos(gLat*DEG),s
     var q=gPt(sp,cp,Math.sin(dl),cd,sp0,cp0,0.03),X=q?q[0]:-999,Y=q?q[1]:-999;o.x=X;o.y=Y;o.on=!!q&&X>-40&&X<gW+40&&Y>-40&&Y<gH+40;
     if(q&&o.p.c==="uap")HP.push(X,Y);if(o.on)shown.push([o,X,Y]);}
   gBoxes=pinFrame(shown,lab);}
-function gRot(dx,dy){var R=Math.min(gW,gH)*0.42*k;gLon=gWrap(gLon-dx/(R*Math.max(0.2,Math.cos(gLat*DEG)))/DEG);gLat=gClampLat(gLat+dy/R/DEG);gQueue();}
+/* drag the globe: when the pointer is on it, turn it so the point you grabbed stays under the pointer; otherwise (or for
+   trackpad scrolling) turn by the scale at the globe's center, which the perspective camera makes larger than its outline */
+function gRot(dx,dy,px,py){var a=px==null?null:gInv(px-dx,py-dy);
+  if(a){for(var i=0;i<4;i++){var b=gInv(px,py);if(!b)break;gLon=gWrap(gLon+gWrap(a[0]-b[0]));gLat=gClampLat(gLat+a[1]-b[1]);}gQueue();return;}
+  gSetProj();var R=gS||Math.min(gW,gH)*0.42*k;gLon=gWrap(gLon-dx/(R*Math.max(0.2,Math.cos(gLat*DEG)))/DEG);gLat=gClampLat(gLat+dy/R/DEG);gQueue();}
 function gZoom(f,cx,cy){var a=gInv(cx,cy);k=Math.min(KMAX,Math.max(KMIN,k*f));
   if(a)for(var i=0;i<3;i++){var b=gInv(cx,cy);if(!b)break;gLon=gWrap(gLon+gWrap(a[0]-b[0]));gLat=gClampLat(gLat+a[1]-b[1]);}
   gQueue();}
@@ -5074,7 +5095,7 @@ function gFly(lat,lon,k1,sx,sy,dur,ease){cancelAnimationFrame(gAnim);var s={lon:
   if(RM){set(1);return;}var t0=performance.now();dur=dur||(far?1400:700);
   (function step(){var t=Math.min(1,(performance.now()-t0)/dur);set(t);if(t<1)gAnim=requestAnimationFrame(step);})();}
 /* the Moon: a WebGL globe from NASA's LRO color map; the trip starts from the Moon's real place and phase in the sky */
-var BODY="earth",FLYING=false,MOONHIDE=false,SKYMOON=null,MOONT=null,MGL=null,mc=null,fc=null,fx=null,SNAP=null,EARTHA=null,BODYRET=null,SKYB={lon:0,lat:0},MOONUP=false,SKYFIX=null,TRIP=false,TRIPM=null;
+var BODY="earth",FLYING=false,MOONHIDE=false,SKYMOON=null,MOONT=null,MGL=null,mc=null,fc=null,fx=null,EARTHA=null,SKYB={lon:0,lat:0},MOONUP=false,SKYFIX=null,TRIP=false;
 var MARSLBL=[["Olympus Mons",-133.8,18.65,0],["Valles Marineris",-59.2,-13.9,0],["Hellas Planitia",70.5,-42.4,0],["Tharsis",-112,1.6,0],["Elysium Mons",146.9,25.0,0],
   ["Utopia Planitia",117.5,46.7,0],["Argyre Planitia",-43.4,-49.7,0],["Syrtis Major",69.5,8.4,0],["Acidalia Planitia",-22,46.7,0],["Arabia Terra",6,21,0],["Chryse Planitia",-40,28.4,0],
   ["Isidis Planitia",87.8,13.9,0],["Cydonia",-9.5,40.7,1],["Gale crater",137.8,-5.4,1],["Jezero crater",77.5,18.4,1]];
@@ -5090,21 +5111,21 @@ var MARST=null,MARSUP=false;function marsFirst(){if(!MARST)MARST=moonTexLoad("im
 function moonFirst(){if(!MOONT)MOONT=moonTexLoad("img/moon/moon-2k.jpg").then(function(im){var G=moonGL();if(G)moonTexSet(G,im);return im},function(e){MOONT=null;throw e});return MOONT}
 function moonGL(){if(MGL)return MGL;bodySize();var gl=mc.getContext("webgl",{premultipliedAlpha:true,alpha:true,antialias:false});if(!gl)return null;
   var lod=gl.getExtension("EXT_shader_texture_lod");
-  var fs=(lod?"#extension GL_EXT_shader_texture_lod : enable\n":"")+"precision highp float;uniform sampler2D T;uniform vec2 C;uniform float S,P,H,R,TW,FULL,AMB,ATM;uniform vec3 E,N,F,L;\n"+
+  var fs=(lod?"#extension GL_EXT_shader_texture_lod : enable\n":"")+"precision highp float;uniform sampler2D T;uniform vec2 C;uniform float S,P,H,R,TW,FULL,AMB,ATM;uniform vec3 E,N,F,L,TA,TB,NC,RC;uniform vec2 LV;\n"+
     "void main(){vec2 d=vec2(gl_FragCoord.x,H-gl_FragCoord.y)-C;float cr=cos(R),sr=sin(R);d=vec2(cr*d.x+sr*d.y,-sr*d.x+cr*d.y);float X=d.x/S,Y=-d.y/S;"+
     "float rl=(P-1.)/sqrt(P*P-1.),a=clamp((rl-length(vec2(X,Y)))*S+.5,0.,1.);if(a<=0.)discard;"+
     "float A=X*X+Y*Y+(1.-P)*(1.-P),B=2.*P*(1.-P),D=max(B*B-4.*A*(P*P-1.),0.),t=(-B-sqrt(D))/(2.*A);vec3 s=vec3(t*X,t*Y,P+t*(1.-P));"+
     "vec3 g=normalize(s.x*E+s.y*N+s.z*F);vec2 uv=vec2(atan(g.y,g.x)/6.2831853+.5,.5-asin(clamp(g.z,-1.,1.))/3.1415927);"+
     "float lv=max(0.,log2(TW/6.2831853/S/max(.15,s.z)));"+
     (lod?"vec3 c=texture2DLodEXT(T,uv,lv).rgb;":"vec3 c=texture2D(T,uv).rgb;")+
-    "float l=dot(g,L),sh=mix(AMB,1.,smoothstep(-.03,.09,l))*(.92+.08*max(l,0.));sh=mix(sh,1.,FULL);vec3 col=c*sh;"+
+    "float l=dot(g,L),sh=mix(AMB,1.,smoothstep(-.03,.09,l))*(.92+.08*max(l,0.));sh=mix(sh,1.,FULL);float lu=clamp((dot(c,vec3(.299,.587,.114))-LV.x)/(LV.y-LV.x),0.,1.);vec3 col=mix(NC,mix(TA,TB,lu),clamp(sh,0.,1.));"+
     /* Earth only (ATM>0): a thin blue atmosphere that thickens toward the edge, brightest on the sunlit side */
-    "float rim=pow(1.-clamp(s.z,0.,1.),2.5);col=mix(col,vec3(.42,.62,1.)*(.25+.75*sh),ATM*(.12+.6*rim));gl_FragColor=vec4(col*a,a);}";
+    "float rim=pow(1.-clamp(s.z,0.,1.),2.5);col=mix(col,RC,ATM*(.1+.5*rim));float e=clamp(1.6-(rl-length(vec2(X,Y)))*S,0.,1.);col=mix(col,RC,e*.9);gl_FragColor=vec4(col*a,a);}";
   function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
   var pr=gl.createProgram();try{gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));}catch(e){return null}
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
   var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  var u={};["T","C","S","P","H","R","TW","FULL","AMB","ATM","E","N","F","L"].forEach(function(n){u[n]=gl.getUniformLocation(pr,n)});
+  var u={};["T","C","S","P","H","R","TW","FULL","AMB","ATM","E","N","F","L","TA","TB","NC","RC","LV"].forEach(function(n){u[n]=gl.getUniformLocation(pr,n)});
   MGL={gl:gl,pr:pr,buf:b,u:u,ap:gl.getAttribLocation(pr,"p"),tex:null,tw:2048,max:gl.getParameter(gl.MAX_TEXTURE_SIZE)};return MGL}
 function moonTexSet(G,im,key){key=key||"tex";var gl=G.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
@@ -5118,59 +5139,43 @@ function sphereDraw(G,tex,tw,cx,cy,S,P,rot,lon,lat,L,full,amb,atm){var gl=G.gl,u
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(u.T,0);
   gl.uniform2f(u.C,cx*gDpr,cy*gDpr);gl.uniform1f(u.S,S*gDpr);gl.uniform1f(u.P,P);gl.uniform1f(u.H,mc.height);gl.uniform1f(u.R,rot||0);gl.uniform1f(u.TW,tw);
   gl.uniform1f(u.FULL,full||0);gl.uniform1f(u.AMB,amb);gl.uniform1f(u.ATM,atm||0);gl.uniform3f(u.E,-sl,cl,0);gl.uniform3f(u.N,-sp*cl,-sp*sl,cp);gl.uniform3f(u.F,cp*cl,cp*sl,sp);gl.uniform3f(u.L,L[0],L[1],L[2]);
+  /* the photo texture is redrawn in the theme's two tones: dark areas in bA, bright in bB, the night side in bN, the outline in rim */
+  function v3(n,h){var x=parseInt(h.slice(1),16);gl.uniform3f(u[n],(x>>16&255)/255,(x>>8&255)/255,(x&255)/255)}
+  v3("TA",MP.bA);v3("TB",MP.bB);v3("NC",MP.bN);v3("RC",MP.rim);var lv=tex===G.texM?[0.24,0.62]:tex===G.texE?[0.05,0.5]:[0.45,0.96];gl.uniform2f(u.LV,lv[0],lv[1]);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
-/* where Earth sits in the Moon's sky for the current view: behind you from the near side, hidden from the far side, rising over the limb between. Placed by direction, drawn about 3x true size */
-function earthSky(){var l0=gLon*DEG,p0=gLat*DEG,vx=-Math.sin(l0),vy=-Math.sin(p0)*Math.cos(l0),vz=Math.cos(p0)*Math.cos(l0),cc=-vz;
-  if(cc<0.2)return null;var c=Math.acos(Math.min(1,cc)),sc=Math.max(gW,gH)/2/0.83,r=2*sc*Math.tan(c/2),n=Math.hypot(vx,vy)||1,R=0.05*Math.min(gW,gH),
-    x=gW/2+r*vx/n,y=gH/2-r*vy/n;if(x<-R||x>gW+R||y<-R||y>gH+R)return null;return {x:x,y:y,R:R}}
-/* Earth is lit from its real day side, then rolled so its lit side faces the Sun's direction at Earth's sky position, matching the Moon's terminator */
-function skyVec(L){var l0=gLon*DEG,p0=gLat*DEG,sl=Math.sin(l0),cl=Math.cos(l0),sp=Math.sin(p0),cp=Math.cos(p0);
-  return [-sl*L[0]+cl*L[1],-sp*cl*L[0]-sp*sl*L[1]+cp*L[2],cp*cl*L[0]+cp*sl*L[1]+sp*L[2]]}
-function skyXY(v){var c=Math.acos(Math.max(-1,Math.min(1,-v[2]))),r=2*Math.tan(c/2),n=Math.hypot(v[0],v[1])||1;return [r*v[0]/n,-r*v[1]/n]}
-function earthRoll(lon,lat,L){var vE=skyVec([1,0,0]),vS=skyVec(moonSun()),d=vS[0]*vE[0]+vS[1]*vE[1]+vS[2]*vE[2],t=[vS[0]-d*vE[0],vS[1]-d*vE[1],vS[2]-d*vE[2]],m=Math.hypot(t[0],t[1],t[2]);
-  if(m<1e-6)return 0;var p=[vE[0]+0.01*t[0]/m,vE[1]+0.01*t[1]/m,vE[2]+0.01*t[2]/m],q=Math.hypot(p[0],p[1],p[2]);p=[p[0]/q,p[1]/q,p[2]/q];
-  var a=skyXY(vE),b=skyXY(p),aT=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),l0=lon*DEG,p0=lat*DEG,
-    E=[-Math.sin(l0),Math.cos(l0),0],N=[-Math.sin(p0)*Math.cos(l0),-Math.sin(p0)*Math.sin(l0),Math.cos(p0)],
-    aE=Math.atan2(L[0]*N[0]+L[1]*N[1]+L[2]*N[2],L[0]*E[0]+L[1]*E[1]+L[2]*E[2]);return aE-aT}
+var EARTHT=null;function earthTex(){if(EARTHT)return;EARTHT=moonTexLoad("img/earth/earth-bluemarble-2k.jpg").then(function(im){var G=moonGL();if(G){moonTexSet(G,im,"texE");gQueue();}},function(){EARTHT=null});}
+/* renders the photo globe, evenly lit, into the WebGL canvas, which sits under the drawn map on Earth (see earthUnder) */
+function earthGlobe(){var G=moonGL();if(!G)return false;if(!G.texE){earthTex();return false;}var gl=G.gl;bodySize();
+  gl.viewport(0,0,mc.width,mc.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);
+  gl.enableVertexAttribArray(G.ap);gl.vertexAttribPointer(G.ap,2,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  sphereDraw(G,G.texE,G.texEW,gcx,gcy,gS,gP,0,gLon,gLat,[1,0,0],1,1,0);return true}
+/* the WebGL canvas moves just before the map canvas while it shows Earth, and back after it for the Moon and Mars (so pins stay on top either way) */
+var EUNDER=false;function earthUnder(on){on=!!on&&BODY==="earth";if(on===EUNDER)return;EUNDER=on;document.body.classList.toggle("earthphoto",on);
+  if(mc&&gc&&gc.parentNode)gc.parentNode.insertBefore(mc,on?gc:gc.nextSibling);}
 function moonDraw(rot,full){var G=moonGL();if(!G)return;var gl=G.gl;bodySize();gl.viewport(0,0,mc.width,mc.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(TGT==="mars"?!G.texM:!G.tex)return;
   gSetProj();gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.enableVertexAttribArray(G.ap);gl.vertexAttribPointer(G.ap,2,gl.FLOAT,false,0,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   if(TGT==="mars"){gSetProj();gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.enableVertexAttribArray(G.ap);gl.vertexAttribPointer(G.ap,2,gl.FLOAT,false,0,0);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);sphereDraw(G,G.texM,G.texMW,gcx,gcy,gS,gP,rot,gLon,gLat,marsSun(),full,0.2);return;}
-  var es=!FLYING&&BODY==="moon"&&earthSky();
-  if(es){if(G.texE){var now=Date.now(),mp=moonPos(now),sn=sunPos(now),la=sn.lat*DEG,lo=sn.lon*DEG,eLon=gWrap(mp.ra-gmst()),LE=[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)];
-      sphereDraw(G,G.texE,G.texEW,es.x,es.y,es.R,1000,earthRoll(eLon,mp.dec,LE),eLon,mp.dec,LE,NIGHT?0:1,0.1,1);}
-    else earthTex();}
   sphereDraw(G,G.tex,G.tw,gcx,gcy,gS,gP,rot,gLon,gLat,moonSun(),full,0.24);}
-var EARTHT=null;function earthTex(){if(EARTHT)return;EARTHT=moonTexLoad("img/earth/earth-2k.jpg").then(function(im){var G=moonGL();if(G){moonTexSet(G,im,"texE");gQueue();}},function(){EARTHT=null});}
-/* the Earthrise view: swing around to the far side's northern edge, where Earth hangs just above the Moon */
-function earthrise(){if(BODY!=="moon"||FLYING)return;earthTex();var B=freeBox(),C=[(B.x0+B.x1)/2,(B.y0+B.y1)/2],m=Math.min(gW,gH),k1=0.62,R=m*0.42*k1,
-    rs=Math.min(R*1.5,gH/2-0.06*m-8),sc=Math.max(gW,gH)/2/0.83,c=2*Math.atan(rs/(2*sc))/DEG;
-  cancelAnimationFrame(gAnim);gFly(c,180,k1,C[0],C[1]);}
-var MOONFILL=0;function moonFull(){return NIGHT?0:MOONFILL}
-/* Day/Night on: real sunlight on Earth's night side (Satellite) and the Moon; off: even lighting. Saved in localStorage */
-/* Day/Night starts on at each visit; turning it off lasts for the visit only */
-function nightWanted(){try{return sessionStorage.getItem("watcher-night")!=="off"}catch(e){return true}}
-function setNight(on){NIGHT=on;document.getElementById("night").setAttribute("aria-pressed",on);try{sessionStorage.setItem("watcher-night",on?"on":"off");localStorage.removeItem("watcher-night")}catch(e){}
-  if(satMap&&satReady){if(satMap.getLayer("night"))satMap.setLayoutProperty("night","visibility",layerVis("night")||"none");satLightMode="";satLightSync();if(!satLightMode)satMap.setLight(satLight());polarRefresh();}
-  MOONFILL=on?0:1;gQueue();}
+/* the Moon and Mars are lit evenly all over, with no night side, to match the flat drawn style */
+function moonFull(){return 1}
 function moonLabels(){var c=fx;if(!c)return;c.setTransform(gDpr,0,0,gDpr,0,0);c.clearRect(0,0,gW,gH);var l0=gLon*DEG,sp0=Math.sin(gLat*DEG),cp0=Math.cos(gLat*DEG),boxes=gBoxes.slice();
-  c.textAlign="center";c.textBaseline="middle";c.shadowColor="rgba(0,0,0,.85)";c.shadowBlur=4;
+  c.textAlign="center";c.textBaseline="middle";c.lineJoin="round";
   (TGT==="mars"?MARSLBL:MOONLBL).forEach(function(L){if(L[3]&&k<1.5)return;var ph=L[2]*DEG,dl=L[1]*DEG-l0,q=gPt(Math.sin(ph),Math.cos(ph),Math.sin(dl),Math.cos(dl),sp0,cp0,0.12);if(!q)return;
-    c.font=L[3]?"600 12px "+COND:"italic 600 15px "+SERIF;var t=L[3]?L[0].toUpperCase():L[0],w=c.measureText(t).width,r=[q[0]-w/2-4,q[1]-10,q[0]+w/2+4,q[1]+10];
+    c.font=L[3]?"500 12px "+COND:MDARK?"500 13px "+COND:"italic 600 15px "+SERIF;var t=L[3]?L[0].toUpperCase():L[0],w=c.measureText(t).width,r=[q[0]-w/2-4,q[1]-10,q[0]+w/2+4,q[1]+10];
     if(boxes.some(function(b){return r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]}))return;boxes.push(r);
-    c.fillStyle=L[3]?"rgba(236,240,248,.8)":"rgba(222,232,248,.75)";c.fillText(t,q[0],q[1]);});c.shadowBlur=0;}
+    c.strokeStyle=LST.s.halo;c.lineWidth=3;c.strokeText(t,q[0],q[1]);c.fillStyle=L[3]?LST.c.fill:LST.s.fill;c.fillText(t,q[0],q[1]);});}
 function moonSky(){return [gWrap(SKYB.lon+gLon),Math.max(-85,Math.min(85,SKYB.lat+gLat*0.5))]}
 /* the Sun in the Moon view, placed by its direction from the Moon so it is always on the lit side */
 function sunSky(){var L=bodySunL(),l0=gLon*DEG,p0=gLat*DEG,sl=Math.sin(l0),cl=Math.cos(l0),sp=Math.sin(p0),cp=Math.cos(p0),
     vx=-sl*L[0]+cl*L[1],vy=-sp*cl*L[0]-sp*sl*L[1]+cp*L[2],vz=cp*cl*L[0]+cp*sl*L[1]+sp*L[2],cc=-vz;if(cc<-0.2)return null;
   var c=Math.acos(Math.max(-1,Math.min(1,cc))),sc=Math.max(gW,gH)/2/0.83,r=2*sc*Math.tan(c/2),n=Math.hypot(vx,vy)||1,x=gW/2+r*vx/n,y=gH/2-r*vy/n;
   return x>-200&&x<gW+200&&y>-200&&y<gH+200?{x:x,y:y}:null}
-function bodyDraw(){var c=gx;c.setTransform(gDpr,0,0,gDpr,0,0);var s=moonSky();c.fillStyle="#040812";c.fillRect(0,0,gW,gH);drawSky(c,s[0],s[1]);c.setTransform(gDpr,0,0,gDpr,0,0);
+function bodyDraw(){var c=gx;c.setTransform(gDpr,0,0,gDpr,0,0);var s=moonSky();c.fillStyle=MP.sky;c.fillRect(0,0,gW,gH);drawSky(c,s[0],s[1]);c.setTransform(gDpr,0,0,gDpr,0,0);
   /* from Mars the Sun looks smaller: 0.35 degrees across against 0.53 from Earth, about 0.656 times the size */
-  var su=sunSky();if(su){var SP=sunSprite(),sz=TGT==="mars"?0.656:1;c.drawImage(SP,su.x-SP.width*sz/2,su.y-SP.height*sz/2,SP.width*sz,SP.height*sz);}
-  var es=BODY==="moon"&&earthSky();if(es&&MGL&&MGL.texE){var g=c.createRadialGradient(es.x,es.y,es.R*0.96,es.x,es.y,es.R*1.22);g.addColorStop(0,"rgba(120,170,255,.38)");g.addColorStop(0.35,"rgba(90,140,240,.14)");g.addColorStop(1,"rgba(60,100,220,0)");
-    c.fillStyle=g;c.beginPath();c.arc(es.x,es.y,es.R*1.22,0,6.2832);c.fill();}moonDraw(0,moonFull());gPins();moonLabels();}
+  var su=sunSky();if(su){var sz=TGT==="mars"?0.656:1;c.beginPath();c.arc(su.x,su.y,9*sz,0,6.2832);c.strokeStyle=MP.sun;c.lineWidth=1.5;c.stroke();c.beginPath();c.arc(su.x,su.y,2.2,0,6.2832);c.fillStyle=MP.sun;c.fill();}
+  moonDraw(0,moonFull());gPins();moonLabels();}
 /* the Moon's spot in the sky drawn behind Earth, for a view centered at lon,lat (the same projection drawSky uses) */
 function skyPt(lon,lat,ra,dec){var a0=(lon+gmst()+180)*DEG,d0=-lat*DEG,sd0=Math.sin(d0),cd0=Math.cos(d0),sc=Math.max(gW,gH)/2/0.83,p1=Math.sin(dec*DEG),p2=Math.cos(dec*DEG),
   da=ra*DEG-a0,cda=Math.cos(da),cosc=sd0*p1+cd0*p2*cda,kk=2/(1+Math.max(cosc,-0.85));return [gW/2-sc*kk*p2*Math.sin(da),gH/2-sc*kk*(cd0*p1-sd0*p2*cda),cosc]}
@@ -5178,77 +5183,28 @@ function freeBox(){var p=fitPad();return {x0:p.left,x1:gW-p.right,y0:p.top,y1:gH
 function bodyUI(){var on=BODY!=="earth",b=document.getElementById("goMoon"),mars=BODY==="mars";document.body.classList.toggle("offworld",on);document.body.classList.toggle("onmars",mars);
   if(b){b.textContent=on?"Back to Earth":"Moon";b.title=on?"Fly back to Earth":"Fly to the Moon";}
   var bm=document.getElementById("goMars");if(bm)bm.textContent="Mars";
-  if(mode==="map"){hint.textContent=mars?"Drag to spin Mars, scroll or pinch to zoom. Tap a pin for its story. Day/Night shows the real sunlit side of Mars right now.":on?"Drag to spin the Moon, scroll or pinch to zoom. Tap a pin for its story. Earthrise turns you to where Earth hangs over the edge.":HINTS.map;
+  if(mode==="map"){hint.textContent=mars?"Drag to spin Mars, scroll or pinch to zoom. Tap a pin for its story.":on?"Drag to spin the Moon, scroll or pinch to zoom. Tap a pin for its story.":HINTS.map;
     document.getElementById("vt").textContent=mars?"Landing sites and claims on Mars":on?"Claims and landing sites on the Moon":SUBS.map;}}
 function tween(dur,f){return new Promise(function(res){if(RM||dur<=0){f(1);res();return;}var t0=performance.now();(function st(){var t=Math.min(1,(performance.now()-t0)/dur);f(t);if(t<1)requestAnimationFrame(st);else res();})();})}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
-function earthSnap(){return new Promise(function(res){
-  if(SAT&&satMap){var done=false;satMap.once("render",function(){if(done)return;done=true;var s=satMap.getCanvas(),cv=document.createElement("canvas");cv.width=s.width;cv.height=s.height;
-      var cx2=cv.getContext("2d");cx2.drawImage(s,0,0);var hz=document.getElementById("haze");if(hz&&hz.width)cx2.drawImage(hz,0,0,cv.width,cv.height);res(cv)});satMap.triggerRepaint();setTimeout(function(){if(!done){done=true;res(null)}},800);return;}
-  gSetProj();var cv=document.createElement("canvas"),r=gR*1.25*gDpr;cv.width=gc.width;cv.height=gc.height;var c=cv.getContext("2d");c.beginPath();c.arc(gcx*gDpr,gcy*gDpr,r,0,6.2832);c.clip();c.drawImage(gc,0,0);res(cv);})}
-/* one frame of the trip: t runs 0 at Earth to 1 at the Moon */
-/* the stars hold still for the whole trip: the sky stays as it was when the trip began */
-/* on the way back the trip doesn't slow to a stop at Earth: it arrives still moving and the zoom in to the
-   starting view carries on from there, easing out */
-function flyFrame(t,F){var u=F.back?t*(2-t):t*t*(3-2*t),c=gx,M=F.M;MOONHIDE=true;
-  c.setTransform(1,0,0,1,0,0);c.fillStyle="#040812";c.fillRect(0,0,gc.width,gc.height);
-  c.setTransform(gDpr,0,0,gDpr,0,0);drawSky(c,F.sk.lon,F.sk.lat);
-  c.setTransform(1,0,0,1,0,0);
-  var r0=F.r0||11,r=r0*Math.pow(F.R1/r0,Math.pow(t,F.r0?2.2:1.7)),cx=M[0]+(F.C[0]-M[0])*u,cy=M[1]+(F.C[1]-M[1])*u;
-  k=r/(Math.min(gW,gH)*0.42);gox=cx-gW/2;goy=cy-gH/2;gLon=0;gLat=0;moonDraw(0,0);
-  var x=fx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,fc.width,fc.height);
-  /* Mars starts as it looks in the sky, a reddish point of light, and the point fades as its disc grows */
-  if(F.r0&&r<6){var pa=Math.min(1,(6-r)/4),px=cx*gDpr,py=cy*gDpr,g=x.createRadialGradient(px,py,0,px,py,7*gDpr);g.addColorStop(0,"rgba(255,214,170,"+pa+")");g.addColorStop(0.25,"rgba(255,150,90,"+(pa*0.55)+")");g.addColorStop(1,"rgba(255,120,60,0)");
-    x.fillStyle=g;x.beginPath();x.arc(px,py,7*gDpr,0,6.2832);x.fill();}
-  if(F.snap){/* Earth swings aside, away from the Moon, fast enough that its edge never crosses the growing Moon */
-    var e=1+4*u*u,dx=F.E[0]-M[0],dy=F.E[1]-M[1],dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,
-      along=(F.E[0]-cx)*ux+(F.E[1]-cy)*uy,need=(F.ER||0)*e*1.12+r+24-along,dd=Math.max(3*u*u*dl,need,0),
-      E=[F.E[0]*gDpr,F.E[1]*gDpr],nx=(F.E[0]+ux*dd)*gDpr,ny=(F.E[1]+uy*dd)*gDpr;
-    x.globalAlpha=Math.max(0,Math.min(1,(1-t)*3));x.drawImage(F.snap,nx-E[0]*e,ny-E[1]*e,F.snap.width*e,F.snap.height*e);x.globalAlpha=1;}}
 function goBody(b,then){if(FLYING||mode!=="map")return;if(b===BODY){if(then)then();return;}
   if(b==="moon"||b==="mars")toMoon(then,b);else toEarth(then);}
+/* switching to the Moon or Mars is instant: the view changes as soon as its texture is ready, and Back to Earth returns to the exact view you left */
 function toMoon(then,b){b=b||"moon";TGT=b;FLYING=true;cancelAnimationFrame(gAnim);var btn=document.getElementById(b==="mars"?"goMars":"goMoon");btn.disabled=true;var lt=btn.textContent;
-  var tex=b==="mars"?marsFirst():moonFirst();
-  (function ready(n){if(n===0&&!SAT&&satWanted())setSat(true);
-    if(n<40&&((SAT&&(!satMap||!satReady))||(!SAT&&satWanted()))){setTimeout(function(){ready(n+1)},250);return;}go();})(0);
-  function go(){var wasSat=SAT&&!!satMap,ret;
-    if(wasSat){var c0=satMap.getCenter();ret={sat:true,lon:c0.lng,lat:c0.lat,z:satMap.getZoom(),pitch:satMap.getPitch(),bearing:satMap.getBearing()};}
-    else ret={sat:false,lon:gLon,lat:gLat,k:k,ox:gox,oy:goy};BODYRET=ret;SKYFIX={lon:gWrap(ret.lon),lat:ret.lat};
-    var curK=wasSat?kFromScale(satScale()):k,kA=Math.min(curK,0.62),R=Math.min(gW,gH)*0.42*kA,B=freeBox(),T;
-    if(gW>gH*1.05){var lg=(gW/2-R)-B.x0,rg=B.x1-(gW/2+R);T=[lg>=rg?(B.x0+gW/2-R)/2:(gW/2+R+B.x1)/2,gH*0.4];}else T=[(B.x0+B.x1)/2,(B.y0+gH/2-R)/2];
-    /* Earth only zooms out, without turning; the Moon or Mars starts beside it at T */
-    var v={lon:ret.lon,lat:ret.lat};TRIPM=T;MOONHIDE=true;EARTHA={lon:v.lon,lat:v.lat,k:kA};btn.textContent="Flying…";document.body.classList.add("travel");
-    var phaseA=wasSat?new Promise(function(res){satMap.once("moveend",res);satMap.easeTo({center:[v.lon,v.lat],zoom:kToZ(kA),pitch:0,bearing:0,padding:{top:0,bottom:0,left:0,right:0},duration:RM?0:1300})})
-      :new Promise(function(res){gFly(v.lat,v.lon,kA,gW/2,gH/2);var n=0;(function w(){if(RM||Math.abs(k-kA)<1e-4||n++>80)res();else setTimeout(w,100);})();});
-    Promise.all([phaseA,tex]).then(function(){return earthSnap()}).then(function(snap){
-      if(wasSat){var c=satMap.getCenter();gLon=gWrap(c.lng);gLat=gClampLat(c.lat);k=kFromScale(satScale());gox=0;goy=0;SAT=false;document.body.classList.remove("sat","street");}
-      gSetProj();EARTHA={lon:gLon,lat:gLat,k:k,ox:gox,oy:goy};SNAP=snap;SKYB={lon:SKYFIX.lon,lat:SKYFIX.lat};
-      var F={M:T,E:[gcx,gcy],snap:snap,sk:SKYB};
-      var B2=freeBox();F.C=[(B2.x0+B2.x1)/2,(B2.y0+B2.y1)/2];F.R1=Math.min(gW,gH)*0.42;F.ER=gR;if(b==="mars")F.r0=0.9;TRIP=true;
-      document.body.classList.add("travel");bodySize();
-      return tween(b==="mars"?3400:2600,function(t){flyFrame(t,F)});}).then(function(){
-      TRIP=false;BODY=b;KMAX=10;MOONHIDE=false;FLYING=false;document.body.classList.remove("travel");fx.clearRect(0,0,fc.width,fc.height);
-      btn.disabled=false;bodyUI();renderMap();MOONFILL=0;if(!NIGHT)tween(1400,function(t){MOONFILL=t*t*(3-2*t);gQueue();});
+  EARTHA={lon:gLon,lat:gLat,k:k,ox:gox,oy:goy};SKYB={lon:gWrap(gLon),lat:gLat};btn.textContent="Loading…";
+  (b==="mars"?marsFirst():moonFirst()).then(function(){var B=freeBox();
+      BODY=b;earthUnder(false);KMAX=10;MOONHIDE=false;FLYING=false;k=1;gLon=0;gLat=0;gox=(B.x0+B.x1)/2-gW/2;goy=(B.y0+B.y1)/2-gH/2;
+      btn.disabled=false;bodyUI();renderMap();
       if(b==="mars"&&!MARSUP&&MGL&&MGL.max>=4096){MARSUP=true;moonTexLoad("img/mars/mars-4k.jpg").then(function(im){moonTexSet(MGL,im,"texM");gQueue();}).catch(function(){});}
       if(b==="moon"&&!MOONUP&&MGL&&MGL.max>=4096){MOONUP=true;moonTexLoad("img/moon/moon-4k.jpg").then(function(im){moonTexSet(MGL,im);gQueue();}).catch(function(){});}
-      if(then)then();}).catch(function(){TRIP=false;SKYFIX=null;FLYING=false;MOONHIDE=false;document.body.classList.remove("travel");btn.disabled=false;btn.textContent=lt;msg(b==="mars"?"Couldn't load Mars. Check your connection.":"Couldn't load the Moon. Check your connection.");});}}
-function toEarth(then){FLYING=true;var btn=document.getElementById("goMoon");btn.disabled=true;btn.textContent="Flying…";
-  var B=freeBox(),C=[(B.x0+B.x1)/2,(B.y0+B.y1)/2];gFly(0,0,1,C[0],C[1]);
-  wait(RM?0:800).then(function(){cancelAnimationFrame(gAnim);
-    var ea=EARTHA||{lon:gLon,lat:gLat,k:0.62,ox:0,oy:0},sk=Math.min(gW,gH)*0.42;
-    var Eo=[gW/2+(ea.ox||0),gH/2+(ea.oy||0)],mz=TGT==="mars";
-    var F={back:true,r0:mz?0.9:0,M:TRIPM||[gW*0.2,gH*0.3],E:Eo,snap:SNAP,sk:SKYB,C:C,R1:sk*k,ER:sk*(ea.k||0.62)};
-    renderMap();document.body.classList.add("travel");TRIP=true;
-    return tween(2200,function(t){flyFrame(1-t,F)});}).then(function(){TRIP=false;
-    var ea=EARTHA||{lon:gLon,lat:gLat,k:0.62,ox:0,oy:0},ret=BODYRET||{sat:false,lon:ea.lon,lat:ea.lat,k:1,ox:0,oy:0};
-    BODY="earth";TGT="moon";KMAX=250;MOONHIDE=false;var G=moonGL();if(G){G.gl.clearColor(0,0,0,0);G.gl.clear(G.gl.COLOR_BUFFER_BIT);}
-    gLon=ea.lon;gLat=ea.lat;k=ea.k;gox=ea.ox||0;goy=ea.oy||0;
-    if(selId&&(function(q){return q&&q.body})(pinAll().find(function(x){return x.id===selId})))closePanel();
-    bodyUI();renderMap();
-    if(ret.sat){document.body.classList.add("satwait");setSat(true);var finDone=false,fin=function(){if(finDone)return;finDone=true;document.body.classList.remove("satwait");setTimeout(function(){FLYING=false;document.body.classList.remove("travel");fx.clearRect(0,0,fc.width,fc.height);gQueue();
-          satMap.once("moveend",function(){SKYFIX=null;gQueue();});satMap.easeTo({center:[ret.lon,ret.lat],zoom:ret.z,pitch:ret.pitch,bearing:ret.bearing,duration:RM?0:2000,easing:function(x){return 1-Math.pow(1-x,3)}});if(then)then();},0);btn.disabled=false;};
-      var tries=0;(function chk(){if(SAT&&satMap&&satReady){satMap.once("idle",fin);satMap.triggerRepaint();setTimeout(fin,500);}else if(tries++<40)setTimeout(chk,150);else fin();})();}
-    else{FLYING=false;document.body.classList.remove("travel");fx.clearRect(0,0,fc.width,fc.height);btn.disabled=false;gQueue();gFly(ret.lat,ret.lon,ret.k,gW/2+ret.ox,gH/2+ret.oy,2000,function(x){return 1-Math.pow(1-x,3)});setTimeout(function(){SKYFIX=null;gQueue();},RM?0:2000);if(then)then();}});}
+      if(then)then();})
+    .catch(function(){FLYING=false;btn.disabled=false;btn.textContent=lt;msg(b==="mars"?"Couldn't load Mars. Check your connection.":"Couldn't load the Moon. Check your connection.");});}
+function toEarth(then){cancelAnimationFrame(gAnim);var ea=EARTHA||{lon:-60,lat:25,k:1,ox:0,oy:0};
+  BODY="earth";TGT="moon";KMAX=250;MOONHIDE=false;var G=moonGL();if(G){G.gl.clearColor(0,0,0,0);G.gl.clear(G.gl.COLOR_BUFFER_BIT);}
+  if(fx){fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,fc.width,fc.height);}
+  gLon=ea.lon;gLat=ea.lat;k=ea.k;gox=ea.ox||0;goy=ea.oy||0;
+  if(selId&&(function(q){return q&&q.body})(pinAll().find(function(x){return x.id===selId})))closePanel();
+  bodyUI();renderMap();gQueue();if(then)then();}
 gInit();
 
 var TL_START=1940,TL_END=2027,YW=58,TX0=90,NOWY=2026.7,TL_SEGS=[[1940,2027]],TL_GAPW=2*58;
@@ -5868,8 +5824,8 @@ document.getElementById("ml").onclick=function(){switchTo("timeline")};
 document.querySelector(".mapkey").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
   if(b.dataset.k)filt[b.dataset.k]=!filt[b.dataset.k];else MAPKEYS.forEach(function(r){filt[r[0]]=b.dataset.all==="1"});mapFilter();});mapKeySync();
 /* compass: turn back to north; outside 3D terrain it also levels the view, so the whole Earth sits upright again */
-document.getElementById("compass").onclick=function(){if(SAT&&satMap)satMap.easeTo(TERR?{bearing:0,duration:RM?0:700}:{bearing:0,pitch:0,duration:RM?0:900})};document.getElementById("stMap").onclick=function(){setMapStyle("map")};compassUpdate();document.getElementById("terr").onclick=function(){setTerrain(!TERR)};document.getElementById("truesc").setAttribute("aria-pressed",TRUESC);document.getElementById("truesc").onclick=function(){TRUESC=!TRUESC;this.setAttribute("aria-pressed",TRUESC);try{localStorage.setItem("watcher-truescale",TRUESC?"on":"off")}catch(e){}if(TERR&&satMap&&satMap.getTerrain())satMap.setTerrain({source:"dem",exaggeration:terrEx(satMap.getZoom())})};NIGHT=nightWanted();document.getElementById("night").setAttribute("aria-pressed",NIGHT);document.getElementById("night").onclick=function(){setNight(!NIGHT)};document.getElementById("cloud").onclick=function(){setClouds(!CLOUDS)};CLOUDS=cloudsWanted();document.getElementById("cloud").setAttribute("aria-pressed",CLOUDS);TERR=terrWanted();document.getElementById("terr").setAttribute("aria-pressed",TERR);document.getElementById("stSat").onclick=function(){setMapStyle("sat")};
-(function(){var b=document.getElementById("goMoon");b.onclick=function(){goBody(BODY==="earth"?"moon":"earth")};var bm=document.getElementById("goMars");bm.onclick=function(){goBody("mars")};bm.addEventListener("pointerenter",function(){marsFirst().catch(function(){})},{once:true});b.addEventListener("pointerenter",function(){moonFirst().catch(function(){})},{once:true});document.getElementById("earthrise").onclick=earthrise;})();
+document.getElementById("compass").onclick=function(){if(SAT&&satMap)satMap.easeTo(TERR?{bearing:0,duration:RM?0:700}:{bearing:0,pitch:0,duration:RM?0:900})};document.getElementById("stMap").onclick=function(){setMapStyle("map")};compassUpdate();document.getElementById("terr").onclick=function(){setTerrain(!TERR)};document.getElementById("truesc").setAttribute("aria-pressed",TRUESC);document.getElementById("truesc").onclick=function(){TRUESC=!TRUESC;this.setAttribute("aria-pressed",TRUESC);try{localStorage.setItem("watcher-truescale",TRUESC?"on":"off")}catch(e){}if(TERR&&satMap&&satMap.getTerrain())satMap.setTerrain({source:"dem",exaggeration:terrEx(satMap.getZoom())})};document.getElementById("cloud").onclick=function(){setClouds(!CLOUDS)};CLOUDS=cloudsWanted();document.getElementById("cloud").setAttribute("aria-pressed",CLOUDS);TERR=terrWanted();document.getElementById("terr").setAttribute("aria-pressed",TERR);document.getElementById("stSat").onclick=function(){setMapStyle("sat")};
+(function(){var b=document.getElementById("goMoon");b.onclick=function(){goBody(BODY==="earth"?"moon":"earth")};var bm=document.getElementById("goMars");bm.onclick=function(){goBody("mars")};bm.addEventListener("pointerenter",function(){marsFirst().catch(function(){})},{once:true});b.addEventListener("pointerenter",function(){moonFirst().catch(function(){})},{once:true});})();
 document.getElementById("addpin").onclick=function(){placing=!placing;vp.classList.toggle("placing",placing);this.textContent=placing?"Cancel":"Add a pin";hint.textContent=placing?"Tap the globe where the new pin goes.":HINTS.map;};
 
 var ptrs=new Map(),moved=0,startDist=0,startK=1,downTarget=null,downPt=null;
@@ -5877,7 +5833,7 @@ vp.addEventListener("pointerdown",function(e){if(e.target.closest("#panel,.fkey,
   if(ptrs.size===2){var v=[...ptrs.values()];startDist=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);startK=k;}vp.classList.add("drag");});
 vp.addEventListener("pointermove",function(e){if(!ptrs.has(e.pointerId))return;var prev=ptrs.get(e.pointerId);var dx=e.clientX-prev.x,dy=e.clientY-prev.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved+=Math.abs(dx)+Math.abs(dy);
   var r=vpR();
-  if(ptrs.size===1){if(mode==="map"){cancelAnimationFrame(gAnim);gRot(dx,dy);}else{tx+=dx;ty+=dy;apply();}}
+  if(ptrs.size===1){if(mode==="map"){cancelAnimationFrame(gAnim);gRot(dx,dy,e.clientX-r.left,e.clientY-r.top);}else{tx+=dx;ty+=dy;apply();}}
   else if(ptrs.size===2){var v=[...ptrs.values()];var dist=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);var mx=(v[0].x+v[1].x)/2-r.left,my=(v[0].y+v[1].y)/2-r.top;
     if(startDist>0){zoomAt((startK*dist/startDist)/k,mx,my);}if(mode==="map")gRot(dx/2,dy/2);else{tx+=dx/2;ty+=dy/2;apply();}}});
 function placePin(lon,lat){placing=false;vp.classList.remove("placing");document.getElementById("addpin").textContent="Add a pin";hint.textContent=HINTS.map;
@@ -6745,13 +6701,13 @@ function openAbout(){var A=document.getElementById("about");
     '<h3>Claim statuses</h3><p>The claims ledger sets each public claim beside the official record, with sources for both sides. Each claim carries one status. Statuses describe the public record, not a final verdict, and change as new records are released.</p>'+
     '<ul class="abst">'+Object.keys(CLST).map(function(k){return '<li style="--sc:var(--st-'+k+')"><span class="stb"><span class="std"></span>'+CLST[k][0]+'</span><span>'+esc(CLST[k][1])+'</span></li>'}).join("")+'</ul>'+
     '<h3>What we leave out</h3><p>Private individuals aren’t made the subjects of conspiracy theories, and deaths aren’t tied to theories that no evidence supports. Living people’s claims are reported as their claims, alongside the strongest response to them.</p>'+
-    '<h3>Images and credits</h3><p>Photos of people and places come from Wikimedia Commons and are public domain or under free licenses; each is credited where it appears, and all are listed in <a href="https://github.com/zsquiers/Watcher/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>. Book covers are shown only when they are in the public domain. Agency seals and program emblems on the org chart are used only to identify each organization and do not imply endorsement by any government agency; the icons for programs such as MKUltra, Mogul, Stargate, AATIP and the UAP Task Force are simple illustrations, not official insignia. Satellite imagery and place labels © Esri, Maxar, Earthstar Geographics and the GIS User Community. Street map © OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Terrain: Mapzen / AWS Terrain Tiles. Clouds and night lights: NASA GIBS.</p>'+
+    '<h3>Images and credits</h3><p>Photos of people and places come from Wikimedia Commons and are public domain or under free licenses; each is credited where it appears, and all are listed in <a href="https://github.com/zsquiers/Watcher/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>. Book covers are shown only when they are in the public domain. Agency seals and program emblems on the org chart are used only to identify each organization and do not imply endorsement by any government agency; the icons for programs such as MKUltra, Mogul, Stargate, AATIP and the UAP Task Force are simple illustrations, not official insignia. The map is drawn from Natural Earth and U.S. Census outlines (via world-atlas and us-atlas), with stars from d3-celestial; the Earth (NASA Blue Marble, via Wikimedia Commons, CC BY-SA 3.0), Moon and Mars surfaces are NASA imagery. The link-preview image shows an older street map © OpenFreeMap, OpenMapTiles and OpenStreetMap contributors.</p>'+
     '<h3>License</h3><p>Watcher\'s own text and research are shared under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: you may reuse and adapt them, even commercially, if you credit Watcher and link to the license. The site\'s code is under the <a href="https://github.com/zsquiers/Watcher/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>. Quotations, images and map data keep their own licenses, listed in <a href="https://github.com/zsquiers/Watcher/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>.</p>'+
-    '<h3>Privacy</h3><p>Watcher has no accounts, ads or tracking cookies. It counts visits with <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, a privacy-friendly service that sets no cookies and stores no personal data: it records which pages and entries are viewed, the referring site, and the browser, screen size and country, so we can see what readers use (<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter privacy</a>). Notes and pins you add, your quiz scores, the last entry you read, and settings such as the map style are saved only in your own browser (its local storage) and are never sent anywhere; clearing your browser’s site data removes them. <a href="#/mine" data-mine>See, export or clear what\u2019s saved</a>. The tip link opens Venmo, whose own privacy policy applies there. If you email Watcher, your message and address are held by Proton Mail, which hosts the inbox, and are used only to reply and to make corrections.</p>'+
+    '<h3>Privacy</h3><p>Watcher has no accounts, ads or tracking cookies. It counts visits with <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, a privacy-friendly service that sets no cookies and stores no personal data: it records which pages and entries are viewed, the referring site, and the browser, screen size and country, so we can see what readers use (<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter privacy</a>). Notes and pins you add, your quiz scores, the last entry you read, and settings such as the light or dark theme are saved only in your own browser (its local storage) and are never sent anywhere; clearing your browser’s site data removes them. <a href="#/mine" data-mine>See, export or clear what\u2019s saved</a>. The tip link opens Venmo, whose own privacy policy applies there. If you email Watcher, your message and address are held by Proton Mail, which hosts the inbox, and are used only to reply and to make corrections.</p>'+
     '<p>Like any website, Watcher is fetched from outside services, and each one receives your IP address and basic browser details when it is used:</p><ul>'+
     '<li>GitHub Pages, which hosts the site (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub privacy statement</a>)</li>'+
     '<li>Google Fonts, for the typefaces, on every visit (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google privacy policy</a>)</li>'+
-    '<li>Only when you open the map: OpenFreeMap for street maps (<a href="https://openfreemap.org/privacy/" target="_blank" rel="noopener">OpenFreeMap privacy</a>), Esri for satellite imagery (<a href="https://www.esri.com/en-us/privacy/overview" target="_blank" rel="noopener">Esri privacy</a>), Amazon Web Services for terrain (<a href="https://aws.amazon.com/privacy/" target="_blank" rel="noopener">AWS privacy</a>) and NASA for clouds and night lights (<a href="https://www.nasa.gov/privacy/" target="_blank" rel="noopener">NASA privacy</a>), plus Open-Meteo for weather-model cloud cover over dark polar regions when clouds are on (<a href="https://open-meteo.com/en/terms#privacy" target="_blank" rel="noopener">Open-Meteo terms and privacy</a>)</li></ul>'+
+    '<li>Nothing else when you open the map: it is drawn from Watcher\u2019s own files</li></ul>'+
     '<p>Links to sources open the source’s own site, which has its own privacy terms.</p>'+
     '<h3>Corrections</h3><p>If something is wrong, out of date or missing a source, use the <b>Report it</b> link at the foot of any entry or claim. It opens an email already filled in with the entry\u2019s name and link; add what\u2019s wrong and, ideally, a source. You can also write to '+contactLine()+', or <a href="https://github.com/zsquiers/Watcher/issues" target="_blank" rel="noopener">report it on GitHub</a>. Corrections are checked against the sources before they’re made.</p>'+
     '<h3>Contact and feedback</h3><p>Ideas, cases we\u2019ve missed, sources, or anything else: '+contactLine()+'. Watcher is run by one person, so replies can take a few days.</p>'+
@@ -7232,8 +7188,8 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
     '<h2 id="wtl" style="margin:0"><span class="brand" role="img" aria-label="Watcher"><i class="lgm" aria-hidden="true"></i></span></h2>'+
     '<p class="wlede">A research guide to UFOs and UAP: who in the U.S. government has handled them, where the cases happened, and when.</p>'+
     '<p class="wnote">Sourced facts sit next to disputed claims, and anything unconfirmed is labeled.</p>'+
-    '<div id="wcontw"></div><div class="went">'+doors.map(function(d){return '<button data-door="'+d[0]+'">'+ico[d[0]]+'<b>'+d[1]+'</b><span>'+d[2]+'</span><em>'+d[3]+'</em></button>'}).join("")+'</div>'+
     '<button class="wled" id="wled"><b>Claims ledger</b><span>'+CLAIMS.length+' major claims set side by side with the official record, with sources for both.</span><em>Open the ledger \u2192</em></button>'+
+    '<div class="went">'+doors.map(function(d){return '<button data-door="'+d[0]+'">'+ico[d[0]]+'<b>'+d[1]+'</b><span>'+d[2]+'</span><em>'+d[3]+'</em></button>'}).join("")+'</div>'+
     '<button class="wled wconn" id="wconn"><b>Connections</b><span>Every person, program, place, book and claim as one web. Pick any dot to see what it links to.</span><em>Explore the connections \u2192</em></button>'+
     '<button class="wled wquiz" id="wquiz"><b>Quiz</b><span>Ten questions drawn from the site: which claims hold up, when things happened, and where.<i id="wqbest"></i></span><em>Take the quiz \u2192</em></button>'+
     '<h3 class="wh">Featured investigations</h3><ul class="wfeat">'+feat.map(function(f,i){return '<li><button data-feat="'+i+'"><small>'+f[2]+'</small><b>'+f[3]+'</b><span>'+f[4]+'</span></button></li>'}).join("")+'</ul>'+
@@ -7250,14 +7206,12 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
     var fade=function(){W.classList.add("out");setTimeout(function(){W.hidden=true;W.classList.remove("out");W.classList.remove("solid");},220)};
     if(then){then();setTimeout(fade,280);}else fade();
     if(last&&!then)try{last.focus()}catch(e){}}
-  function wfresh(){var L=state.last,c=document.getElementById("wcontw"),q=document.getElementById("wqbest");
-    c.innerHTML=L?'<button class="wcont" id="wcont"><small>Continue where you left off</small><b>'+esc(L.t)+'</b><span>Last opened '+myAgo(L.at)+'</span></button>':'';
-    if(L)document.getElementById("wcont").onclick=function(){shut(function(){routeTo(parseHash(L.h))})};
+  function wfresh(){var q=document.getElementById("wqbest");
     q.textContent=state.quiz.played?" Your best so far: "+state.quiz.best+" / 10.":"";}
   wfresh();
   /* pin the normal palette on the welcome screen: the map view's darker palette on body would otherwise apply to it */
   function pinColours(){var rs=getComputedStyle(document.documentElement);["--amber","--amber-bg","--bg","--card","--civ","--co","--focus","--grid","--hair","--ink","--ink2","--land","--line","--mil","--panel","--sec","--sec-bg","--vpbg"].forEach(function(v){var x=rs.getPropertyValue(v);if(x)W.style.setProperty(v,x.trim())})}
-  function show(){wfresh();pinColours();last=document.activeElement;W.hidden=false;W.classList.remove("out");W.scrollTop=0;springIn(W,".went button,.wled,.wh,.wfeat li");var b=W.querySelector(".went button");if(b)b.focus();}
+  function show(){wfresh();pinColours();last=document.activeElement;W.hidden=false;W.classList.remove("out");W.scrollTop=0;springIn(W,".went button,.wled,.wh,.wfeat li");var wcd=W.querySelector(".wc");if(wcd){wcd.setAttribute("tabindex","-1");wcd.focus({preventScroll:true});};}
   W.querySelectorAll("[data-door]").forEach(function(b){b.onclick=function(){var m=b.dataset.door;shut(function(){switchTo(m)})}});
   W.querySelectorAll("[data-feat]").forEach(function(b){b.onclick=function(){var f=feat[+b.dataset.feat];shut(function(){
     goTo(f[0],f[1]);if(f[1]==="aaro"&&!showLin)document.getElementById("lin").click();})}});
