@@ -156,7 +156,6 @@ Look to the subject's own world rather than to design galleries:
 
 - The generated entry pages (`people/`, `places/`, and so on, styled by `pages.css`) still use the old look.
 - The redesign is an override layer at the end of the stylesheet. Older rules above it still contain pre-redesign values; consolidate them when touching those areas.
-- The map's switched-off MapLibre, satellite, cloud and terrain code is still in `index.html`. The About page still credits and names those services.
 
 ## Decision log
 
@@ -176,6 +175,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | Earthrise removed, along with Earth drawn in the Moon's sky | The owner didn't want it. |
 | Dec 2026 | Day/Night removed; the Moon and Mars are lit evenly | The site is moving away from realism. |
 | Dec 2026 | Earth shown as a two-tone satellite photo from afar, like the Moon and Mars | The owner liked the realistic but on-palette look of the Moon and Mars. A cloud-free image keeps the land visible. |
+| Dec 2026 | "Flight paths" renamed "Paths and zones"; it also shows the Bermuda and Bridgewater triangles | Zones are the same kind of overlay as paths; an opened zone always shows. |
 | Dec 2026 | Light/dark switch on the claims ledger | The ledger covers the header, so it needs its own switch. |
 
 ## Open questions
