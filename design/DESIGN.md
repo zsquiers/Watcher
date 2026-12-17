@@ -106,7 +106,7 @@ Rules:
 | Org chart boxes (`.node`) | Square boxes; collapse chevron (`.ntog`) top right | Selected box gets a `--focus` ring. A collapsed box shows its hidden count in amber. |
 | Map pins | HTML layer above the canvas; labels are mono uppercase on a `--panel` chip | Labels are placed only where they don't collide. |
 | Map key (`.fkey`) | `--panel` card, ink text | Struck-through rows are hidden categories. |
-| Welcome screen (`#welcome`) | One bordered card on `--vpbg` | When it opens, focus goes to the card itself (no ring), so screen readers start inside it and Tab reaches the first control. |
+| Welcome screen (`#welcome`) | One bordered card on `--vpbg`: the Claims ledger first, then the three views, Connections and the quiz | When it opens, focus goes to the card itself (no ring), so screen readers start inside it and Tab reaches the first control. |
 | Place link (`.gmap`) | "Open in Google Maps ↗", mono, underlined | Earth places only. |
 
 ## Map
@@ -171,6 +171,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | Dark theme moves from black and signal green to the owner's deep teal palette, with pale cyan as the signal; deep teal header and entry title block in both themes | The owner chose the teal; it ties the two themes together and reads less like a terminal. |
 | Dec 2026 | Moon and Mars redrawn in the theme's two tones, with flat Sun marks and no Earth glow | The photographs looked out of place next to the drawn Earth. |
 | Dec 2026 | Moon and Mars switch instantly instead of flying there | The owner tried a smoother flight and preferred no flight at all. |
+| Dec 2026 | Welcome screen: Claims ledger moved to the top; "Continue where you left off" removed | The owner wanted the ledger to lead; the last entry read is still on the Your notes page. |
 | Dec 2026 | Light/dark switch on the claims ledger | The ledger covers the header, so it needs its own switch. |
 
 ## Open questions
