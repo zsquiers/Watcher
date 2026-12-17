@@ -117,6 +117,7 @@ The map is drawn on a canvas from the site's own data (`data/geo.json`, plus `da
 - **Dark:** a chart-room screen. Ocean `#003747`, land `#065465`, pale cyan coastlines `#8FDCEB`, a 28px grid in space, and mono place names.
 - Colors live in `MPL` and `MPD` in `index.html`, and label styles in `mkLST(dark)`. `mapTheme()` swaps them when the theme changes.
 - Stars, constellations, the Sun and the Moon are flat marks: no glow sprites or shading.
+- From afar, Earth is NASA's cloud-free Blue Marble photo (`img/earth/earth-bluemarble-2k.jpg`) in the same two tones, under the drawn coastlines, borders and labels. It fades into the flat drawn map between zoom 4 and 8, where the photo would blur.
 - The Moon and Mars keep their photographic textures for the surface detail, but the shader redraws each in the theme's two tones: dark areas in `bA`, bright areas in `bB`, and an outline in `rim`. They're lit evenly all over, with no night side (`bN` is kept in the shader but unused). Light is `#7D888D`, `#F3F3F0` and `#A3ACAF` with a `#003747` outline; dark is `#04495A`, `#CFE4E9` and `#012630` with a `#8FDCEB` outline. Each texture has its own brightness range (`LV`) so its features fill the two tones.
 - Street-level detail is handed off to Google Maps through each place's link.
 
@@ -174,6 +175,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | Welcome screen: Claims ledger moved to the top; "Continue where you left off" removed | The owner wanted the ledger to lead; the last entry read is still on the Your notes page. |
 | Dec 2026 | Earthrise removed, along with Earth drawn in the Moon's sky | The owner didn't want it. |
 | Dec 2026 | Day/Night removed; the Moon and Mars are lit evenly | The site is moving away from realism. |
+| Dec 2026 | Earth shown as a two-tone satellite photo from afar, like the Moon and Mars | The owner liked the realistic but on-palette look of the Moon and Mars. A cloud-free image keeps the land visible. |
 | Dec 2026 | Light/dark switch on the claims ledger | The ledger covers the header, so it needs its own switch. |
 
 ## Open questions
