@@ -199,6 +199,9 @@ body.satwait #sat{opacity:0}
 #sat{transition:opacity .25s ease}
 #moonc,#fly{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
 body.travel #moonc,body.travel #fly,body.offworld #moonc,body.offworld #fly{display:block}
+/* on Earth the photo globe sits under the drawn map, which leaves a window over it */
+body.earthphoto:not(.offworld) #moonc{display:block;z-index:0}
+body.earthphoto:not(.offworld) #globe{z-index:1}
 body.travel #pins{visibility:hidden}
 body.offworld #goMars{display:none}
 body.offworld .seg[aria-label="Map style"],body.offworld #terr,body.offworld #truesc,body:not(.terr3d) #truesc,body.offworld #cloud,body.offworld #addpin{display:none}
@@ -5040,12 +5043,15 @@ function gDraw(){gQueued=false;if(mode!=="map"||!gW||TRIP)return;if(BODY!=="eart
     if(NIGHT===false)day=1;if(day*near>0){gx.fillStyle="rgba(96,146,206,"+(day*near).toFixed(3)+")";gx.fillRect(0,0,gW,gH);}satHaze(day);}satPins();return;}var d=gData(),c=gx;
   c.setTransform(gDpr,0,0,gDpr,0,0);
   gSetProj();drawSky(c,SKYFIX?SKYFIX.lon:gLon,SKYFIX?SKYFIX.lat:gLat);var path=GEO.path(gProj,c),big=gR>Math.hypot(gW,gH),hi=k>=2.5,TAU=Math.PI*2;
-  /* from afar Earth is a real satellite photo in the theme's two tones, like the Moon and Mars; it fades into the flat drawn map as you zoom in, where the photo would blur */
-  var ta=Math.max(0,Math.min(1,(8-k)/4)),tx=ta>0&&earthGlobe();
+  /* from afar Earth is a real satellite photo in the theme's two tones, like the Moon and Mars. The photo is drawn by WebGL on the
+     canvas underneath; this canvas cuts a window in its globe to show it (no per-frame copying between canvases), and the window
+     closes as you zoom in, where the photo would blur, leaving the flat drawn map */
+  var ta=Math.max(0,Math.min(1,(8-k)/4)),tx=ta>0&&earthGlobe();earthUnder(tx);
   c.fillStyle=MP.ocean;c.beginPath();c.arc(gcx,gcy,gR,0,TAU);c.fill();
   c.lineJoin="round";c.lineCap="round";
-  c.beginPath();if(hi){path(d.land5);path(d.usn);}else path(d.land1);if(!(tx&&ta>=1)){c.fillStyle=MP.land;c.fill();}
-  if(tx){c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=ta;c.drawImage(mc,0,0);c.restore();}
+  c.beginPath();if(hi){path(d.land5);path(d.usn);}else path(d.land1);c.fillStyle=MP.land;c.fill();
+  if(tx){c.save();c.globalCompositeOperation="destination-out";c.globalAlpha=ta;c.beginPath();c.arc(gcx,gcy,gR,0,TAU);c.fill();c.restore();
+    c.beginPath();if(hi){path(d.land5);path(d.usn);}else path(d.land1);}
   c.strokeStyle=MP.coast;c.lineWidth=hi?1:0.8;c.stroke();
   if(k<40){c.beginPath();path(d.grat);c.strokeStyle=MP.grat;c.lineWidth=0.6;c.stroke();}
   c.beginPath();path(hi?d.bord5:d.bord1);c.setLineDash([3,2.5]);c.strokeStyle=MP.bord;c.lineWidth=0.8;c.stroke();c.setLineDash([]);
@@ -5135,11 +5141,12 @@ function sphereDraw(G,tex,tw,cx,cy,S,P,rot,lon,lat,L,full,amb,atm){var gl=G.gl,u
   v3("TA",MP.bA);v3("TB",MP.bB);v3("NC",MP.bN);v3("RC",MP.rim);var lv=tex===G.texM?[0.24,0.62]:tex===G.texE?[0.05,0.5]:[0.45,0.96];gl.uniform2f(u.LV,lv[0],lv[1]);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
 var EARTHT=null;function earthTex(){if(EARTHT)return;EARTHT=moonTexLoad("img/earth/earth-bluemarble-2k.jpg").then(function(im){var G=moonGL();if(G){moonTexSet(G,im,"texE");gQueue();}},function(){EARTHT=null});}
-/* renders the photo globe into the WebGL canvas for gDraw to copy under the drawn coastlines, evenly lit */
+/* renders the photo globe, evenly lit, into the WebGL canvas, which sits under the drawn map on Earth (see earthUnder) */
 function earthGlobe(){var G=moonGL();if(!G)return false;if(!G.texE){earthTex();return false;}var gl=G.gl;bodySize();
   gl.viewport(0,0,mc.width,mc.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);
   gl.enableVertexAttribArray(G.ap);gl.vertexAttribPointer(G.ap,2,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   sphereDraw(G,G.texE,G.texEW,gcx,gcy,gS,gP,0,gLon,gLat,[1,0,0],1,1,0);return true}
+var EUNDER=false;function earthUnder(on){on=!!on&&BODY==="earth";if(on===EUNDER)return;EUNDER=on;document.body.classList.toggle("earthphoto",on);}
 function moonDraw(rot,full){var G=moonGL();if(!G)return;var gl=G.gl;bodySize();gl.viewport(0,0,mc.width,mc.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(TGT==="mars"?!G.texM:!G.tex)return;
   gSetProj();gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.enableVertexAttribArray(G.ap);gl.vertexAttribPointer(G.ap,2,gl.FLOAT,false,0,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
