@@ -115,6 +115,7 @@ The map is drawn on a canvas from the site's own data (`data/geo.json`, plus `da
 
 - **Light:** a paper chart. Ocean `#C9D6D9`, land `#F3F3F0`, deep teal coastlines `#003747`, dashed borders, a serif for place names, and a printed star chart around the globe.
 - **Dark:** a chart-room screen. Ocean `#003747`, land `#065465`, pale cyan coastlines `#8FDCEB`, a 28px grid in space, and mono place names.
+- The **Ley grid** button draws the 1973 "Earth crystal" world grid: 15 great circles as dotted ink lines (`ley`: `rgba(21,23,26,.6)` light, `rgba(234,244,246,.6)` dark) with dots at its 62 points (`leyN`), sized by kind. It's neutral ink so it reads as a reference overlay, not a pin category. Turning it on opens Giza, its first point, whose card shows the claim beside the record.
 - Colors live in `MPL` and `MPD` in `index.html`, and label styles in `mkLST(dark)`. `mapTheme()` swaps them when the theme changes.
 - Stars, constellations, the Sun and the Moon are flat marks: no glow sprites or shading.
 - From afar, Earth is NASA's cloud-free Blue Marble photo (`img/earth/earth-bluemarble-2k.jpg`) in the same two tones, under the drawn coastlines, borders and labels. WebGL draws it on the canvas beneath the map (`#moonc`, raised under `#globe` by `body.earthphoto`), and the map canvas cuts a window in its globe to show it; nothing is copied between canvases, which some browsers return blank. The window closes between zoom 4 and 8, where the photo would blur, leaving the flat drawn map that is always painted underneath.
@@ -177,6 +178,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | Earth shown as a two-tone satellite photo from afar, like the Moon and Mars | The owner liked the realistic but on-palette look of the Moon and Mars. A cloud-free image keeps the land visible. |
 | Dec 2026 | "Flight paths" renamed "Paths and zones"; it also shows the Bermuda and Bridgewater triangles | Zones are the same kind of overlay as paths; an opened zone always shows. |
 | Dec 2026 | Light/dark switch on the claims ledger | The ledger covers the header, so it needs its own switch. |
+| Dec 2026 | "Ley grid" button: the world grid as a dotted ink overlay, off by default | The owner asked for ley lines; one published grid, drawn neutrally and tied to its unverified claim card. |
 
 ## Open questions
 
