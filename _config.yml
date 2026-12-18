@@ -4,5 +4,7 @@ exclude:
   - README.md
   - ISSUES.md
   - PROJECT_STANDARDS.md
+  - CLAUDE.md
+  - design/
   - docs/
   - tools/

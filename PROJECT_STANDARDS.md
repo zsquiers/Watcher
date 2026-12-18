@@ -10,7 +10,8 @@ Watcher is a public, research-oriented guide to UFO/UAP history for curious gene
 
 - **Keep it static and simple.** One `index.html` plus data files, served by GitHub Pages, with no build step and no server. Don't add frameworks, build tools or packages without an explicit decision by the owner.
 - **External code is pinned and fingerprinted.** Any script loaded from a CDN names an exact version and carries an integrity hash. Update both together.
-- **It works without the network.** If map services, fonts or the map library fail to load, the site must still work, falling back to the drawn globe.
+- **It works without outside services.** The map is drawn from the site's own data, with no tile service or map library. If fonts or analytics fail to load, the site must still work.
+- **Follow the design.** The look, color tokens, type and components are set out in `design/DESIGN.md`. Use them, and update that file when a change adds or alters a pattern.
 - **Match the surrounding code.** Use the same naming, comment style and idioms. Make no unrelated stylistic changes in a fix.
 - **Escape all text** that reaches the page, especially anything typed by visitors, using `esc()`.
 - **Mobile is first-class.** Every feature must work at phone width (390px) with no horizontal scrolling.
@@ -47,7 +48,7 @@ Every change needs:
 1. `node tools/check.mjs` passing. GitHub runs it on every pull request.
    GitHub also runs `node tools/build-pages.mjs --check`, which fails if the entry pages weren't rebuilt.
 2. A check of the changed feature in a browser.
-3. A cross-feature regression pass whenever shared data, styles or code change: the org chart, map (drawn globe, and satellite where possible), timeline, search, claims ledger and quiz, at desktop and phone widths, with no console errors and no horizontal scrolling.
+3. A cross-feature regression pass whenever shared data, styles or code change: the org chart, map, in both themes, timeline, search, claims ledger and quiz, at desktop and phone widths, with no console errors and no horizontal scrolling.
 
 Report honestly what was and wasn't tested.
 

@@ -383,7 +383,7 @@ Small flags in `img/flags/` mark each country's top box on the org chart. Each i
 
 ## Map data
 
-The map's outlines and labels are loaded from `data/geo.json` and `data/detail.json`. The street, terrain and satellite layers come from third-party tile services and are credited on the map itself.
+The map's outlines and labels are loaded from `data/geo.json` and `data/detail.json`. The map is drawn entirely from these files; it no longer uses street, terrain or satellite tile services.
 
 | Part | Where it is | Source | License |
 |---|---|---|---|
@@ -395,7 +395,7 @@ The map's outlines and labels are loaded from `data/geo.json` and `data/detail.j
 | U.S. town outlines and town names | `data/detail.json` (`towns`, `townNames`) | Not confirmed. The names include neighborhoods that are not Census places (for example Alief and Richmond Hill), so they may come from GeoNames or OpenStreetMap | Unknown until the source is confirmed |
 | Moon surface imagery | `img/moon/moon-2k.jpg`, `img/moon/moon-4k.jpg` | NASA Scientific Visualization Studio, [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) (Ernie Wright, 2019; color map updated December 2025), built from the Lunar Reconnaissance Orbiter Camera (LROC) WAC mosaic and the Lunar Orbiter Laser Altimeter (LOLA) elevation data. We used `lroc_color_16bit_srgb_4k.tif`, softened its color, and added light relief shading from `ldem_16_uint.tif` | Public domain (NASA) |
 | Mars surface imagery | `img/mars/mars-2k.jpg`, `img/mars/mars-4k.jpg` | NASA / Jet Propulsion Laboratory / USGS, Viking MDIM 2.1 color mosaic (about 1 km per pixel), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mars_Viking_MDIM21_ClrMosaic_1km.jpg) (original from the [USGS Astrogeology Science Center](https://astrogeology.usgs.gov/search/details/Mars/Viking/MDIM21/Mars_Viking_MDIM21_ClrMosaic_global_232m/cub)); resized from the 3840-pixel version to 2048×1024 and 4096×2048 | Public domain (U.S. government) |
-| Earth seen from the Moon | `img/earth/earth-2k.jpg` | NASA, MODIS (Terra satellite) whole-Earth composite with real cloud cover for July 11, 2005, small gaps filled from geostationary satellites ("Earth's Vital Signs"), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:MODIS_Map.jpg); resized to 2048×1024 and brightened slightly | Public domain (NASA) |
+| Earth photo on the map globe | `img/earth/earth-bluemarble-2k.jpg` | NASA Goddard Space Flight Center, Blue Marble (land surface, ocean color and sea ice, 2002), image by Reto Stöckli, enhancements by Robert Simmon, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Land_ocean_ice_2048.jpg) (NASA Visible Earth 57730) | CC BY-SA 3.0 as tagged on Commons; NASA imagery is generally not copyrighted. Shown recolored in the site's two tones |
 | Link preview card (shown when the site is shared) | `brand/social-card.jpg` | A screenshot of Watcher's own map, with the Watcher logo and text added. The street map underneath is [OpenFreeMap](https://openfreemap.org/) (Liberty style), built on [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap](https://www.openstreetmap.org/copyright) data; the credit is printed on the card | Map data © OpenStreetMap contributors (ODbL); © OpenMapTiles; the Watcher parts are the site's own |
 | Icons for Skywatcher's nine UAP classes (Class I Tetra to Class IX Egg) | `CLICON` in `index.html` | Drawn for Watcher as simple line icons of each class's general shape; not copied or traced from Skywatcher's own class artwork or renders, which are not reused here | Watcher's own work, under the site's license |
 
@@ -407,7 +407,7 @@ BSD 3-Clause license (d3-celestial): Redistribution and use in source and binary
 
 ## Bundled code
 
-The map-drawing code embedded in `index.html` (the `geolib` script) is a build of two open-source libraries, kept under their own licenses. MapLibre GL, used for the street and satellite maps, is loaded from a CDN only when the map is opened and is not bundled.
+The map-drawing code embedded in `index.html` (the `geolib` script) is a build of two open-source libraries, kept under their own licenses. MapLibre GL, formerly loaded from a CDN for the street and satellite maps, is no longer used.
 
 ### d3-geo (projections and paths)
 
