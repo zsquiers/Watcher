@@ -3,7 +3,7 @@
 The weekly update check reads this file. Each row is an open story on the site, the entries it touches, and what
 would count as news. When an item resolves, update the entries, then move the row to "Resolved" with the date.
 
-Last full check: 2026-12-14
+Last full check: 2026-12-21
 
 ## Open
 
@@ -19,10 +19,10 @@ Last full check: 2026-12-14
 | Nuno Loureiro, killed Dec 2025 | `pp-loureiro` | New FBI or prosecutor findings about the gunman |
 | Ning Li, Amy Eskridge, Michael David Hicks, Frank Maiwald, Joshua LeBlanc, Matthew Sullivan, Nick Pope, David Wilcock | `pp-ningli`, `pp-eskridge`, `pp-mdhicks`, `pp-maiwald`, `pp-leblanc`, `pp-msullivan`, `pp-pope`, `pp-wilcock` | Any official finding, reopened case, or new fact about their deaths reported by reputable outlets |
 | Melissa Casias, manner of death undetermined | `pp-casias` | Medical investigator's ruling, case closed |
-| Carl Grillmair homicide case | `pp-grillmair` | Trial, plea or verdict for the charged neighbor |
+| Carl Grillmair homicide case | `pp-grillmair` | Trial, plea or verdict for the charged man (Freddy Snyder). The site calls him a neighbor; the DA's release says he drove to "the nearby home," so check that wording against a reliable source |
 | Missing-scientists review | `tl-missingsci`, `cl-missingscientists` | FBI "final report", House Oversight hearing or report, new names added by reputable outlets, any established link (the claim's status changes only with the owner's approval). Every person named on the lists should have an entry: add a `PEOPLE` entry and a row here for any new name |
 | PURSUE file releases | `tl-pursue`, `tl-pursue8`, `tl-pursue9`, org box `pursue` | A tenth or later release (the ninth was Dec 11, 2026): date, size, notable items; add a milestone only for a release with notable new material |
-| UAP Disclosure Act | `tl-disclosureact` | The compromise FY2027 NDAA text (H.R. 11244, Dec 8, 2026) has no UAP provisions, and as of Dec 14 neither chamber had passed it (House rule vote failed Dec 10). Watch for final passage, any UAP language added back, or a separate bill; Review Board created or staffed |
+| UAP Disclosure Act | `tl-disclosureact` | The compromise FY2027 NDAA text (H.R. 11244, Dec 8, 2026) has no UAP provisions. The House rejected its rule 212 to 216 on Dec 15 and a suspension vote 205 to 216 on Dec 16; Sen. Jack Reed said it would likely come back in January. Watch for final passage, any UAP language added back, or a separate bill; Review Board created or staffed |
 | AARO leadership and reports | org box `aaro`, `pp-kosloski` | New director, new historical-record volume, annual report |
 | Director of National Intelligence | org box `odni`, `pp-gabbard` | Any UAP statement by Jay Clayton (confirmed July 2026), or a change of director |
 | Congressional UAP hearings | `tl-hearing25` and other hearing milestones | A new public hearing: date, witnesses, key claims |
