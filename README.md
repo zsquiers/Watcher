@@ -4,7 +4,7 @@ An interactive, sourced guide to UFO and UAP history. It has three views:
 
 - **Org chart** of the U.S. government offices and programs that have handled UFO/UAP work, from Project Blue Book to AARO.
 - **Map**: a drawn globe of sightings, bases, secret project sites, research groups, companies and ancient sites. Each place links to Google Maps for street-level detail.
-- **Timeline** of programs, incidents, milestones and books, from 1639 to today.
+- **Timeline** of programs, incidents, milestones and books, from ancient records to today.
 
 There's also a **claims ledger**, which sets each public claim beside the official record with sources for both, and a **quiz** built from the site's own data.
 

@@ -52,7 +52,7 @@ const canon = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
 if (!canon) throw new Error('index.html has no <link rel="canonical" href="..."> to take the site address from');
 const SITE = canon.endsWith("/") ? canon : canon + "/";
 /* the shared 1200x630 preview card, used by pages that have no picture of their own */
-const SOCIAL = "brand/social-card.jpg";
+const SOCIAL = "brand/social-card-2026.jpg";
 /* where corrections and feedback go; the interactive site uses the same address (CONTACT in index.html) */
 const CONTACT = "uapwatcher@proton.me";
 
