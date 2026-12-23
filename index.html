@@ -427,8 +427,7 @@ header>.tb{min-height:36px}
 :root[data-theme="dark"] #welcome{background:rgba(13,22,32,.86)}
 .wc{position:relative;width:100%;max-width:880px;margin:auto;background:var(--panel);border:1px solid var(--hair);border-radius:0;box-shadow:0 24px 64px rgba(10,20,35,.18);padding:30px 30px 22px}
 .wc .brand{color:var(--ink);max-width:100%}.wc .brand .lgm{height:46px;width:310px;max-width:100%}
-.wlede{font-size:18px;line-height:1.45;color:var(--ink);margin:14px 0 4px;max-width:640px}
-.wnote{font-size:13.5px;color:var(--ink2);margin:0 0 22px}
+.wlede{font-size:18px;line-height:1.45;color:var(--ink);margin:14px 0 22px;max-width:640px}
 .wx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:0;border:1px solid transparent;background:none;color:var(--ink2);font-size:22px;line-height:1;cursor:pointer}
 .wx:hover{border-color:var(--hair);color:var(--ink)}
 .went{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px}
@@ -7488,8 +7487,7 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
   document.body.insertAdjacentHTML("beforeend",'<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wtl" hidden><div class="wc">'+
     '<button class="wx" id="wx" aria-label="Close welcome">&times;</button>'+
     '<h2 id="wtl" style="margin:0"><span class="brand" role="img" aria-label="Watcher"><i class="lgm" aria-hidden="true"></i></span></h2>'+
-    '<p class="wlede">A research guide to UFOs and UAP: who in the U.S. government has handled them, where the cases happened, and when.</p>'+
-    '<p class="wnote">Sourced facts sit next to disputed claims, and anything unconfirmed is labeled.</p>'+
+    '<p class="wlede">Tracking the UFO/UAP Phenomenon.</p>'+
     '<button class="wled" id="wled"><b>Claims ledger</b><span>'+CLAIMS.length+' major claims set side by side with the official record, with sources for both.</span><em>Open the ledger \u2192</em></button>'+
     '<div class="went">'+doors.map(function(d){return '<button data-door="'+d[0]+'">'+ico[d[0]]+'<b>'+d[1]+'</b><span>'+d[2]+'</span><em>'+d[3]+'</em></button>'}).join("")+'</div>'+
     '<button class="wled wconn" id="wconn"><b>Connections</b><span>Every person, program, place, book and claim as one web. Pick any dot to see what it links to.</span><em>Explore the connections \u2192</em></button>'+
