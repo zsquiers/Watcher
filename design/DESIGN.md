@@ -179,6 +179,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | "Flight paths" renamed "Paths and zones"; it also shows the Bermuda and Bridgewater triangles | Zones are the same kind of overlay as paths; an opened zone always shows. |
 | Dec 2026 | Light/dark switch on the claims ledger | The ledger covers the header, so it needs its own switch. |
 | Dec 2026 | "Ley grid" button: the world grid as a dotted ink overlay, off by default | The owner asked for ley lines; one published grid, drawn neutrally and tied to its unverified claim card. |
+| Dec 2026 | On phones, the map's "What's here" button sits top left, opposite the compass | Top right it covered the top of the globe when the map opened. |
 
 ## Open questions
 
