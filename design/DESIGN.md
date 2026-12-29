@@ -48,7 +48,7 @@ The teal palette comes from five steps: `#003747`, `#04495A` (between the first 
 
 The header bar and the top of each entry use `--hd-*` tokens, the same in both themes: `--hd-bg #003747`, `--hd-btn #065465`, `--hd-line #06768D`, `--hd-ink #EAF4F6`, `--hd-ink2 #A9C9D0`.
 
-Background texture is `--paper`: faint horizontal print lines in light and a 28px grid in dark. It's used only on the details panel and the welcome card.
+Background texture is `--paper`: faint horizontal print lines in light and a 28px grid in dark. It's used on the details panel in both themes and on the welcome card in light only; in dark the welcome card is a plain panel.
 
 ### Statuses (claims ledger)
 
@@ -180,6 +180,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | Light/dark switch on the claims ledger | The ledger covers the header, so it needs its own switch. |
 | Dec 2026 | "Ley grid" button: the world grid as a dotted ink overlay, off by default | The owner asked for ley lines; one published grid, drawn neutrally and tied to its unverified claim card. |
 | Dec 2026 | On phones, the map's "What's here" button sits top left, opposite the compass | Top right it covered the top of the globe when the map opened. |
+| Dec 2026 | No grid on the dark welcome card | The owner preferred the plain teal card; the grid stays on the details panel. |
 
 ## Open questions
 
