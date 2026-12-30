@@ -6406,8 +6406,16 @@ function themeNow(){var t=document.documentElement.getAttribute("data-theme");re
 function themeSync(){var n=themeNow()==="dark"?"light":"dark",l="Switch to "+n+" mode";["themeBtn","cgtheme"].forEach(function(id){var b=document.getElementById(id);if(b){b.setAttribute("aria-label",l);b.title=l;}});}
 document.getElementById("themeBtn").onclick=function(){var n=themeNow()==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("watcher-theme",n)}catch(e){}themeSync();render();};themeSync();
 if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",themeSync)}catch(e){}
-document.getElementById("zi").onclick=function(){var c=center();zoomAt(1.25,c[0],c[1])};
-document.getElementById("zo").onclick=function(){var c=center();zoomAt(0.8,c[0],c[1])};
+/* with an entry open, the zoom buttons zoom on that entry and bring it to the middle of the visible area (beside the panel on wide screens, near the top on phones) */
+function zoomSel(f){if(!selId||!panel.classList.contains("open"))return false;
+  var r=vpR(),wide=r.width>640,cx=wide?(r.width-pw(r))/2:r.width/2,cy=wide?r.height/2:r.height*0.2;
+  if(mode==="map"){var q=pinAll().find(function(x){return x.id===selId});if(!q||q.lat==null||(q.body||"earth")!==BODY)return false;
+    gFly(q.lat,q.lon,Math.min(KMAX,Math.max(KMIN,k*f)),cx,cy,RM?1:350);return true;}
+  var e=vp.querySelector(mode==="tree"?".node.sel":".tlb.sel,.tle.sel");if(!e)return false;var vr=vp.getBoundingClientRect(),er=e.getBoundingClientRect(),
+    x=(er.left+er.width/2-vr.left-tx)/k,y=(er.top+er.height/2-vr.top-ty)/k;
+  k=Math.min(3,Math.max(mode==="tree"?treeFitK():Math.min(0.15,tlFitK()),k*f));tx=cx-x*k;ty=cy-y*k;apply();return true;}
+document.getElementById("zi").onclick=function(){if(zoomSel(1.25))return;var c=center();zoomAt(1.25,c[0],c[1])};
+document.getElementById("zo").onclick=function(){if(zoomSel(0.8))return;var c=center();zoomAt(0.8,c[0],c[1])};
 document.getElementById("fit").onclick=fit;
 document.querySelector(".orgkey").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
   if(b.dataset.k)ORGF[b.dataset.k]=!ORGF[b.dataset.k];else ORGKEYS.forEach(function(r){ORGF[r[0]]=b.dataset.all==="1"});orgFilter();});orgKeySync();
