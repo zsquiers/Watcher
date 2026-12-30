@@ -41,7 +41,7 @@ The theme follows the visitor's system setting until they press the sun/moon but
 | `--hair` | `rgba(21,23,26,.2)` | `rgba(234,244,246,.16)` | Hairline borders and dividers |
 | `--grid` | `rgba(21,23,26,.06)` | `rgba(143,220,235,.05)` | Grid lines, hover tint |
 | `--focus` | `#046276` teal | `#8FDCEB` pale cyan | Focus rings, links, the selected item |
-| `--amber` / `--amber-bg` | `#8A4B08` / `#EEDDBD` | `#FFB347` / `#2A2010` | Active offices, pressed toggles, eyebrows |
+| `--amber` / `--amber-bg` (coral) | `#A33A1C` / `#F3DACF` | `#FFA88D` / `#2E1A14` | Active offices, pressed toggles, eyebrows, the welcome card's accents |
 | `--alarm` | `#B3261E` | `#FFB347` | Reserved for warnings |
 
 The teal palette comes from five steps: `#003747`, `#04495A` (between the first two), `#065465`, `#046276` and `#06768D`.
@@ -181,6 +181,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | "Ley grid" button: the world grid as a dotted ink overlay, off by default | The owner asked for ley lines; one published grid, drawn neutrally and tied to its unverified claim card. |
 | Dec 2026 | On phones, the map's "What's here" button sits top left, opposite the compass | Top right it covered the top of the globe when the map opened. |
 | Dec 2026 | No grid on the dark welcome card | The owner preferred the plain teal card; the grid stays on the details panel. |
+| Dec 2026 | The accent (`--amber`) changes from gold to coral | The owner chose coral from five options. The dark value is a light coral (`#FFA88D`) so small text keeps 4.5:1 on the teal cards; the map's UAP-site orange is unchanged. |
 
 ## Open questions
 
