@@ -185,7 +185,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | The accent (`--amber`) changes from gold to coral | The owner chose coral from five options. The dark value is a light coral (`#FFA88D`) so small text keeps 4.5:1 on the teal cards; the map's UAP-site orange is unchanged. |
 | Dec 2026 | Claim statuses use the rubber stamp in dark too, replacing the signal dots | The owner preferred the stamp; one look for statuses in both themes. |
 | Dec 2026 | Claims and Connections keep the site header; each view gets its own address | The owner wanted all five to share the same top of the page. The header's second row is replaced by each one's own controls; the ledger's separate light/dark switch is no longer needed. |
-| Dec 2026 | Header buttons at the top right on desktop | The owner wanted Claims, the views, Connections and the theme switch in the same spot on every page. Zoom and Fit (views only) sit to their left so the shared buttons never move; the tagline hides below 1240px, and on tablets (641–1120px) the buttons drop to a right-aligned second row. Phones are unchanged. |
+| Dec 2026 | Header buttons at the top right on desktop | The owner wanted Claims, the views, Connections and the theme switch in the same spot on every page. Zoom and Fit (views only) sit to their left so the shared buttons never move; the tagline sits on its own line under the logo (cut with an ellipsis if it's too long) so the logo is in the same place on every page, and on tablets (641–1120px) the buttons drop to a right-aligned second row. Phones are unchanged. |
 
 ## Open questions
 
