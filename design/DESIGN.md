@@ -102,7 +102,8 @@ Rules:
 | Buttons | `--card` fill, 1px `--hair` border, mono 13px | Pressed toggles use `--amber-bg` and `--amber`. Square icon buttons are `.sq`, 36px. |
 | Details panel (`#panel`) | Deep teal title block (eyebrow in amber, title, subtitle), then chips, key facts, text, claims, sources | Key facts (`.kf`) are a mono definition list between dashed rules. |
 | Claim status (`.stb`) | Double-ruled rubber stamp, rotated −3°, in both themes (in the status colour). | Inside lists (`.clx`) the stamp isn't rotated. |
-| Claims ledger (`#ledger`) | Full-screen page of claim cards | Header has the quiz button, theme switch (`#lgtheme`) and close button. On phones the quiz button drops below the title. |
+| Claims ledger (`#ledger`) | Page of claim cards under the shared header | The site header stays above it, with Claims pressed and the tagline changed; the header's theme switch and view buttons are used, so the ledger's own switch and close button are hidden. The quiz button sits by the title; on phones it drops below it. |
+| Connections (`#conn`) | Network graph under the shared header | Same header as the views, with Connections pressed. Its own row holds the search, Fit all, maximize and the category filters. Maximize still goes full screen over the header. |
 | Org chart boxes (`.node`) | Square boxes; collapse chevron (`.ntog`) top right | Selected box gets a `--focus` ring. A collapsed box shows its hidden count in amber. |
 | Map pins | HTML layer above the canvas; labels are mono uppercase on a `--panel` chip | Labels are placed only where they don't collide. |
 | Map key (`.fkey`) | `--panel` card, ink text | Struck-through rows are hidden categories. |
@@ -132,7 +133,7 @@ The map is drawn on a canvas from the site's own data (`data/geo.json`, plus `da
 
 ## Layout and responsiveness
 
-- One page, three views (org chart, map, timeline) plus full-screen ledger, Connections and quiz.
+- One page, three views (org chart, map, timeline) plus the ledger and Connections, which sit under the same header, and the full-screen quiz. Each has its own address: `#/org`, `#/map`, `#/timeline`, `#/claims`, `#/connections`.
 - The details panel is a right-hand column on wide screens (`--pw`, 420–620px) and a bottom sheet on phones.
 - Breakpoint: 640px. Everything must work at 390px wide with no horizontal scrolling, including the header, which must keep its controls on two rows.
 - Touch targets are at least 32px; standard buttons are 36px.
@@ -183,6 +184,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | No grid on the dark welcome card | The owner preferred the plain teal card; the grid stays on the details panel. |
 | Dec 2026 | The accent (`--amber`) changes from gold to coral | The owner chose coral from five options. The dark value is a light coral (`#FFA88D`) so small text keeps 4.5:1 on the teal cards; the map's UAP-site orange is unchanged. |
 | Dec 2026 | Claim statuses use the rubber stamp in dark too, replacing the signal dots | The owner preferred the stamp; one look for statuses in both themes. |
+| Dec 2026 | Claims and Connections keep the site header; each view gets its own address | The owner wanted all five to share the same top of the page. The header's second row is replaced by each one's own controls; the ledger's separate light/dark switch is no longer needed. |
 
 ## Open questions
 
