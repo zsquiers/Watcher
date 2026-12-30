@@ -13,9 +13,9 @@ When a change adds or alters a pattern here, update this file in the same pull r
 **What it should feel like.** Reading a well-kept case file, or watching a radar scope in a chart room. Calm, exact and a little uncanny. Never sensational, never "sci-fi". Trust comes from the sourcing, so the design should read as careful rather than flashy.
 
 **What makes it Watcher, not a template:**
-- The **two themes are two worlds with one layout**: light is the case file (archive-grey paper, serif, ink, rubber stamps) and dark is the chart room (deep teal, grid, pale cyan signal, status dots). A deep teal header ties them together.
+- The **two themes are two worlds with one layout**: light is the case file (archive-grey paper, serif, ink, rubber stamps) and dark is the chart room (deep teal, grid, pale cyan signal); claim statuses are stamps in both. A deep teal header ties them together.
 - **Monospace for anything you could look up**: dates, years, coordinates, counts, file labels and source types.
-- **Statuses are stamps or signals**, not pills.
+- **Statuses are stamps**, not pills, in both themes.
 - **Rules, not shadows.** Edges are drawn with lines; nothing floats, glows or lifts.
 - **A drawn map**, not a tile map: our own outlines on a paper chart or a chart-room screen.
 
@@ -41,7 +41,7 @@ The theme follows the visitor's system setting until they press the sun/moon but
 | `--hair` | `rgba(21,23,26,.2)` | `rgba(234,244,246,.16)` | Hairline borders and dividers |
 | `--grid` | `rgba(21,23,26,.06)` | `rgba(143,220,235,.05)` | Grid lines, hover tint |
 | `--focus` | `#046276` teal | `#8FDCEB` pale cyan | Focus rings, links, the selected item |
-| `--amber` / `--amber-bg` | `#8A4B08` / `#EEDDBD` | `#FFB347` / `#2A2010` | Active offices, pressed toggles, eyebrows |
+| `--amber` / `--amber-bg` (coral) | `#A33A1C` / `#F3DACF` | `#FFA88D` / `#2E1A14` | Active offices, pressed toggles, eyebrows, the welcome card's accents |
 | `--alarm` | `#B3261E` | `#FFB347` | Reserved for warnings |
 
 The teal palette comes from five steps: `#003747`, `#04495A` (between the first two), `#065465`, `#046276` and `#06768D`.
@@ -101,7 +101,7 @@ Rules:
 | Header | Deep teal bar in both themes: logo, subtitle, view switcher, tools | Buttons are `--hd-btn` with `--hd-line` borders. The view switcher's active segment is near-white with teal text. Pressed toggles are `--hd-line`. |
 | Buttons | `--card` fill, 1px `--hair` border, mono 13px | Pressed toggles use `--amber-bg` and `--amber`. Square icon buttons are `.sq`, 36px. |
 | Details panel (`#panel`) | Deep teal title block (eyebrow in amber, title, subtitle), then chips, key facts, text, claims, sources | Key facts (`.kf`) are a mono definition list between dashed rules. |
-| Claim status (`.stb`) | **Light:** double-ruled rubber stamp, rotated −3°. **Dark:** colored dot and label. | Inside lists (`.clx`) the stamp isn't rotated. |
+| Claim status (`.stb`) | Double-ruled rubber stamp, rotated −3°, in both themes (in the status colour). | Inside lists (`.clx`) the stamp isn't rotated. |
 | Claims ledger (`#ledger`) | Full-screen page of claim cards | Header has the quiz button, theme switch (`#lgtheme`) and close button. On phones the quiz button drops below the title. |
 | Org chart boxes (`.node`) | Square boxes; collapse chevron (`.ntog`) top right | Selected box gets a `--focus` ring. A collapsed box shows its hidden count in amber. |
 | Map pins | HTML layer above the canvas; labels are mono uppercase on a `--panel` chip | Labels are placed only where they don't collide. |
@@ -181,6 +181,8 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | "Ley grid" button: the world grid as a dotted ink overlay, off by default | The owner asked for ley lines; one published grid, drawn neutrally and tied to its unverified claim card. |
 | Dec 2026 | On phones, the map's "What's here" button sits top left, opposite the compass | Top right it covered the top of the globe when the map opened. |
 | Dec 2026 | No grid on the dark welcome card | The owner preferred the plain teal card; the grid stays on the details panel. |
+| Dec 2026 | The accent (`--amber`) changes from gold to coral | The owner chose coral from five options. The dark value is a light coral (`#FFA88D`) so small text keeps 4.5:1 on the teal cards; the map's UAP-site orange is unchanged. |
+| Dec 2026 | Claim statuses use the rubber stamp in dark too, replacing the signal dots | The owner preferred the stamp; one look for statuses in both themes. |
 
 ## Open questions
 
