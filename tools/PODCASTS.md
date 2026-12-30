@@ -5,6 +5,7 @@ Used by the weekly update (see `WEEKLY-UPDATE.md`, "Podcast sources"). One row p
 
 | Show | Episode | Date | Transcript | Processed | Added |
 |---|---|---|---|---|---|
+| American Alchemy | Greatest UFC Fighter Reveals ALIEN Contact Protocol (Georges St-Pierre) | 2026-12-22 | self-transcribed (faster-whisper, base.en) | added 2026-12-28 | pp-gsp, cl-gspalbuquerque, cl-gspce5, cl-gspchildhood, cl-gspdinner |
 | American Alchemy | The Musical Instrument That Calls In ALIENS: The Real Close Encounters! (Greg Milazzi) | 2026-12-18 | self-transcribed (faster-whisper, base.en) | added 2026-12-21 | pp-stahr, pp-ransone (updated), cl-stahrventure, cl-ethership |
 | American Alchemy | Epstein's Secret Science Network Exposed (Jason Samosa) | 2026-12-12 | self-transcribed (faster-whisper) | added 2026-12-21 | pp-samosa, cl-epsteinufo, cl-sekretstarfish, cl-mellondisk, cl-magentabae |
 | American Alchemy | A UFO Is Buried Under The House Behind Me In Estonia! (Mart Sander) | 2026-12-05 | YouTube | 2026-12 (before this log) | w-objectm, cl-objectm |
