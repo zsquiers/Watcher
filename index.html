@@ -500,7 +500,7 @@ sup.cn a:hover,sup.cn a:focus-visible{background:var(--amber);color:#fff}
 :root{--st-confirmed:#0B6E67;--st-partly:#2E7559;--st-disputed:#94580A;--st-contested:#80580E;--st-unverified:#5F6B79;--st-denied:#6A4BA6;--st-explained:#29629F;--st-false:#B23A3A}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--st-confirmed:#4CC3B5;--st-partly:#7CCBA8;--st-disputed:#E9A443;--st-contested:#D9B060;--st-unverified:#9AABBE;--st-denied:#B49BE3;--st-explained:#7FB0E6;--st-false:#F08A8A}}
 :root[data-theme="dark"]{--st-confirmed:#4CC3B5;--st-partly:#7CCBA8;--st-disputed:#E9A443;--st-contested:#D9B060;--st-unverified:#9AABBE;--st-denied:#B49BE3;--st-explained:#7FB0E6;--st-false:#F08A8A}
-#ledgerBtn,#connBtn{font-weight:500}
+header .seg #ledgerBtn,header .seg #connBtn{font-weight:inherit}
 #ledger{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:block}
 #ledger>*{zoom:var(--lz,1)}
 body.lgopen #panel,body.cgopen #panel{position:fixed;z-index:45}
@@ -736,6 +736,9 @@ header #ledgerBtn{order:1}
 /* phones: the logo grows so Claims can't fit on row one and leads row two; under 360px it sits beside the logo */
 header h1{flex:1 0 auto;min-width:calc(100% - 236px)}
 @media (max-width:359px){header #ledgerBtn{order:0}}
+header .seg #ledgerBtn,header .seg #connBtn{order:0;min-height:32px;padding:4px 7px;font-size:13.5px}
+/* phones: the five page buttons fill their own row */
+header .tools>.seg{flex:1 1 100%}header .tools>.seg button{flex:1 1 auto}
 #zo,#zi{display:none}
 header>.tb{order:3;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none}
 header>.tb::-webkit-scrollbar{display:none}
@@ -5326,8 +5329,8 @@ var nSec=MAP.pins.filter(function(p){return p.c==="sec"}).length;var nMil=MAP.pi
 document.body.insertAdjacentHTML("beforeend",
 '<header><h1><span class="brand" role="img" aria-label="Watcher"><i class="lgm" aria-hidden="true"></i></span><span class="vt" id="vt">Who runs UAP work in the U.S. and other governments</span></h1>'+
 '<div class="srch" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search people, places, programs" aria-label="Search people, places, and programs" autocomplete="off" spellcheck="false" role="combobox" aria-controls="qr" aria-expanded="false" aria-autocomplete="list"><div id="qr" role="listbox" aria-label="Search results" hidden></div></div>'+
-'<div class="tools"><button id="ledgerBtn" title="Claims ledger: what has been claimed, and what the official record says">Claims</button><div class="seg" role="group" aria-label="View"><button id="mt" aria-pressed="true">Org chart</button><button id="mm" aria-pressed="false">Map</button><button id="ml" aria-pressed="false">Timeline</button></div>'+
-'<button id="connBtn" title="Connections: how people, programs, places, books and claims link together">Connections</button><button class="sq" id="zo" aria-label="Zoom out">&minus;</button><button class="sq" id="zi" aria-label="Zoom in">+</button><button id="fit">Fit</button><button class="sq" id="themeBtn" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="ti-sun"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path class="ti-moon" d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="currentColor"/></svg></button></div>'+
+'<div class="tools"><div class="seg" role="group" aria-label="Pages"><button id="ledgerBtn" title="Claims ledger: what has been claimed, and what the official record says">Claims</button><button id="mt" aria-pressed="true">Org chart</button><button id="mm" aria-pressed="false">Map</button><button id="ml" aria-pressed="false">Timeline</button>'+
+'<button id="connBtn" title="Connections: how people, programs, places, books and claims link together">Connections</button></div><button class="sq" id="zo" aria-label="Zoom out">&minus;</button><button class="sq" id="zi" aria-label="Zoom in">+</button><button id="fit">Fit</button><button class="sq" id="themeBtn" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="ti-sun"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path class="ti-moon" d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="currentColor"/></svg></button></div>'+
 '<div class="tb"><button class="treeonly" id="lin" aria-pressed="false">Show lineage</button><button class="treeonly terr" id="cAll" aria-pressed="false" title="Show every country side by side">All countries</button><div id="cbar" class="treeonly" role="toolbar" aria-label="Jump to a country"></div>'+
 '<span class="maponly tb" style="width:auto"><button id="grp" class="terr" aria-pressed="true" title="Gather pins that overlap into numbered bubbles that split apart as you zoom in">Group pins</button><button id="heat" class="terr" aria-pressed="false" title="Shade where UAP and anomaly sites cluster">Heat map</button><button id="paths" class="terr" aria-pressed="true" title="Show the routes of sightings and chases that moved, and named zones such as the Bermuda and Bridgewater triangles">Paths and zones</button><button id="ley" class="terr" aria-pressed="false" title="Show the world grid of so-called ley lines from a 1973 Soviet article (unverified); opens Giza, its first point">Ley grid</button><button id="goMoon" title="Fly to the Moon">Moon</button><button id="goMars" title="Fly to Mars">Mars</button><button id="addpin">Add a pin</button></span></div></header>'+
 '<div id="vp" role="main"><div id="cname" class="treeonly" aria-live="polite" hidden></div><canvas id="mini" class="treeonly" aria-hidden="true"></canvas><div id="world"><svg id="edges"></svg></div>'+
@@ -7522,7 +7525,7 @@ var CGFS=false,CGHEAD=null;
 function cgTop(){var h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--cgtop",Math.round(h.getBoundingClientRect().bottom)+"px");cgVV();}
 function cgHead(on){ovHead()}
 /* sets the header for whichever of Connections or Claims is open (or neither) */
-function ovHead(){var c=document.body.classList,w=c.contains("cgopen")?"conn":c.contains("lgopen")?"ledger":"",vt=document.getElementById("vt"),sb=document.querySelectorAll(".seg button"),
+function ovHead(){var c=document.body.classList,w=c.contains("cgopen")?"conn":c.contains("lgopen")?"ledger":"",vt=document.getElementById("vt"),sb=document.querySelectorAll("#mt,#mm,#ml"),
     B={conn:document.getElementById("connBtn"),ledger:document.getElementById("ledgerBtn")},T={conn:"How people, programs, places and claims link together",ledger:"What was claimed, and what the record says"};
   if(w){if(!CGHEAD)CGHEAD={vt:vt.textContent,seg:[].map.call(sb,function(b){return b.getAttribute("aria-pressed")})};
     vt.textContent=T[w];[].forEach.call(sb,function(b){b.setAttribute("aria-pressed","false")});Object.keys(B).forEach(function(k){if(B[k]){if(k===w)B[k].setAttribute("aria-pressed","true");else B[k].removeAttribute("aria-pressed")}});cgTop();}
