@@ -126,7 +126,7 @@ The map is drawn on a canvas from the site's own data (`data/geo.json`, plus `da
 ## Motion
 
 - Motion is for feedback and orientation only: flying the globe to a place, opening and closing the panel, collapsing a branch while keeping it in place.
-- No decorative motion: no parallax, scroll-triggered animation, carousels or hover lifts.
+- No decorative motion: no parallax, scroll-triggered animation, carousels or hover lifts. The one exception: org chart boxes grow slowly by 5% under the mouse (no shadow, mouse only, off with reduced motion).
 - Short and plain: 150–250ms, `ease` or `ease-out`. Globe flights are longer (700–1400ms) because they carry the viewer somewhere.
 - Switching to the Moon or Mars is instant, with no flight. Back to Earth returns to the exact view you left.
 - `prefers-reduced-motion` turns flights into jumps (`RM` in the code) and removes transitions.
@@ -188,6 +188,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | Header buttons at the top right on desktop | The owner wanted Claims, the views, Connections and the theme switch in the same spot on every page. Zoom and Fit (views only) sit to their left so the shared buttons never move; the tagline sits on its own line under the logo (cut with an ellipsis if it's too long) so the logo is in the same place on every page, and on tablets (641–1120px) the buttons drop to a right-aligned second row. Phones are unchanged. |
 | Dec 2026 | One joined group for the five pages: Claims, Org chart, Map, Timeline, Connections | Claims and Connections are pages now, not pop-ups, so the header reads as picking one of five; the order matches the welcome card. On phones the group fills its own row. Zoom, Fit and the theme switch stay separate. |
 | Dec 2026 | Desktop header order: search, page buttons, zoom and Fit, theme switch | The owner asked for search to the left of Claims, and zoom to the right of Connections next to the theme switch. Zoom and Fit show only in the three views, so the page group sits further left there than on Claims and Connections. |
+| Dec 2026 | Org chart boxes grow 5% on hover, over 0.45s | The owner asked for it. It is a scale only, with no shadow or lift, and only for a mouse, and it is off with reduced motion. |
 
 ## Open questions
 
