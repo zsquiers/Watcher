@@ -6325,11 +6325,10 @@ function blink(fn){var R=document.documentElement;if(RM){fn();return;}
   setTimeout(function(){var f=blinkNext;blinkNext=null;f();
     requestAnimationFrame(function(){R.classList.remove("vfade");setTimeout(function(){blinking=false;if(blinkNext){var n=blinkNext;blinkNext=null;blink(n);}},160);});},100);}
 /* clicking Org Chart while on it returns to the home view */
-/* the first time a visit opens the Org Chart: on wide screens every U.S. box (all types shown), fitted; on phones U.S.
-   active offices centered on AARO with its panel open */
+/* the first time a visit opens the Org Chart, however it is opened: the U.S. with every box type shown; fitted on wide screens, centered on AARO with its panel open on phones */
 var ORGFIRST=false;
-function switchTo(m){if(m==="tree"&&!ORGFIRST&&mode!=="tree"){ORGFIRST=true;if(CSEL!=="gov")setCountry("gov");
-    if(window.innerWidth>640){Object.keys(ORGF).forEach(function(k){ORGF[k]=true});orgFilter();blink(function(){setMode("tree");fit();});}else goTo("tree","aaro");return;}
+function switchTo(m){if(m==="tree"&&!ORGFIRST){ORGFIRST=true;if(CSEL!=="gov")setCountry("gov");Object.keys(ORGF).forEach(function(k){ORGF[k]=true});orgFilter();
+    if(window.innerWidth>640){if(mode==="tree")fit();else blink(function(){setMode("tree");fit();});}else goTo("tree","aaro");return;}
   if(m==="map"&&!mapWait(function(){switchTo(m)}))return;if(m===mode){if(m==="tree")homeTree();return;}blink(function(){setMode(m);if(m==="map")globeIn();if(m==="tree")homeTree();})}
 /* entering the map: fly in from deep space to where you left off, once per visit */
 var GLOBEIN=false;function globeIn(){if(RM||BODY!=="earth"||GLOBEIN)return;GLOBEIN=true;var D=1500,W8=120,ease=function(t){return 1-Math.pow(1-t,3)};
@@ -7791,6 +7790,8 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
   var seen=null;try{seen=sessionStorage.getItem("watcher-welcomed")||sessionStorage.getItem("uap-mode")}catch(e){}
   if(!seen&&!routeOK(parseHash(location.hash))){boot=true;W.classList.add("solid");show();switchTo("map");}})();
 HROUTE=Date.now();if(location.hash&&!routeTo(parseHash(location.hash)))setHash("");
+/* opening the site straight onto the Org Chart gets the same first view as clicking Org Chart: the U.S., every box type shown */
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){requestAnimationFrame(function(){if(mode==="tree"&&!ORGFIRST&&!document.body.classList.contains("cgopen")&&!document.body.classList.contains("lgopen")&&!panel.classList.contains("open"))switchTo("tree");})});
 /* always open at the top, including back/forward cache restores */
 try{history.scrollRestoration="manual"}catch(e){}
 function toTop(){window.scrollTo(0,0);var w=document.getElementById("welcome");if(w)w.scrollTop=0;}
