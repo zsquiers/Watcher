@@ -193,3 +193,4 @@ Look to the subject's own world rather than to design galleries:
 ## Open questions
 
 - Should the entry pages (`pages.css`) adopt the same two themes?
+| Dec 2026 | On phones the five page buttons always fit on one row | Connections was cut off on narrow screens or with browser text zoom. The labels now shrink slightly (down to 10px) rather than clip, and all five use the same size. |

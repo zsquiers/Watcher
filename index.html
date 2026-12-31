@@ -821,6 +821,8 @@ body.mode-map .hint{background:var(--panel);color:var(--ink2);border:1px solid v
 html:root:root:root #welcome{background:color-mix(in srgb,var(--vpbg) 92%,transparent)}
 html:root:root:root #welcome.solid{background:var(--vpbg)}
 @media (max-width:640px){header button,header .tools .seg button{font-size:12px;letter-spacing:-.02em;padding-left:6px;padding-right:6px}header .srch{flex-basis:60px}header .sq{width:32px}}
+/* phones: the five page buttons always fit one row, even on narrow screens or with the browser's text zoomed; the text shrinks a little rather than being cut off */
+@media (max-width:640px){header .tools>.seg>button,header .tools>.seg>#ledgerBtn,header .tools>.seg>#connBtn{flex:1 1 auto;min-width:0;font-size:clamp(10px,3.35vw,12px);letter-spacing:-.03em;padding-left:2px;padding-right:2px}}
 
 @media (max-width:640px){.lgh{flex-wrap:wrap;gap:10px}.lgh>div:first-child{flex:1 1 calc(100% - 104px)!important}.lgh .lgquiz{order:5;align-self:flex-start}}
 /* claim statuses brightened so they stay readable on the teal cards */
