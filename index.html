@@ -509,7 +509,10 @@ body.lgopen #panel,body.cgopen #panel{position:fixed;z-index:45}
 #conn[hidden]{display:none}
 /* Connections keeps the shared header (logo, tagline, view buttons) above it; its own search, Fit and filters are the second row */
 body.cgopen #conn,body.lgopen #ledger{top:var(--cgtop,0px);padding-top:0}
-body.cgopen header .tb,body.cgopen #zo,body.cgopen #zi,body.cgopen #fit,body.lgopen header .tb,body.lgopen #zo,body.lgopen #zi,body.lgopen #fit{display:none!important}
+body.cgopen header .tb,body.lgopen header .tb{display:none!important}
+/* zoom and Fit do nothing on Claims and Connections: on desktop they keep their space so the search box and page buttons never move; on phones they go */
+body.cgopen #zo,body.cgopen #zi,body.cgopen #fit,body.lgopen #zo,body.lgopen #zi,body.lgopen #fit{visibility:hidden}
+@media (max-width:640px){body.cgopen #fit,body.lgopen #fit{display:none!important}}
 #conn .cgtl,#cgtheme,#cgx,#lgtheme,#lgx{display:none}
 #conn.max{top:0;z-index:60;padding-top:env(safe-area-inset-top,0px)}
 #cgmax svg{width:18px;height:18px;display:block;margin:auto}#cgmax .mx-out{display:none}
