@@ -417,6 +417,10 @@ header>.tb{min-height:36px}
 .conn .cv{grid-row:1/3;align-self:center;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);width:74px}
 .conn .ct{font-weight:600}
 .conn .cw{font-size:12.5px;color:var(--ink2)}
+/* desktop: search, then the page buttons, then zoom and Fit (views only) and the theme switch at the top right; the tagline sits under the logo, so the logo never moves */
+@media (min-width:641px){header h1{flex:1 1 0;min-width:0;flex-direction:column;align-items:flex-start;flex-wrap:nowrap}header h1 .brand{flex:none}header h1 .vt{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}header .srch{order:1;flex:0 1 260px;min-width:160px}header .tools{order:2;flex:none}header>.tb{order:3}}
+/* tablets: logo and search on the first row, the buttons right-aligned below them */
+@media (min-width:641px) and (max-width:1120px){header .srch{order:0}header .tools{order:1;flex:1 1 100%;justify-content:flex-end;flex-wrap:wrap}}
 @media (max-width:640px){.srch{order:1;flex:1 1 100%}header>.tb{order:2;min-height:0}}
 
 #mm.loading{cursor:progress;opacity:.75}
@@ -496,13 +500,21 @@ sup.cn a:hover,sup.cn a:focus-visible{background:var(--amber);color:#fff}
 :root{--st-confirmed:#0B6E67;--st-partly:#2E7559;--st-disputed:#94580A;--st-contested:#80580E;--st-unverified:#5F6B79;--st-denied:#6A4BA6;--st-explained:#29629F;--st-false:#B23A3A}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--st-confirmed:#4CC3B5;--st-partly:#7CCBA8;--st-disputed:#E9A443;--st-contested:#D9B060;--st-unverified:#9AABBE;--st-denied:#B49BE3;--st-explained:#7FB0E6;--st-false:#F08A8A}}
 :root[data-theme="dark"]{--st-confirmed:#4CC3B5;--st-partly:#7CCBA8;--st-disputed:#E9A443;--st-contested:#D9B060;--st-unverified:#9AABBE;--st-denied:#B49BE3;--st-explained:#7FB0E6;--st-false:#F08A8A}
-#ledgerBtn,#connBtn{font-weight:500}
+header .seg #ledgerBtn,header .seg #connBtn{font-weight:inherit}
 #ledger{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:block}
 #ledger>*{zoom:var(--lz,1)}
 body.lgopen #panel,body.cgopen #panel{position:fixed;z-index:45}
 #ledger[hidden]{display:none}
 #conn{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #conn[hidden]{display:none}
+/* Connections keeps the shared header (logo, tagline, view buttons) above it; its own search, Fit and filters are the second row */
+body.cgopen #conn,body.lgopen #ledger{top:var(--cgtop,0px);padding-top:0}
+body.cgopen header .tb,body.lgopen header .tb{display:none!important}
+/* zoom and Fit do nothing on Claims and Connections: on desktop they keep their space so the search box and page buttons never move; on phones they go */
+body.cgopen #zo,body.cgopen #zi,body.cgopen #fit,body.lgopen #zo,body.lgopen #zi,body.lgopen #fit{visibility:hidden}
+@media (max-width:640px){body.cgopen #fit,body.lgopen #fit{display:none!important}}
+#conn .cgtl,#cgtheme,#cgx,#lgtheme,#lgx{display:none}
+#conn.max{top:0;z-index:60;padding-top:env(safe-area-inset-top,0px)}
 #cgmax svg{width:18px;height:18px;display:block;margin:auto}#cgmax .mx-out{display:none}
 #conn.max #cgmax .mx-in{display:none}#conn.max #cgmax .mx-out{display:inline}
 #conn.max .cgtl,#conn.max .cgsearch,#conn.max .cgf,#conn.max .cghint{display:none}
@@ -536,7 +548,7 @@ body.lgopen #panel,body.cgopen #panel{position:fixed;z-index:45}
 #cgcard[hidden]{display:none}
 .cgch{display:flex;align-items:center;gap:8px}.cgch .eb{flex:1;margin:0}
 #cgcard h3{margin:6px 0 2px;font-size:20px;line-height:1.2}.cgs{margin:0 0 10px;color:var(--ink2);font-size:14px}
-.cgopen{font-weight:600;border-color:var(--amber);background:var(--amber-bg);min-height:34px;padding:4px 14px;border-radius:0}
+button.cgopen{font-weight:600;border-color:var(--amber);background:var(--amber-bg);min-height:34px;padding:4px 14px;border-radius:0}
 .cgn{margin:12px 0 2px;color:var(--ink2);font-size:13px}
 .cgtools{display:grid;gap:6px;margin:12px 0 2px}
 @media (max-width:360px){.cgfa{display:none}}
@@ -557,7 +569,7 @@ body.lgopen #panel,body.cgopen #panel{position:fixed;z-index:45}
 #cgcard li button:hover{background:var(--amber-bg)}
 .cghint{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));margin:0;font-size:12.5px;color:var(--ink2);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:0;max-width:calc(100% - 24px)}
 @media (max-width:760px){#cgcard{top:auto;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));max-height:min(calc(100% - 20px),max(46%,200px))}
-  .cgbar{gap:8px}.cgtl{flex-basis:120px}.cgtl h2{font-size:18px}.cgsearch{flex-basis:100%;max-width:none;order:3}.cghint{display:none}}
+  .cgbar{gap:8px}.cgtl{flex-basis:120px}.cgtl h2{font-size:18px}.cgsearch{flex:1 1 140px;max-width:none}.cghint{display:none}}
 #mine{position:fixed;inset:0;z-index:48;background:var(--bg);overflow-y:auto}
 #mine[hidden]{display:none}
 .mysub{color:var(--ink2);margin:4px 0 6px}
@@ -727,6 +739,9 @@ header #ledgerBtn{order:1}
 /* phones: the logo grows so Claims can't fit on row one and leads row two; under 360px it sits beside the logo */
 header h1{flex:1 0 auto;min-width:calc(100% - 236px)}
 @media (max-width:359px){header #ledgerBtn{order:0}}
+header .seg #ledgerBtn,header .seg #connBtn{order:0;min-height:32px;padding:4px 7px;font-size:13.5px}
+/* phones: the five page buttons fill their own row */
+header .tools>.seg{flex:1 1 100%}header .tools>.seg button{flex:1 1 auto}
 #zo,#zi{display:none}
 header>.tb{order:3;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none}
 header>.tb::-webkit-scrollbar{display:none}
@@ -766,6 +781,8 @@ button{font-size:13px;letter-spacing:.02em}
 .mode-map .ph h2{font-style:normal}
 /* no lifts, glows or soft drop shadows: floating things get a hard rule instead */
 .node:hover,.node:active,.tlb:hover,.tle:hover,.tlb:active,.tle:active,.went button:hover{transform:none}
+/* org chart: the box under the pointer grows slowly by 5% (no shadow or lift); mouse only, and off with reduced motion */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.node{transition:transform .45s ease-out,background-color .25s ease-in-out,color .25s ease-in-out,border-color .25s ease-in-out}.node:hover{transform:scale(1.05);z-index:3}.node:active{transform:scale(1.03)}}
 .went button:hover{box-shadow:none}
 .pban.cover img,#lbox img,.fkey,#pcard,#tbar,#whb,#whp,#cname,#mini,#qr,.wc,#conn.max .cgbar,#cgkey,#cgqr,#cgtip,#cgcard,#cgpr,.lgfab button,#ledger.snap .cl.cur,.keybtn{box-shadow:none;border:1px solid var(--ink)}
 #panel{box-shadow:none;border-left:2px solid var(--ink)}
@@ -5317,8 +5334,8 @@ var nSec=MAP.pins.filter(function(p){return p.c==="sec"}).length;var nMil=MAP.pi
 document.body.insertAdjacentHTML("beforeend",
 '<header><h1><span class="brand" role="img" aria-label="Watcher"><i class="lgm" aria-hidden="true"></i></span><span class="vt" id="vt">Who runs UAP work in the U.S. and other governments</span></h1>'+
 '<div class="srch" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search people, places, programs" aria-label="Search people, places, and programs" autocomplete="off" spellcheck="false" role="combobox" aria-controls="qr" aria-expanded="false" aria-autocomplete="list"><div id="qr" role="listbox" aria-label="Search results" hidden></div></div>'+
-'<div class="tools"><button id="ledgerBtn" title="Claims ledger: what has been claimed, and what the official record says">Claims</button><div class="seg" role="group" aria-label="View"><button id="mt" aria-pressed="true">Org chart</button><button id="mm" aria-pressed="false">Map</button><button id="ml" aria-pressed="false">Timeline</button></div>'+
-'<button id="connBtn" title="Connections: how people, programs, places, books and claims link together">Connections</button><button class="sq" id="zo" aria-label="Zoom out">&minus;</button><button class="sq" id="zi" aria-label="Zoom in">+</button><button id="fit">Fit</button><button class="sq" id="themeBtn" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="ti-sun"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path class="ti-moon" d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="currentColor"/></svg></button></div>'+
+'<div class="tools"><div class="seg" role="group" aria-label="Pages"><button id="ledgerBtn" title="Claims ledger: what has been claimed, and what the official record says">Claims</button><button id="mt" aria-pressed="true">Org chart</button><button id="mm" aria-pressed="false">Map</button><button id="ml" aria-pressed="false">Timeline</button>'+
+'<button id="connBtn" title="Connections: how people, programs, places, books and claims link together">Connections</button></div><button class="sq" id="zo" aria-label="Zoom out">&minus;</button><button class="sq" id="zi" aria-label="Zoom in">+</button><button id="fit">Fit</button><button class="sq" id="themeBtn" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="ti-sun"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path class="ti-moon" d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="currentColor"/></svg></button></div>'+
 '<div class="tb"><button class="treeonly" id="lin" aria-pressed="false">Show lineage</button><button class="treeonly terr" id="cAll" aria-pressed="false" title="Show every country side by side">All countries</button><div id="cbar" class="treeonly" role="toolbar" aria-label="Jump to a country"></div>'+
 '<span class="maponly tb" style="width:auto"><button id="grp" class="terr" aria-pressed="true" title="Gather pins that overlap into numbered bubbles that split apart as you zoom in">Group pins</button><button id="heat" class="terr" aria-pressed="false" title="Shade where UAP and anomaly sites cluster">Heat map</button><button id="paths" class="terr" aria-pressed="true" title="Show the routes of sightings and chases that moved, and named zones such as the Bermuda and Bridgewater triangles">Paths and zones</button><button id="ley" class="terr" aria-pressed="false" title="Show the world grid of so-called ley lines from a 1973 Soviet article (unverified); opens Giza, its first point">Ley grid</button><button id="goMoon" title="Fly to the Moon">Moon</button><button id="goMars" title="Fly to Mars">Mars</button><button id="addpin">Add a pin</button></span></div></header>'+
 '<div id="vp" role="main"><div id="cname" class="treeonly" aria-live="polite" hidden></div><canvas id="mini" class="treeonly" aria-hidden="true"></canvas><div id="world"><svg id="edges"></svg></div>'+
@@ -6331,7 +6348,7 @@ function mapWait(fn){if(GEO_OK)return true;var b=document.getElementById("mm");b
 function setMode(m){if(m===mode)return;if(m==="tree")ORGFIRST=true;if(m==="map"&&!mapWait(function(){setMode(m)}))return;cancelAnimationFrame(gAnim);views[mode]={tx:tx,ty:ty,k:k,lon:gLon,lat:gLat,ox:gox,oy:goy};closePanel(true);placing=false;vp.classList.remove("placing");
   mode=m;["tree","map","timeline"].forEach(function(x){document.body.classList.toggle("mode-"+x,m===x)});
   document.getElementById("mt").setAttribute("aria-pressed",m==="tree");document.getElementById("mm").setAttribute("aria-pressed",m==="map");document.getElementById("ml").setAttribute("aria-pressed",m==="timeline");
-  hint.textContent=HINTS[m];document.getElementById("vt").textContent=SUBS[m];document.getElementById("addpin").textContent="Add a pin";render();
+  hint.textContent=HINTS[m];document.getElementById("vt").textContent=SUBS[m];document.getElementById("addpin").textContent="Add a pin";render();if(!document.body.classList.contains("cgopen")&&!document.body.classList.contains("lgopen"))viewHash();
   if(views[m]){tx=views[m].tx;ty=views[m].ty;k=views[m].k;if(m==="map"){gLon=views[m].lon;gLat=views[m].lat;gox=views[m].ox;goy=views[m].oy;}apply();}else if(m==="tree")homeTree();else if(m==="timeline")homeTL();else if(m==="map")homeMap();else fit();}
 document.getElementById("mt").onclick=function(){switchTo("tree")};
 document.getElementById("cAll").onclick=function(){setCountry(CSEL==="all"?"gov":"all")};miniInit();
@@ -6394,8 +6411,16 @@ function themeNow(){var t=document.documentElement.getAttribute("data-theme");re
 function themeSync(){var n=themeNow()==="dark"?"light":"dark",l="Switch to "+n+" mode";["themeBtn","cgtheme"].forEach(function(id){var b=document.getElementById(id);if(b){b.setAttribute("aria-label",l);b.title=l;}});}
 document.getElementById("themeBtn").onclick=function(){var n=themeNow()==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("watcher-theme",n)}catch(e){}themeSync();render();};themeSync();
 if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",themeSync)}catch(e){}
-document.getElementById("zi").onclick=function(){var c=center();zoomAt(1.25,c[0],c[1])};
-document.getElementById("zo").onclick=function(){var c=center();zoomAt(0.8,c[0],c[1])};
+/* with an entry open, the zoom buttons zoom on that entry and bring it to the middle of the visible area (beside the panel on wide screens, near the top on phones) */
+function zoomSel(f){if(!selId||!panel.classList.contains("open"))return false;
+  var r=vpR(),wide=r.width>640,cx=wide?(r.width-pw(r))/2:r.width/2,cy=wide?r.height/2:r.height*0.2;
+  if(mode==="map"){var q=pinAll().find(function(x){return x.id===selId});if(!q||q.lat==null||(q.body||"earth")!==BODY)return false;
+    gFly(q.lat,q.lon,Math.min(KMAX,Math.max(KMIN,k*f)),cx,cy,RM?1:350);return true;}
+  var e=vp.querySelector(mode==="tree"?".node.sel":".tlb.sel,.tle.sel");if(!e)return false;var vr=vp.getBoundingClientRect(),er=e.getBoundingClientRect(),
+    x=(er.left+er.width/2-vr.left-tx)/k,y=(er.top+er.height/2-vr.top-ty)/k;
+  k=Math.min(3,Math.max(mode==="tree"?treeFitK():Math.min(0.15,tlFitK()),k*f));tx=cx-x*k;ty=cy-y*k;apply();return true;}
+document.getElementById("zi").onclick=function(){if(zoomSel(1.25))return;var c=center();zoomAt(1.25,c[0],c[1])};
+document.getElementById("zo").onclick=function(){if(zoomSel(0.8))return;var c=center();zoomAt(0.8,c[0],c[1])};
 document.getElementById("fit").onclick=fit;
 document.querySelector(".orgkey").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
   if(b.dataset.k)ORGF[b.dataset.k]=!ORGF[b.dataset.k];else ORGKEYS.forEach(function(r){ORGF[r[0]]=b.dataset.all==="1"});orgFilter();});orgKeySync();
@@ -6420,7 +6445,9 @@ function backBtn(){var v=phist[phist.length-1];return v?'<button class="sq pbk" 
 /* widen: the details panel jumps to the widest it can be without covering the map key, and back */
 var pWide=null,pWideSync=function(){};
 /* each open panel puts its address in the URL (#/person/pp-grusch, #/map/m-roswell, #/timeline/tl-mj12, #/claim/cl-roswell) for sharing and bookmarks */
-var HVIEW={tree:"org",map:"map",timeline:"timeline"},HMODE={org:"tree",map:"map",timeline:"timeline"},DOCT=document.title;
+var HVIEW={tree:"org",map:"map",timeline:"timeline"},HMODE={org:"tree",map:"map",timeline:"timeline"},HTITLE={tree:"Org chart",map:"Map",timeline:"Timeline"},DOCT=document.title;
+/* each view has its own address (#/org, #/map, #/timeline); closing an entry or an overlay returns to it */
+function viewHash(rep){setHash("#/"+HVIEW[mode],HTITLE[mode],rep)}
 var LASTRX=/^#\/(person|org|map|timeline|claim)\/[A-Za-z0-9_-]+$/;
 var GCQ=[],GCLAST="";function gcCount(p,t){GCQ.push([p,t||p]);gcFlush()}
 function gcFlush(){var g=window.goatcounter;if(!g||!g.count)return;var q=GCQ;GCQ=[];q.forEach(function(a){try{g.count({path:a[0],title:a[1]})}catch(e){}})}
@@ -6437,8 +6464,9 @@ function setHash(h,t,rep){if(h&&h!==GCLAST){GCLAST=h;gcCount("/"+h,t)}if(!h)GCLA
 function entryHash(v){if(v.k==="person")return "#/person/"+v.id;var m=v.m,id=v.id,has={tree:isTree,map:isPin,timeline:function(x){return !!TLById[x]}};
   if(!has[m]||!has[m](id))m=TLById[id]?"timeline":isPin(id)?"map":"tree";return "#/"+HVIEW[m]+"/"+id}
 function parseHash(h){var m=/^#\/(person|org|map|timeline|claim|claims|about|connections|mine)(?:\/([A-Za-z0-9_-]+))?$/.exec(h||"");return m?{v:m[1],id:m[2]||""}:null}
-function routeOK(r){return !!r&&(r.v==="person"?!!PBy[r.id]:r.v==="claims"||r.v==="about"||r.v==="connections"||r.v==="mine"?true:r.v==="claim"?CLAIMS.some(function(c){return c.id===r.id}):!!r.id&&!!(TLById[r.id]||findItem(r.id)))}
+function routeOK(r){return !!r&&(HMODE[r.v]&&!r.id?true:r.v==="person"?!!PBy[r.id]:r.v==="claims"||r.v==="about"||r.v==="connections"||r.v==="mine"?true:r.v==="claim"?CLAIMS.some(function(c){return c.id===r.id}):!!r.id&&!!(TLById[r.id]||findItem(r.id)))}
 function routeTo(r){if(!routeOK(r))return false;
+  if(HMODE[r.v]&&!r.id){var c=document.body.classList;if(c.contains("cgopen"))closeConnections(true);if(c.contains("lgopen"))closeLedger(true);if(panel.classList.contains("open"))closePanel(true);if(mode!==HMODE[r.v])switchTo(HMODE[r.v]);return true;}
   if(r.v==="person"){if(!PBy[r.id])return false;openPerson(r.id);return true;}
   if(r.v==="claims"){openLedger();return true;}
   if(r.v==="connections"){openConnections(r.id);return true;}
@@ -6563,7 +6591,7 @@ function open(id,editName){
   if(selId)focusItem(selId);
 }
 /* closing the panel on the drawn globe glides it back from beside the panel to the middle of the screen */
-function closePanel(silent){panel.classList.remove("min");document.body.classList.remove("pcollapsed");if(!silent){phist=[];pcur=null;pback=null;if(document.body.classList.contains("lgopen"))setHash("#/claims","Claims ledger",1);else if(document.body.classList.contains("cgopen"))setHash(CGSEL?"#/connections/"+CGSEL.id:"#/connections",CGSEL?CGSEL.t+" · Connections":"Connections",1);else setHash("","",1);if(mode==="map"&&gW&&(gox||goy))gFly(gLat,gLon,k,gW/2,gH/2);}panel.classList.remove("open");document.body.classList.remove("dossier");selId=null;if(!silent)render();}
+function closePanel(silent){panel.classList.remove("min");document.body.classList.remove("pcollapsed");if(!silent){phist=[];pcur=null;pback=null;if(document.body.classList.contains("lgopen"))setHash("#/claims","Claims ledger",1);else if(document.body.classList.contains("cgopen"))setHash(CGSEL?"#/connections/"+CGSEL.id:"#/connections",CGSEL?CGSEL.t+" · Connections":"Connections",1);else viewHash(1);if(mode==="map"&&gW&&(gox||goy))gFly(gLat,gLon,k,gW/2,gH/2);}panel.classList.remove("open");document.body.classList.remove("dossier");selId=null;if(!silent)render();}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(placing){document.getElementById("addpin").click();}else if(panel.classList.contains("open"))closePanel();
   /* focus can drop back to the page (say, after the Connections card closes); Esc still closes the overlay on top */
   else if(document.body.classList.contains("cgopen")){if(CGSEL)cgSelect(null);else closeConnections();}else if(document.body.classList.contains("lgopen"))closeLedger();}});
@@ -7293,9 +7321,9 @@ function myImport(d){if(!d||d.app!=="watcher"||typeof d.notes!=="object")return 
   if(d.last&&str(d.last.h)&&LASTRX.test(d.last.h)&&(!state.last||d.last.at>state.last.at))state.last={h:d.last.h,t:String(d.last.t||""),at:+d.last.at||Date.now()};
   return n;}
 function closeMine(quiet){var A=document.getElementById("mine");if(A)A.hidden=true;document.body.style.overflow="";
-  if(!quiet){if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else setHash("","",1);}}
+  if(!quiet){if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else viewHash(1);}}
 function closeAbout(){var A=document.getElementById("about");if(A)A.hidden=true;
-  if(document.body.classList.contains("lgopen"))setHash("#/claims","Claims ledger",1);else{document.body.style.overflow="";if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else setHash("","",1);}}
+  if(document.body.classList.contains("lgopen"))setHash("#/claims","Claims ledger",1);else{document.body.style.overflow="";if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else viewHash(1);}}
 /* ---- Connections: entries as dots, cross-links as lines, from the same links the panels use; laid out with a small force simulation on one canvas ---- */
 var CG=null,CGV={k:1,x:0,y:0},CGSEL=null,CGHOV=null,CGG=0,CGFIN=1,CGFOC=null,CGT0=0,CGHT=0,CGHWANT=null,CGOFF={},CGRAF=0,CGRUN=0;
 var CGONE={person:"Person",org:"Office or program",place:"Place",event:"Milestone",book:"Book",film:"Film or TV",claim:"Claim"};
@@ -7484,12 +7512,12 @@ function cgChips(){var box=document.getElementById("cgf"),cnt={};CG.nodes.forEac
   box.innerHTML='<button class="cgall" data-all="1">'+(allOn?"Hide all":"Show all")+'</button>'+Object.keys(CGT).map(function(t){return '<button data-t="'+t+'" aria-pressed="'+!CGOFF[t]+'"><span class="cgdot" style="background:var('+CGT[t][1]+')"></span>'+CGT[t][0]+' <span class="n">'+(cnt[t]||0)+'</span></button>'}).join("");
   box.querySelectorAll("button").forEach(function(b){b.onclick=function(){var t=b.dataset.t;if(b.dataset.all)Object.keys(CGT).forEach(function(k){CGOFF[k]=allOn});else CGOFF[t]=!CGOFF[t];
     if(CGSEL&&CGOFF[CGSEL.type])cgSelect(null);cgChips();cgDraw();}});}
-function cgVV(){var O=document.getElementById("conn"),v=window.visualViewport;if(!O||!v)return;if(O.hidden||v.height>=window.innerHeight-1){O.style.top=O.style.height=O.style.bottom="";return;}O.style.top=v.offsetTop+"px";O.style.height=v.height+"px";O.style.bottom="auto";}
+function cgVV(){var O=document.getElementById("conn"),v=window.visualViewport;if(!O||!v)return;if(O.hidden||v.height>=window.innerHeight-1){O.style.top=O.style.height=O.style.bottom="";return;}var t=O.classList.contains("max")?0:(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cgtop"))||0);O.style.top=(v.offsetTop+t)+"px";O.style.height=Math.max(0,v.height-t)+"px";O.style.bottom="auto";}
 if(window.visualViewport){visualViewport.addEventListener("resize",cgVV);visualViewport.addEventListener("scroll",cgVV);}
 /* an entry left open behind would sit on top of the overlay (entries opened from inside it are meant to), so it closes
    quietly; Back brings it back */
 function openConnections(focus){var O=document.getElementById("conn");if(O&&O.hidden&&panel.classList.contains("open"))closePanel(true);
-  if(!O){document.body.insertAdjacentHTML("beforeend",'<div id="conn" role="dialog" aria-modal="true" aria-labelledby="cgt" hidden>'+
+  if(!O){document.body.insertAdjacentHTML("beforeend",'<div id="conn" role="region" aria-labelledby="cgt" hidden>'+
       '<div class="cgbar"><div class="cgtl"><p class="eb">Connections</p><h2 id="cgt">How it all links together</h2></div>'+
       '<div class="cgsearch"><input id="cgq" type="search" placeholder="Find a person, place, program…" aria-label="Find an entry in the connections map" autocomplete="off" spellcheck="false"><div id="cgqr" role="listbox" hidden></div></div>'+
       '<button id="cgfit" title="Fit the whole web on screen">Fit<span class="cgfa"> all</span></button><button class="sq" id="cgmax" aria-pressed="false" aria-label="Maximize the connections view" title="Maximize"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="mx-in" d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="mx-out" d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="sq" id="cgtheme"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="ti-sun"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path class="ti-moon" d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z" fill="currentColor"/></svg></button><button class="sq" id="cgx" aria-label="Close connections">&times;</button></div>'+
@@ -7502,10 +7530,20 @@ function openConnections(focus){var O=document.getElementById("conn");if(O&&O.hi
     document.getElementById("cgx").onclick=function(){closeConnections()};document.getElementById("cgtheme").onclick=function(){document.getElementById("themeBtn").click();cgDraw();};document.getElementById("cgfit").onclick=function(){CGV.set=false;cgFit()};document.getElementById("cgmax").onclick=function(){cgMax(!O.classList.contains("max"))};document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&O.classList.contains("max")&&CGFS)cgMax(false)});document.addEventListener("webkitfullscreenchange",function(){if(!document.webkitFullscreenElement&&O.classList.contains("max")&&CGFS)cgMax(false)});
     cgWire();}
   if(!CGPOSDONE){cgLoadPos().then(function(){openConnections(focus)});return;}
-  if(!CG)cgBuild();cgApplyPos();cgChips();O.hidden=false;document.body.style.overflow="hidden";document.body.classList.add("cgopen");
+  if(!CG)cgBuild();cgApplyPos();cgChips();O.hidden=false;document.body.style.overflow="hidden";document.body.classList.add("cgopen");cgHead(true);
   var f=focus&&CG.byId[focus];requestAnimationFrame(function(){cgDraw();if(CG.alpha>0.03)cgRun();else if(!CGV.set)cgFit(true);
     if(f){if(CGOFF[f.type]){CGOFF[f.type]=false;cgChips();}cgSelect(f,false);var t0=Date.now();(function settle(){if(CGSEL!==f)return;if(CG.alpha>0.03&&!RM&&Date.now()-t0<5000){setTimeout(settle,150);return;}cgFocus(f);})();}else{setHash("#/connections","Connections");document.getElementById("cgq").focus();}});}
-var CGFS=false;
+var CGFS=false,CGHEAD=null;
+/* while Connections is open the shared header stays: Connections shows as pressed, the view buttons show none pressed, and the tagline changes */
+function cgTop(){var h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--cgtop",Math.round(h.getBoundingClientRect().bottom)+"px");cgVV();}
+function cgHead(on){ovHead()}
+/* sets the header for whichever of Connections or Claims is open (or neither) */
+function ovHead(){var c=document.body.classList,w=c.contains("cgopen")?"conn":c.contains("lgopen")?"ledger":"",vt=document.getElementById("vt"),sb=document.querySelectorAll("#mt,#mm,#ml"),
+    B={conn:document.getElementById("connBtn"),ledger:document.getElementById("ledgerBtn")},T={conn:"How people, programs, places and claims link together",ledger:"What was claimed, and what the record says"};
+  if(w){if(!CGHEAD)CGHEAD={vt:vt.textContent,seg:[].map.call(sb,function(b){return b.getAttribute("aria-pressed")})};
+    vt.textContent=T[w];[].forEach.call(sb,function(b){b.setAttribute("aria-pressed","false")});Object.keys(B).forEach(function(k){if(B[k]){if(k===w)B[k].setAttribute("aria-pressed","true");else B[k].removeAttribute("aria-pressed")}});cgTop();}
+  else if(CGHEAD){vt.textContent=CGHEAD.vt;[].forEach.call(sb,function(b,i){b.setAttribute("aria-pressed",CGHEAD.seg[i])});Object.keys(B).forEach(function(k){if(B[k])B[k].removeAttribute("aria-pressed")});CGHEAD=null;}}
+window.addEventListener("resize",function(){var c=document.body.classList;if(c.contains("cgopen")||c.contains("lgopen"))cgTop()});
 /* Maximize: hide the title, search and filters and go fullscreen where supported (not iOS Safari); keeps the view centered as the canvas resizes */
 /* the row of category buttons can be tucked away, like the map's key; it starts hidden on phones */
 function cgKeyPref(){try{var v=localStorage.getItem("watcher-cgkey");if(v)return v==="1"}catch(e){}return window.innerWidth>760}
@@ -7518,8 +7556,8 @@ function cgMax(on){var O=document.getElementById("conn"),b=document.getElementBy
   if(on){CGFS=false;var rq=O.requestFullscreen||O.webkitRequestFullscreen;if(rq&&(d.fullscreenEnabled||d.webkitFullscreenEnabled)){try{var pr=rq.call(O);CGFS=true;if(pr&&pr.catch)pr.catch(function(){CGFS=false})}catch(e){CGFS=false}}}
   else{var fe=d.fullscreenElement||d.webkitFullscreenElement;CGFS=false;if(fe){var ex=d.exitFullscreen||d.webkitExitFullscreen;try{var q=ex.call(d);if(q&&q.catch)q.catch(function(){})}catch(e){}}}
   if(!window.ResizeObserver)requestAnimationFrame(cgDraw);b.focus();}
-function closeConnections(quiet){var O=document.getElementById("conn");if(!O||O.hidden)return;cgMax(false);O.hidden=true;document.body.style.overflow="";document.body.classList.remove("cgopen");
-  if(!quiet){if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else setHash("","",1);var b=document.getElementById("connBtn");if(b)b.focus();}}
+function closeConnections(quiet){var O=document.getElementById("conn");if(!O||O.hidden)return;cgMax(false);O.hidden=true;document.body.style.overflow="";document.body.classList.remove("cgopen");cgHead(false);
+  if(!quiet){if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else viewHash(1);var b=document.getElementById("connBtn");if(b)b.focus();}}
 function cgWire(){var c=document.getElementById("cgc"),tip=document.getElementById("cgtip"),pts={},drag=null,moved=0,pinch=null;
   var xy=function(e){var r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
   c.addEventListener("pointerdown",function(e){c.setPointerCapture(e.pointerId);pts[e.pointerId]=xy(e);var ks=Object.keys(pts);moved=0;
@@ -7559,7 +7597,7 @@ function cgWire(){var c=document.getElementById("cgc"),tip=document.getElementBy
 /* whether a claim is a dot in the Connections view (a few stand alone, with nothing to link to) */
 function cgHas(id){try{if(!CG)cgBuild();return !!CG.byId[id]}catch(e){return false}}
 function openLedger(focus){var L=document.getElementById("ledger");if((!L||L.hidden)&&panel.classList.contains("open"))closePanel(true);
-  if(!L){document.body.insertAdjacentHTML("beforeend",'<div id="ledger" role="dialog" aria-modal="true" aria-labelledby="lgt" hidden></div>');L=document.getElementById("ledger");
+  if(!L){document.body.insertAdjacentHTML("beforeend",'<div id="ledger" role="region" aria-labelledby="lgt" hidden></div>');L=document.getElementById("ledger");
     L.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();closeLedger()}});
     L.addEventListener("scroll",lgFab,{passive:true});}
   if(focus)LGF="all";
@@ -7577,8 +7615,8 @@ function openLedger(focus){var L=document.getElementById("ledger");if((!L||L.hid
         '<div class="clg"><div><h4>The claim</h4>'+cb.paras[0]+'</div><div><h4>The official record</h4>'+cb.paras[1]+'</div></div>'+
         (c.x?'<p class="clxl"><a href="'+c.x[1]+'" target="_blank" rel="noopener">'+esc(c.x[0])+' \u2197</a></p>':'')+(links||cgHas(c.id)?'<div class="cll">'+links+(cgHas(c.id)?'<button class="cgl" data-cgopen="'+c.id+'" title="See everything this claim links to in the Connections view"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="3.5" r="2"/><circle cx="12.5" cy="12.5" r="2"/><path d="M5.3 7.1 10.7 4.4M5.3 8.9l5.4 2.7"/></svg>See its connections</button>':'')+'</div>':'')+(cb.n?'<details><summary>'+cb.n+(cb.n===1?' source':' sources')+'</summary>'+cb.src.replace('<h3>Sources</h3>','')+'</details>':'')+reportLine(c.t,"#/claim/"+c.id)+'</article>'}).join("")+'</div>'+
     '<div class="lgfab" id="lgfab"><button id="lgtop" aria-label="Back to the top of the claims ledger">&uarr; Top</button><button id="lgx2" aria-label="Close claims ledger">Close &times;</button></div>';
-  L.hidden=false;document.body.style.overflow="hidden";document.body.classList.add("lgopen");lgFab();
-  document.getElementById("lgx").onclick=closeLedger;document.getElementById("lgtheme").onclick=function(){document.getElementById("themeBtn").click()};document.getElementById("lgab").onclick=openAbout;document.getElementById("lgx2").onclick=closeLedger;
+  L.hidden=false;document.body.style.overflow="hidden";document.body.classList.add("lgopen");ovHead();lgFab();
+  document.getElementById("lgx").onclick=function(){closeLedger()};document.getElementById("lgtheme").onclick=function(){document.getElementById("themeBtn").click()};document.getElementById("lgab").onclick=openAbout;document.getElementById("lgx2").onclick=closeLedger;
   /* a claim's Connections button closes the ledger and opens the Connections view centred on that claim */
   L.querySelectorAll("[data-cgopen]").forEach(function(b){b.onclick=function(){var id=b.dataset.cgopen;closeLedger();openConnections(id);}});
   document.getElementById("lgtop").onclick=function(){L.scrollTo({top:0,behavior:RM?"auto":"smooth"});document.getElementById("lgx").focus({preventScroll:true})};document.getElementById("lgquiz").onclick=function(){closeLedger();openQuiz()};
@@ -7624,8 +7662,8 @@ function lgFocus(L){L.classList.remove("snap");if(RM)return;L.classList.add("sna
   upd();}
 /* once the ledger's own header has scrolled away, a floating Top and Close pair appears in the corner */
 function lgFab(){var L=document.getElementById("ledger"),f=document.getElementById("lgfab");if(L&&f)f.classList.toggle("on",L.scrollTop>320)}
-function closeLedger(){var L=document.getElementById("ledger");if(L){L.hidden=true;document.body.style.overflow="";document.body.classList.remove("lgopen");}if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else setHash("","",1);var b=document.getElementById("ledgerBtn");if(b)b.focus();}
-document.getElementById("ledgerBtn").onclick=function(){openLedger()};document.getElementById("connBtn").onclick=function(){openConnections()};["pointerenter","focus","touchstart"].forEach(function(t){document.getElementById("connBtn").addEventListener(t,function(){cgLoadPos()},{once:true,passive:true})});
+function closeLedger(quiet){var L=document.getElementById("ledger");if(L){L.hidden=true;document.body.style.overflow="";document.body.classList.remove("lgopen");}ovHead();if(quiet===true)return;if(panel.classList.contains("open")&&pcur)setHash(entryHash(pcur),pcur.t,1);else viewHash(1);var b=document.getElementById("ledgerBtn");if(b)b.focus();}
+document.getElementById("ledgerBtn").onclick=function(){if(document.body.classList.contains("lgopen"))closeLedger();else openLedger()};document.getElementById("connBtn").onclick=function(){if(document.body.classList.contains("cgopen"))closeConnections();else openConnections()};/* Claims, Connections and the three views share the header: picking one closes whichever overlay is open */[["mt","x"],["mm","x"],["ml","x"],["ledgerBtn","conn"],["connBtn","ledger"]].forEach(function(a){var b=document.getElementById(a[0]);if(b)b.addEventListener("click",function(){var c=document.body.classList,shut=0;if(a[1]!=="ledger"&&c.contains("cgopen")){closeConnections(true);shut=1}if(a[1]!=="conn"&&c.contains("lgopen")){closeLedger(true);shut=1}if(shut&&a[1]==="x"&&!(panel.classList.contains("open")&&pcur))viewHash(1);},true)});["pointerenter","focus","touchstart"].forEach(function(t){document.getElementById("connBtn").addEventListener(t,function(){cgLoadPos()},{once:true,passive:true})});
 /* quiz: ten questions built each round from the ledger, timeline and map; every answer links to its entry */
 var QZ=null;
 function qzShuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}

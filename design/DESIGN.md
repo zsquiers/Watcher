@@ -102,7 +102,8 @@ Rules:
 | Buttons | `--card` fill, 1px `--hair` border, mono 13px | Pressed toggles use `--amber-bg` and `--amber`. Square icon buttons are `.sq`, 36px. |
 | Details panel (`#panel`) | Deep teal title block (eyebrow in amber, title, subtitle), then chips, key facts, text, claims, sources | Key facts (`.kf`) are a mono definition list between dashed rules. |
 | Claim status (`.stb`) | Double-ruled rubber stamp, rotated −3°, in both themes (in the status colour). | Inside lists (`.clx`) the stamp isn't rotated. |
-| Claims ledger (`#ledger`) | Full-screen page of claim cards | Header has the quiz button, theme switch (`#lgtheme`) and close button. On phones the quiz button drops below the title. |
+| Claims ledger (`#ledger`) | Page of claim cards under the shared header | The site header stays above it, with Claims pressed and the tagline changed; the header's theme switch and view buttons are used, so the ledger's own switch and close button are hidden. The quiz button sits by the title; on phones it drops below it. |
+| Connections (`#conn`) | Network graph under the shared header | Same header as the views, with Connections pressed. Its own row holds the search, Fit all, maximize and the category filters. Maximize still goes full screen over the header. |
 | Org chart boxes (`.node`) | Square boxes; collapse chevron (`.ntog`) top right | Selected box gets a `--focus` ring. A collapsed box shows its hidden count in amber. |
 | Map pins | HTML layer above the canvas; labels are mono uppercase on a `--panel` chip | Labels are placed only where they don't collide. |
 | Map key (`.fkey`) | `--panel` card, ink text | Struck-through rows are hidden categories. |
@@ -125,14 +126,14 @@ The map is drawn on a canvas from the site's own data (`data/geo.json`, plus `da
 ## Motion
 
 - Motion is for feedback and orientation only: flying the globe to a place, opening and closing the panel, collapsing a branch while keeping it in place.
-- No decorative motion: no parallax, scroll-triggered animation, carousels or hover lifts.
+- No decorative motion: no parallax, scroll-triggered animation, carousels or hover lifts. The one exception: org chart boxes grow slowly by 5% under the mouse (no shadow, mouse only, off with reduced motion).
 - Short and plain: 150–250ms, `ease` or `ease-out`. Globe flights are longer (700–1400ms) because they carry the viewer somewhere.
 - Switching to the Moon or Mars is instant, with no flight. Back to Earth returns to the exact view you left.
 - `prefers-reduced-motion` turns flights into jumps (`RM` in the code) and removes transitions.
 
 ## Layout and responsiveness
 
-- One page, three views (org chart, map, timeline) plus full-screen ledger, Connections and quiz.
+- One page, three views (org chart, map, timeline) plus the ledger and Connections, which sit under the same header, and the full-screen quiz. Each has its own address: `#/org`, `#/map`, `#/timeline`, `#/claims`, `#/connections`.
 - The details panel is a right-hand column on wide screens (`--pw`, 420–620px) and a bottom sheet on phones.
 - Breakpoint: 640px. Everything must work at 390px wide with no horizontal scrolling, including the header, which must keep its controls on two rows.
 - Touch targets are at least 32px; standard buttons are 36px.
@@ -183,6 +184,11 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | No grid on the dark welcome card | The owner preferred the plain teal card; the grid stays on the details panel. |
 | Dec 2026 | The accent (`--amber`) changes from gold to coral | The owner chose coral from five options. The dark value is a light coral (`#FFA88D`) so small text keeps 4.5:1 on the teal cards; the map's UAP-site orange is unchanged. |
 | Dec 2026 | Claim statuses use the rubber stamp in dark too, replacing the signal dots | The owner preferred the stamp; one look for statuses in both themes. |
+| Dec 2026 | Claims and Connections keep the site header; each view gets its own address | The owner wanted all five to share the same top of the page. The header's second row is replaced by each one's own controls; the ledger's separate light/dark switch is no longer needed. |
+| Dec 2026 | Header buttons at the top right on desktop | The owner wanted Claims, the views, Connections and the theme switch in the same spot on every page. Zoom and Fit (views only) sit to their left so the shared buttons never move; the tagline sits on its own line under the logo (cut with an ellipsis if it's too long) so the logo is in the same place on every page, and on tablets (641–1120px) the buttons drop to a right-aligned second row. Phones are unchanged. |
+| Dec 2026 | One joined group for the five pages: Claims, Org chart, Map, Timeline, Connections | Claims and Connections are pages now, not pop-ups, so the header reads as picking one of five; the order matches the welcome card. On phones the group fills its own row. Zoom, Fit and the theme switch stay separate. |
+| Dec 2026 | Desktop header order: search, page buttons, zoom and Fit, theme switch | The owner asked for search to the left of Claims, and zoom to the right of Connections next to the theme switch. On Claims and Connections, zoom and Fit are hidden but keep their space, so the logo, search, page buttons and theme switch sit in the same place on all five pages. |
+| Dec 2026 | Org chart boxes grow 5% on hover, over 0.45s | The owner asked for it. It is a scale only, with no shadow or lift, and only for a mouse, and it is off with reduced motion. |
 
 ## Open questions
 
