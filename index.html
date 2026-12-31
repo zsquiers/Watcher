@@ -5374,7 +5374,8 @@ function gSatRaw(P){function f(x,y){var cy=Math.cos(y),q=(P-1)/(P-cy*Math.cos(x)
 function gSetProj(){gR=Math.min(gW,gH)*0.42*k;gcx=gW/2+gox;gcy=gH/2+goy;var H=1.5*gH;gS=(gR*gR+gR*Math.sqrt(gR*gR+H*H))/H;gP=1+H/gS;
   gProj=GEO.projection(gSatRaw(gP)).scale(gS).translate([gcx,gcy]).rotate([-gLon,-gLat]).clipAngle(Math.acos(1/gP)/DEG-0.05).clipExtent([[-8,-8],[gW+8,gH+8]]).precision(k>=2.5?0:0.7);}
 /* screen position from sines/cosines, or null past the horizon (cos <= 1/gP plus a margin) */
-function gPt(sp,cp,sl,cd,sp0,cp0,mg){var cc=sp0*sp+cp0*cp*cd;if(cc<=1/gP+(mg||0))return null;var f=gS*(gP-1)/(gP-cc);
+/* mg hides points just inside the horizon; it is a share of the visible cap, so zoomed in (camera close, cap small) points near the centre still show */
+function gPt(sp,cp,sl,cd,sp0,cp0,mg){var cc=sp0*sp+cp0*cp*cd,hz=1/gP;if(cc<=hz+(mg||0)*(1-hz))return null;var f=gS*(gP-1)/(gP-cc);
   return [gcx+f*cp*sl,gcy-f*(cp0*sp-sp0*cp*cd)]}
 function gInv(x,y){gSetProj();if(Math.hypot(x-gcx,y-gcy)>=gR*0.999)return null;var q=gProj.invert([x,y]);return q&&isFinite(q[0])?q:null}
 /* the U.S. uses the detailed atlas when zoomed in. Line/ring sets: [lambda, sin(phi), cos(phi)] per point, plus a lon/lat box for culling */
