@@ -22,7 +22,7 @@ const TABLES = [
   {name: "PEOPLE", where: "Person", kind: "obj", fields: [["t", "Name"], ["a", "Also known as"], ["s", "Subtitle"], ["d", "Paragraph"]]},
   {name: "PEOPLE+", after: "PEOPLE=PEOPLE.concat(", where: "Person", kind: "obj", fields: [["t", "Name"], ["a", "Also known as"], ["s", "Subtitle"], ["d", "Paragraph"]]},
   {name: "CLAIMS", where: "Claim", kind: "obj", fields: [["t", "Claim title"], ["byt", "Claimed by"], ["venue", "Where it was claimed"], ["c", "The claim"], ["r", "The official record"]]},
-  {name: "BASE", where: "Org chart", kind: "obj", fields: [["t", "Name"], ["s", "Subtitle"], ["d", "Paragraph"]]},
+  {name: "BASE", where: "Org Chart", kind: "obj", fields: [["t", "Name"], ["s", "Subtitle"], ["d", "Paragraph"]]},
   {name: "mapdata", where: "Map place", kind: "json", fields: [["t", "Name"], ["s", "Subtitle"], ["d", "Paragraph"]]},
   {name: "TLM", where: "Timeline", kind: "row", fields: [[2, "Title"], [5, "Paragraph"]]},
   {name: "TLBK", where: "Book or film", kind: "row", fields: [[2, "Title"], [4, "Paragraph"]]},

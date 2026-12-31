@@ -330,7 +330,7 @@ Banner images and book covers in `img/places/` are resized copies of public-doma
 | Ġgantija temples | `img/places/a-ggantija.jpg` | FritzPhotography | CC BY-SA 4.0 | [Ggantija Temple on Gozo.jpg](https://commons.wikimedia.org/wiki/File:Ggantija_Temple_on_Gozo.jpg) |
 | Ōyu Stone Circles | `img/places/a-oyu.jpg` | Takuan (Japanese Wikipedia) | CC BY-SA 3.0 | [Oyu-kanjyouretuseki.JPG](https://commons.wikimedia.org/wiki/File:Oyu-kanjyouretuseki.JPG) |
 
-## Org chart seals and icons
+## Org Chart seals and icons
 
 The org chart shows small seals and icons (`LOGOS` in `index.html`). The agency seals and logos are works of the U.S. government and in the public domain; they are used only to identify each organization and do not imply endorsement. Some seals are protected by law against uses that suggest official endorsement, so the Great Seal of the United States and the Seal of the President, which are the most restricted, are not used: the federal government and President boxes show neutral icons instead.
 
