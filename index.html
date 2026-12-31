@@ -818,8 +818,9 @@ body.mode-map{--bg:#E3E4E0;--vpbg:#D9DBD6;--grid:transparent;--ink:#15171A;--ink
 body.mode-map .hint{background:var(--panel);color:var(--ink2);border:1px solid var(--hair);padding:4px 8px}
 .mode-map .pin .lb{background:var(--panel);color:var(--ink);border-color:var(--line)}
 .went b,.wled b{font-family:var(--f-head)}
-html:root:root:root #welcome{background:color-mix(in srgb,var(--vpbg) 92%,transparent)}
-html:root:root:root #welcome.solid{background:var(--vpbg)}
+/* the landing page sits on worn aluminium: a grey CC0 metal texture (ambientCG Metal038) blended into the theme's background colour */
+html:root:root:root #welcome,html:root:root:root #welcome.solid{background:var(--vpbg) url("img/texture/aluminium.jpg") center/768px repeat;background-blend-mode:soft-light}
+
 @media (max-width:640px){header button,header .tools .seg button{font-size:12px;letter-spacing:-.02em;padding-left:6px;padding-right:6px}header .srch{flex-basis:60px}header .sq{width:32px}}
 /* phones: the five page buttons always fit one row, even on narrow screens or with the browser's text zoomed; the text shrinks a little rather than being cut off */
 @media (max-width:640px){header .tools>.seg>button,header .tools>.seg>#ledgerBtn,header .tools>.seg>#connBtn{flex:1 1 auto;min-width:0;font-size:clamp(10px,3.35vw,12px);letter-spacing:-.03em;padding-left:2px;padding-right:2px}}
