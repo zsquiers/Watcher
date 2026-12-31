@@ -193,6 +193,7 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | Welcome card is spun aluminium, like a saucer's hull | The owner asked for a brushed, metallic UFO look inside the card. A grey concentric-brushing texture made for the site (`img/texture/spun-aluminium.jpg`) and a conic "bow tie" sheen are blended into the card colour with soft-light; in light mode the card is a pale metal grey (#D5D8D4) so the brushing shows, and the boxes on it stay paper-coloured. An approved exception to "no decorative texture". |
 | Dec 2026 | The Org Chart zooms to fit and centres what's shown when the key changes | The owner asked for it. It fits the boxes that are not dimmed, never zooming out past Fit; with nothing shown it falls back to Fit. |
 | Dec 2026 | The Org Chart always opens on the U.S. with every box type shown | The owner asked for Show all by default. Opening the site straight onto the chart now gets the same first view as clicking Org Chart (fitted on wide screens; centred on AARO with its panel open on phones). |
+| Dec 2026 | The Sun in the globe's sky is a solid disc with eight short rays; the Sun and Moon are labelled | The ring-and-dot star-chart symbol read as a target. A solid disc pairs with the Moon marker, thin rays match the constellation line weight, and "SUN" and "MOON" use the constellation label style. No glow. |
 
 ## Open questions
 
