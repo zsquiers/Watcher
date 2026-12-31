@@ -5374,7 +5374,8 @@ function gSatRaw(P){function f(x,y){var cy=Math.cos(y),q=(P-1)/(P-cy*Math.cos(x)
 function gSetProj(){gR=Math.min(gW,gH)*0.42*k;gcx=gW/2+gox;gcy=gH/2+goy;var H=1.5*gH;gS=(gR*gR+gR*Math.sqrt(gR*gR+H*H))/H;gP=1+H/gS;
   gProj=GEO.projection(gSatRaw(gP)).scale(gS).translate([gcx,gcy]).rotate([-gLon,-gLat]).clipAngle(Math.acos(1/gP)/DEG-0.05).clipExtent([[-8,-8],[gW+8,gH+8]]).precision(k>=2.5?0:0.7);}
 /* screen position from sines/cosines, or null past the horizon (cos <= 1/gP plus a margin) */
-function gPt(sp,cp,sl,cd,sp0,cp0,mg){var cc=sp0*sp+cp0*cp*cd;if(cc<=1/gP+(mg||0))return null;var f=gS*(gP-1)/(gP-cc);
+/* mg hides points just inside the horizon; it is a share of the visible cap, so zoomed in (camera close, cap small) points near the centre still show */
+function gPt(sp,cp,sl,cd,sp0,cp0,mg){var cc=sp0*sp+cp0*cp*cd,hz=1/gP;if(cc<=hz+(mg||0)*(1-hz))return null;var f=gS*(gP-1)/(gP-cc);
   return [gcx+f*cp*sl,gcy-f*(cp0*sp-sp0*cp*cd)]}
 function gInv(x,y){gSetProj();if(Math.hypot(x-gcx,y-gcy)>=gR*0.999)return null;var q=gProj.invert([x,y]);return q&&isFinite(q[0])?q:null}
 /* the U.S. uses the detailed atlas when zoomed in. Line/ring sets: [lambda, sin(phi), cos(phi)] per point, plus a lon/lat box for culling */
@@ -5528,7 +5529,10 @@ function drawSky(c,lon,lat){var S=skyData(),a0=(lon+gmst()+180)*DEG,d0=-lat*DEG,
   c.globalAlpha=1;
   // the Sun and the Moon in their real places; like the stars, they only show where Earth isn't blocking them
   var now=Date.now(),sp=sunPos(now),mp=moonPos(now);function sky(ra,dec){return [ra*DEG,Math.sin(dec*DEG),Math.cos(dec*DEG)]}
-  var away=BODY!=="earth"&&!FLYING;SKYMOON=null;if(!away&&P(sky(sp.ra,sp.dec),-0.1)){c.beginPath();c.arc(X,Y,9,0,6.2832);c.strokeStyle=MP.sun;c.lineWidth=1.5;c.stroke();c.beginPath();c.arc(X,Y,2.2,0,6.2832);c.fillStyle=MP.sun;c.fill();}
+  var away=BODY!=="earth"&&!FLYING;SKYMOON=null;var SKYLAB=[];
+  /* the Sun: a solid disc the size of the Moon with eight short thin rays, in the line weight of the constellations */
+  if(!away&&P(sky(sp.ra,sp.dec),-0.1)){c.beginPath();c.arc(X,Y,7,0,6.2832);c.fillStyle=MP.sun;c.fill();c.strokeStyle=MP.sun;c.lineWidth=1.3;c.lineCap="round";c.beginPath();
+    for(var ri=0;ri<8;ri++){var ra2=ri*Math.PI/4,ca=Math.cos(ra2),sa=Math.sin(ra2);c.moveTo(X+ca*10,Y+sa*10);c.lineTo(X+ca*14,Y+sa*14);}c.stroke();c.lineCap="butt";SKYLAB.push(["SUN",X,Y+24]);}
   var mv=sky(mp.ra,mp.dec);if(!away&&P(mv,0)){var mx=X,my=Y,r=11,
       /* which way the lit side faces: a point a little way from the Moon toward the Sun */
       sv=sky(sp.ra,sp.dec),u=[mv[2]*Math.cos(mv[0]),mv[2]*Math.sin(mv[0]),mv[1]],w=[sv[2]*Math.cos(sv[0]),sv[2]*Math.sin(sv[0]),sv[1]],
@@ -5537,10 +5541,12 @@ function drawSky(c,lon,lat){var S=skyData(),a0=(lon+gmst()+180)*DEG,d0=-lat*DEG,
     SKYMOON={x:mx,y:my,ang:ang};c.save();c.translate(mx,my);c.rotate(ang);
         if(!MOONHIDE){c.fillStyle=MDARK?"#0A4555":"#C3C6C1";c.beginPath();c.arc(0,0,r,0,6.2832);c.fill();c.strokeStyle=MP.rim;c.lineWidth=1;c.stroke();}
     if(!MOONHIDE){var k=mp.lit,rx=r*Math.abs(1-2*k);c.fillStyle=MDARK?"#EAF4F6":"#F7F7F4";c.beginPath();c.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
-    if(k>=0.5)c.ellipse(0,0,rx,r,0,Math.PI/2,Math.PI*1.5,false);else c.ellipse(0,0,rx,r,0,Math.PI/2,-Math.PI/2,true);c.fill();}c.restore();}
+    if(k>=0.5)c.ellipse(0,0,rx,r,0,Math.PI/2,Math.PI*1.5,false);else c.ellipse(0,0,rx,r,0,Math.PI/2,-Math.PI/2,true);c.fill();}c.restore();if(!MOONHIDE)SKYLAB.push(["MOON",mx,my+r+13]);}
   // constellation names
   c.font="italic 600 11px "+SERIF;c.textAlign="center";c.textBaseline="middle";if("letterSpacing" in c)c.letterSpacing="2px";c.fillStyle=MP.cname;c.font="500 10.5px "+COND;
   for(i=0;i<S.names.length;i++){var n=S.names[i];if(P(n,0.2))c.fillText(n[3],X,Y);}
+  /* the Sun and Moon are labelled like the constellations */
+  SKYLAB.forEach(function(l){c.fillText(l[0],l[1],l[2])});
   if("letterSpacing" in c)c.letterSpacing="0px";c.textAlign="left";}
 /* named triangles (Bridgewater, Bermuda), drawn as dashed outlines on both globes */
 var ZONES=null;
