@@ -189,8 +189,8 @@ Look to the subject's own world rather than to design galleries:
 | Dec 2026 | Desktop header order: search, page buttons, zoom and Fit, theme switch | The owner asked for search to the left of Claims, and zoom to the right of Connections next to the theme switch. On Claims and Connections, zoom and Fit are hidden but keep their space, so the logo, search, page buttons and theme switch sit in the same place on all five pages. |
 | Dec 2026 | Org chart boxes grow 5% on hover, over 0.45s | The owner asked for it. It is a scale only, with no shadow or lift, and only for a mouse, and it is off with reduced motion. |
 | Dec 2026 | Ley grid overlay removed from the Earth and Moon globes | The owner asked for it to go. The ley-line claim card and its sources stay. |
+| Dec 2026 | On phones the five page buttons always fit on one row | Connections was cut off on narrow screens or with browser text zoom. The labels now shrink slightly (down to 10px) rather than clip, and all five use the same size. |
 
 ## Open questions
 
 - Should the entry pages (`pages.css`) adopt the same two themes?
-| Dec 2026 | On phones the five page buttons always fit on one row | Connections was cut off on narrow screens or with browser text zoom. The labels now shrink slightly (down to 10px) rather than clip, and all five use the same size. |
