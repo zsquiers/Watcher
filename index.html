@@ -777,6 +777,11 @@ button{font-size:13px;letter-spacing:.02em}
 /* the dark welcome card is a plain panel, without the grid */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wc{background-image:none}}
 :root[data-theme="dark"] .wc{background-image:none}
+/* the welcome card is spun aluminium, like a saucer's hull: concentric brushing marks (img/texture/spun-aluminium.jpg, made for the site) and the bright "bow tie" a spun metal disc throws, both blended into the card colour so each theme keeps its tone */
+html:root:root .wc,html:root:root:root .wc{background-color:var(--panel);background-image:conic-gradient(from 20deg at 50% 50%,rgba(255,255,255,.5),rgba(255,255,255,0) 50deg,rgba(0,0,0,.18) 90deg,rgba(255,255,255,0) 130deg,rgba(255,255,255,.5) 180deg,rgba(255,255,255,0) 230deg,rgba(0,0,0,.18) 270deg,rgba(255,255,255,0) 310deg,rgba(255,255,255,.5)),url("img/texture/spun-aluminium.jpg");background-size:100% 100%,max(1400px,150%) auto;background-position:center,center;background-repeat:no-repeat;background-blend-mode:soft-light,soft-light}
+/* light theme: the card itself is a pale metal grey so the brushing shows; the boxes on it stay paper-coloured */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .wc{background-color:#D5D8D4}}
+html:root:root:root[data-theme="light"] .wc{background-color:#D5D8D4}
 .clx button,.wled,.myrow,.qrow,#qr button,#cgqr button,#cgpr button,.went button,.swg button,.qzo button{font-family:var(--f-body)}
 .mode-map .ph h2{font-style:normal}
 /* no lifts, glows or soft drop shadows: floating things get a hard rule instead */
@@ -6320,11 +6325,10 @@ function blink(fn){var R=document.documentElement;if(RM){fn();return;}
   setTimeout(function(){var f=blinkNext;blinkNext=null;f();
     requestAnimationFrame(function(){R.classList.remove("vfade");setTimeout(function(){blinking=false;if(blinkNext){var n=blinkNext;blinkNext=null;blink(n);}},160);});},100);}
 /* clicking Org Chart while on it returns to the home view */
-/* the first time a visit opens the Org Chart: on wide screens every U.S. box (all types shown), fitted; on phones U.S.
-   active offices centered on AARO with its panel open */
+/* the first time a visit opens the Org Chart, however it is opened: the U.S. with every box type shown; fitted on wide screens, centered on AARO with its panel open on phones */
 var ORGFIRST=false;
-function switchTo(m){if(m==="tree"&&!ORGFIRST&&mode!=="tree"){ORGFIRST=true;if(CSEL!=="gov")setCountry("gov");
-    if(window.innerWidth>640){Object.keys(ORGF).forEach(function(k){ORGF[k]=true});orgFilter();blink(function(){setMode("tree");fit();});}else goTo("tree","aaro");return;}
+function switchTo(m){if(m==="tree"&&!ORGFIRST){ORGFIRST=true;if(CSEL!=="gov")setCountry("gov");Object.keys(ORGF).forEach(function(k){ORGF[k]=true});orgFilter();
+    if(window.innerWidth>640){if(mode==="tree")fit();else blink(function(){setMode("tree");fit();});}else goTo("tree","aaro");return;}
   if(m==="map"&&!mapWait(function(){switchTo(m)}))return;if(m===mode){if(m==="tree")homeTree();return;}blink(function(){setMode(m);if(m==="map")globeIn();if(m==="tree")homeTree();})}
 /* entering the map: fly in from deep space to where you left off, once per visit */
 var GLOBEIN=false;function globeIn(){if(RM||BODY!=="earth"||GLOBEIN)return;GLOBEIN=true;var D=1500,W8=120,ease=function(t){return 1-Math.pow(1-t,3)};
@@ -6411,7 +6415,11 @@ document.getElementById("zi").onclick=function(){if(zoomSel(1.25))return;var c=c
 document.getElementById("zo").onclick=function(){if(zoomSel(0.8))return;var c=center();zoomAt(0.8,c[0],c[1])};
 document.getElementById("fit").onclick=fit;
 document.querySelector(".orgkey").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
-  if(b.dataset.k)ORGF[b.dataset.k]=!ORGF[b.dataset.k];else ORGKEYS.forEach(function(r){ORGF[r[0]]=b.dataset.all==="1"});orgFilter();});orgKeySync();
+  if(b.dataset.k)ORGF[b.dataset.k]=!ORGF[b.dataset.k];else ORGKEYS.forEach(function(r){ORGF[r[0]]=b.dataset.all==="1"});orgFilter();orgFitShown();});orgKeySync();
+/* after the key changes, the chart zooms to fit and centres the boxes still shown (all of them if none are) */
+function orgFitShown(){if(mode!=="tree")return;var ns=world.querySelectorAll(".node:not(.koff)");if(!ns.length){fit();return;}
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;var wr=world.getBoundingClientRect();[].forEach.call(ns,function(n){var b=n.getBoundingClientRect();x0=Math.min(x0,(b.left-wr.left)/k);y0=Math.min(y0,(b.top-wr.top)/k);x1=Math.max(x1,(b.right-wr.left)/k);y1=Math.max(y1,(b.bottom-wr.top)/k)});
+  var r=vpR(),pad=40,w=x1-x0+pad*2,h=y1-y0+pad*2;k=Math.max(treeFitK(),Math.min(r.width/w,r.height/h,1.2));tx=r.width/2-(x0+x1)/2*k;ty=r.height/2-(y0+y1)/2*k;apply();}
 document.querySelector(".tlkey").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
   if(b.dataset.k)TLF[b.dataset.k]=!TLF[b.dataset.k];else TLKEYS.forEach(function(r){TLF[r[0]]=b.dataset.all==="1"});tlFilter();});tlKeySync();
 document.getElementById("lin").onclick=function(){showLin=!showLin;this.setAttribute("aria-pressed",showLin);this.textContent=showLin?"Hide lineage":"Show lineage";document.getElementById("lgl").hidden=!showLin;renderTree();};
@@ -7782,6 +7790,8 @@ document.getElementById("keyBtn").onclick=function(){var o=document.body.classLi
   var seen=null;try{seen=sessionStorage.getItem("watcher-welcomed")||sessionStorage.getItem("uap-mode")}catch(e){}
   if(!seen&&!routeOK(parseHash(location.hash))){boot=true;W.classList.add("solid");show();switchTo("map");}})();
 HROUTE=Date.now();if(location.hash&&!routeTo(parseHash(location.hash)))setHash("");
+/* opening the site straight onto the Org Chart gets the same first view as clicking Org Chart: the U.S., every box type shown */
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){requestAnimationFrame(function(){if(mode==="tree"&&!ORGFIRST&&!document.body.classList.contains("cgopen")&&!document.body.classList.contains("lgopen")&&!panel.classList.contains("open"))switchTo("tree");})});
 /* always open at the top, including back/forward cache restores */
 try{history.scrollRestoration="manual"}catch(e){}
 function toTop(){window.scrollTo(0,0);var w=document.getElementById("welcome");if(w)w.scrollTop=0;}
